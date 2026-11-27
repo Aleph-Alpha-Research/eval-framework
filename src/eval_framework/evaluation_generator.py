@@ -3,13 +3,14 @@ import math
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
-from typing import Any, cast
+from typing import cast
 
 import numpy as np
 import pandas as pd
 import wandb
 from tqdm import tqdm
 
+from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.base import BaseMetric
 from eval_framework.metrics.llm.base import BaseLLMJudgeMetric
 from eval_framework.metrics.loglikelihood.bpb_variants_common import aggregate_prior_bpb_metrics, select_ground_truth
@@ -44,10 +45,11 @@ class EvaluationGenerator:
         metric: BaseMetric[Completion | Loglikelihood],
         response: Completion | Loglikelihood,
         llm_name: str,
+        judge: BaseLLM | None,
     ) -> list[Result]:
         """Compute one response's results. Runs in a worker thread, so must not mutate shared state."""
         results: list[Result] = []
-        for metric_result in metric.calculate(response):
+        for metric_result in metric.calculate(response, judge=judge):
             if "/" in metric_result.metric_name:
                 metric_name, key = metric_result.metric_name.split("/")
             else:
@@ -96,16 +98,19 @@ class EvaluationGenerator:
         and also over all subjects by averaging over the averages
         dict[metric, dict[subject, dict[sample_id, list[result]]]]
         """
-        llm_judge = None
+        llm_judge: BaseLLM | None = None
+        if any(issubclass(metric_class, BaseLLMJudgeMetric) for metric_class in self.metrics):
+            if self.config.llm_judge_class is None:
+                # Mirrors the response generator's fail-fast; needed again here because scoring
+                # can run as its own invocation from saved completions.
+                raise ValueError(
+                    f"Task '{self.config.task_name}' is scored with an LLM-judge metric, so the eval config "
+                    "must set llm_judge_class."
+                )
+            llm_judge = self.config.llm_judge().with_retry()
+
         for metric_class in self.metrics:
-            raw_metric: BaseMetric[Any]
-            if issubclass(metric_class, BaseLLMJudgeMetric):
-                if llm_judge is None:
-                    llm_judge = self.config.llm_judge().with_retry()
-                raw_metric = metric_class(llm_judge=llm_judge)
-            else:
-                raw_metric = metric_class()
-            metric = cast(BaseMetric[Completion | Loglikelihood], raw_metric)
+            metric = cast(BaseMetric[Completion | Loglikelihood], metric_class())
 
             metric.prepare(responses)
             logger.info(f"Starting calculation of {metric.NAME}")
@@ -116,7 +121,7 @@ class EvaluationGenerator:
                 if f"{response.subject}_{response.result_id}_{metric.__class__.__name__}"
                 not in subject_result_id_existing
             ]
-            compute = partial(self._results_for, metric, llm_name=llm_name)
+            compute = partial(self._results_for, metric, llm_name=llm_name, judge=llm_judge)
             desc = f"Calculating {metric.NAME}"
 
             if metric.MAX_WORKERS > 1:

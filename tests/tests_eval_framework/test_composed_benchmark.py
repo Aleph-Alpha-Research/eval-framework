@@ -18,6 +18,7 @@ from eval_framework.fewshot import (
     NoFewShot,
     SampleSplit,
 )
+from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.base import BaseMetric, MetricResult
 from eval_framework.metrics.efficiency.bytes_per_sequence_position import (
     BytesLoglikelihood,
@@ -103,7 +104,7 @@ class _FakeMetric(BaseMetric[Any]):
     NAME = "FakeMetric"
 
     @override
-    def calculate(self, response: Any) -> list[MetricResult]:
+    def calculate(self, response: Any, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         return []
 
 

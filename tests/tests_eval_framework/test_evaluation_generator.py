@@ -6,6 +6,7 @@ import pytest
 import wandb
 
 from eval_framework.evaluation_generator import EvaluationGenerator
+from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.aggregators.aggregators import IdentifierMean, PassAtK
 from eval_framework.metrics.base import BaseMetric, MetricResult
 from eval_framework.metrics.llm.base import BaseLLMJudgeMetric
@@ -20,7 +21,7 @@ from tests.tests_eval_framework.conftest import MockLLM
 class MockMetric:
     NAME = "MockMetric"
 
-    def calculate(self, response: Completion | Loglikelihood) -> list[MetricResult]:
+    def calculate(self, response: Completion | Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         return [MetricResult(metric_name="MockMetric", value=1.0, higher_is_better=True)]
 
 
@@ -28,7 +29,7 @@ class MockPassAtKMetric(BaseMetric):
     NAME = "ExactMatch"
     AGGREGATORS = [PassAtK(k=1), PassAtK(k=2)]
 
-    def calculate(self, response: Completion | Loglikelihood) -> list[MetricResult]:
+    def calculate(self, response: Completion | Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         return []
 
 
@@ -36,7 +37,7 @@ class MockIdentifierMeanMetric(BaseMetric):
     NAME = "ExactMatch"
     AGGREGATORS = [IdentifierMean()]
 
-    def calculate(self, response: Completion | Loglikelihood) -> list[MetricResult]:
+    def calculate(self, response: Completion | Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         return []
 
 
@@ -51,7 +52,7 @@ class SerialProbeMetric(BaseMetric):
     in_flight = 0
     max_in_flight = 0
 
-    def calculate(self, response: Completion | Loglikelihood) -> list[MetricResult]:
+    def calculate(self, response: Completion | Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         with SerialProbeMetric.lock:
             SerialProbeMetric.in_flight += 1
             SerialProbeMetric.max_in_flight = max(SerialProbeMetric.max_in_flight, SerialProbeMetric.in_flight)
@@ -68,7 +69,7 @@ class JudgeProbeMetric(BaseLLMJudgeMetric):
     MAX_WORKERS = PROBE_CONCURRENCY
     barrier = threading.Barrier(PROBE_CONCURRENCY, timeout=10)
 
-    def calculate(self, response: Completion) -> list[MetricResult]:
+    def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         # Breaks on timeout rather than hanging if the calls are not truly concurrent.
         JudgeProbeMetric.barrier.wait()
         return [MetricResult(metric_name=self.NAME, value=float(response.result_id), higher_is_better=True)]
@@ -87,8 +88,9 @@ class FlakyJudge(MockLLM):
 class JudgeAnswerMetric(BaseLLMJudgeMetric):
     NAME = "JudgeAnswer"
 
-    def calculate(self, response: Completion) -> list[MetricResult]:
-        answer = self._llm_judge.generate_from_messages([[]])[0].completion
+    def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
+        assert judge is not None
+        answer = judge.generate_from_messages([[]])[0].completion
         return [MetricResult(metric_name=self.NAME, value=float("fake" in answer), higher_is_better=True)]
 
 
@@ -150,6 +152,16 @@ def test_run_metric_calculators_fans_out_judge_metrics(tmp_path: Path) -> None:
     results = evaluator._run_metric_calculators(responses)  # type: ignore[arg-type]
 
     assert [r.value for r in results] == [float(i) for i in range(2 * PROBE_CONCURRENCY)]
+
+
+def test_run_metric_calculators_without_judge_config_fails_fast(tmp_path: Path) -> None:
+    # Given a judge-scored task whose eval config sets no judge model
+    evaluator = _evaluator_with_metadata(tmp_path)
+    evaluator.metrics = [JudgeAnswerMetric]
+
+    # When / Then scoring refuses upfront instead of failing after other metrics have computed
+    with pytest.raises(ValueError, match="llm_judge_class"):
+        evaluator._run_metric_calculators(_make_completions(1))  # type: ignore[arg-type]
 
 
 def test_run_metric_calculators_retries_a_flaky_judge(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

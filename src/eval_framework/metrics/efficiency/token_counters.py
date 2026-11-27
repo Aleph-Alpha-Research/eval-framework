@@ -1,3 +1,4 @@
+from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.base import BaseMetric, MetricResult
 from eval_framework.shared.types import Completion
 
@@ -18,7 +19,7 @@ class TokenCounts(BaseMetric[Completion]):
     NAME = "TokenCounts"
     KEYS = ["Completion", "Reasoning"]
 
-    def calculate(self, response: Completion) -> list[MetricResult]:
+    def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         values: dict[str, float | None] = {
             "Completion": response.raw_completion_num_tokens,
             "Reasoning": response.raw_completion_reasoning_num_tokens,
