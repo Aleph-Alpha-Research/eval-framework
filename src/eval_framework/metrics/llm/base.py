@@ -1,15 +1,15 @@
-from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.base import BaseMetric, MetricResult
 from eval_framework.shared.types import Completion
 
 
 class BaseLLMJudgeMetric(BaseMetric[Completion]):
+    """A metric scored by the run's LLM judge, which ``calculate`` receives. Subclassing this is
+    what marks a task as judge-scored: the runners fail fast when the config has no judge, and the
+    evaluation generator passes one."""
+
     # Judge calls are network-bound and hold no per-call state. Kept modest: this is the only
     # backpressure against the judge API's rate limit.
     MAX_WORKERS = 100
-
-    def __init__(self, llm_judge: BaseLLM) -> None:
-        self._llm_judge = llm_judge
 
     def _create_metric_result(
         self,

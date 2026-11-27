@@ -3,6 +3,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
+from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.aggregators.aggregators import Aggregator
 from eval_framework.shared.types import Error
 
@@ -44,7 +45,9 @@ class BaseMetric[Response](ABC):
         return [f"{cls.NAME}/{k}" for k in cls.KEYS]
 
     @abstractmethod
-    def calculate(self, response: Response) -> list[MetricResult]:
+    def calculate(self, response: Response, *, judge: BaseLLM | None = None) -> list[MetricResult]:
+        """Score one response. ``judge`` is the run's LLM judge, or ``None`` in a run configured
+        without one. Metrics that score without a judge ignore it."""
         raise NotImplementedError
 
     def prepare(self, responses: list[Response]) -> None:

@@ -5,6 +5,7 @@ from typing import Self
 from llm_sandbox.exceptions import SandboxTimeoutError
 from pydantic import ConfigDict
 
+from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.base import BaseMetric, MetricResult
 from eval_framework.metrics.completion.code_execution.python_tests import (
     ExecutionResult,
@@ -75,7 +76,7 @@ class CodeExecutionPassAtOne(BaseMetric[Completion]):
         # NOTE : this serializer should be the same class as initialized in the benchmark
         self.serializer = CallableSerializer()
 
-    def calculate(self, response: Completion) -> list[MetricResult]:
+    def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         try:
             context = extract_context_metric(response, CodeExecutionPassAtOneContext)
             parsed_context = RealtimeCodeExectionContext.from_context(context)
