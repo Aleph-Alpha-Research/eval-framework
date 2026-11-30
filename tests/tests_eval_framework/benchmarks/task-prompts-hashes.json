@@ -788,5 +788,13 @@
     "WINOGRANDE_ELLAMIND_MC_DE.NoStripConcatFormatter": "a406557931ad7504715265991894609c",
     "WINOGRANDE_ELLAMIND_PARTIAL_EVAL_DE.ConcatFormatter": "bb9c64876b5dc3894064a35eabbe29ec",
     "WINOGRANDE_ELLAMIND_PARTIAL_EVAL_DE.Llama3Formatter": "1a679d947f96633962d769eb1139ab38",
-    "WINOGRANDE_ELLAMIND_PARTIAL_EVAL_DE.NoStripConcatFormatter": "bb9c64876b5dc3894064a35eabbe29ec"
+    "WINOGRANDE_ELLAMIND_PARTIAL_EVAL_DE.NoStripConcatFormatter": "bb9c64876b5dc3894064a35eabbe29ec",
+    "Winogrande_AllenAI_EN_BPB.ConcatFormatter": "1fa3617b161351ba34aa66491b5fe74d",
+    "Winogrande_AllenAI_EN_BPB.Llama3Formatter": "233aec025dcd30b57ed43255539fb278",
+    "Winogrande_AllenAI_EN_BPB.NoStripConcatFormatter": "1fa3617b161351ba34aa66491b5fe74d",
+    "Winogrande_AllenAI_EN_BPB_OLMES.ConcatFormatter": "89d407e9c1ee3ea54ad4b6c0f05c6737",
+    "Winogrande_AllenAI_EN_BPB_OLMES.Llama3Formatter": "e55b4e0ebd4f2d281510ba1bae819afb",
+    "Winogrande_AllenAI_EN_BPB_OLMES.NoStripConcatFormatter": "89d407e9c1ee3ea54ad4b6c0f05c6737",
+    "Winogrande_Ellamind_DE_BPB.ConcatFormatter": "42947eafcab11c48d798c6be7c65f118",
+    "Winogrande_Ellamind_DE_BPB.Llama3Formatter": "b6234c858f531681427702840569a75f"
 }
