@@ -1,7 +1,7 @@
 from eval_framework.suite import MetricSource, SuiteAggregate, TaskSuite
 
 HELLASWAG_RC = TaskSuite(name="hellaswag_rc_xlarge", tasks="HELLASWAG_OLMES", num_fewshot=5)
-WINOGRANDE_RC = TaskSuite(name="winogrande_rc_xlarge", tasks="WINOGRANDECloze", num_fewshot=5)
+WINOGRANDE_RC = TaskSuite(name="winogrande_rc_xlarge", tasks="Winogrande_AllenAI_EN_PartialEval", num_fewshot=5)
 DROP_GEN = TaskSuite(name="drop_xlarge", tasks="DropCompletion_OLMES", num_fewshot=5)
 NATURALQS_GEN = TaskSuite(name="naturalqs_xlarge", tasks="NaturalQsOpen", num_fewshot=5)
 SQUAD_GEN = TaskSuite(name="squad_xlarge", tasks="SQuAD_OLMES", num_fewshot=5)

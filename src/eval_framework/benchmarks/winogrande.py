@@ -177,13 +177,11 @@ class PartialEval(EvalKind):
 
 
 def winogrande_cloze(dataset: DatasetPolicy | None = None) -> Benchmark:
-    # "Cloze" is the registered name, but the task is partial evaluation; its few-shot demonstrations
-    # render as ordinary cloze (the prefix, then the correct option + suffix).
+    # Partial evaluation scores the suffix directly; its few-shot demonstrations render as ordinary cloze.
     fewshot_styler = ClozeStyle(question_prefix="", trailing_newline=False, cue_text="")
     dataset_policy = dataset if dataset is not None else pinned_by_framework("allenai/winogrande")
     return ComposedBenchmark.compose(
-        id="WINOGRANDECloze",
-        display_name="WinograndeCloze",
+        id="Winogrande_AllenAI_EN_PartialEval",
         kind=PartialEval(),
         answer=PickFromCandidates(),
         sample_split="train",

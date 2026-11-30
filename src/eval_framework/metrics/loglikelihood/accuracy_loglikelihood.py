@@ -100,7 +100,7 @@ class AccuracyBayesianLoglikelihood(BaseMetric[Loglikelihood]):
 
 
 class PartialEvalAccuracy(BaseMetric[Loglikelihood]):
-    """An accuracy metric for partial evaluation tasks, e.g. WinograndeCloze.
+    """An accuracy metric for partial evaluation tasks, e.g. Winogrande_AllenAI_EN_PartialEval.
 
     Here, for each item, we generate a pair of two samples, one for each option.
     We then calculate the accuracy of the model's completion for each option,
@@ -108,7 +108,7 @@ class PartialEvalAccuracy(BaseMetric[Loglikelihood]):
 
     NOTE: The current implementation relies on the assumption that it comes in pairs of samples,
     which can be identified by having consecutive ids (odd and even). This is how it is implemented
-    in the WinograndeCloze tasks, but if other tasks use this metric, it might not be the case and
+    in the Winogrande partial-eval tasks, but if other tasks use this metric, it might not be the case and
     require a more general implementation (e.g. storing `item_id` in the `ResultCandidate.context`).
     """
 

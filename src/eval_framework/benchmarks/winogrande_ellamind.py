@@ -40,18 +40,18 @@ def _winogrande_choice(
 
 def winogrande_ellamind_cloze_de(dataset: DatasetPolicy | None = None) -> Benchmark:
     styler = ClozeStyle(question_prefix="", trailing_newline=False, cue_text="")
-    return _winogrande_choice("WINOGRANDE_ELLAMIND_CLOZE_DE", styler, dataset)
+    return _winogrande_choice("Winogrande_Ellamind_DE_Cloze", styler, dataset)
 
 
 def winogrande_ellamind_mc_de(dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _winogrande_choice("WINOGRANDE_ELLAMIND_MC_DE", MCStyle.for_language(Language.DEU), dataset)
+    return _winogrande_choice("Winogrande_Ellamind_DE_MC", MCStyle.for_language(Language.DEU), dataset)
 
 
 def winogrande_ellamind_partial_eval_de(dataset: DatasetPolicy | None = None) -> Benchmark:
     # Partial evaluation scores the suffix directly; its few-shot demonstrations render as ordinary cloze.
     fewshot_styler = ClozeStyle(question_prefix="", trailing_newline=False, cue_text="")
     return ComposedBenchmark.compose(
-        id="WINOGRANDE_ELLAMIND_PARTIAL_EVAL_DE",
+        id="Winogrande_Ellamind_DE_PartialEval",
         kind=PartialEval(),
         answer=PickFromCandidates(),
         sample_split="validation",
