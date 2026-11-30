@@ -16,6 +16,7 @@ import pytest
 
 from eval_framework.benchmarks.winogrande_ellamind import (
     WINOGRANDE_ELLAMIND_BENCHMARKS,
+    winogrande_ellamind_bpb_de,
     winogrande_ellamind_cloze_de,
     winogrande_ellamind_mc_de,
     winogrande_ellamind_partial_eval_de,
@@ -164,3 +165,22 @@ def test_winogrande_partial_eval_uses_consecutive_ids_so_pairs_group_by_id_over_
     # Then ids run consecutively across the fan-out, so PartialEvalAccuracy's id // 2 pairs each item
     assert sample_ids == [0, 1, 2, 3]
     assert [sample_id // 2 for sample_id in sample_ids] == [0, 0, 1, 1]
+
+
+# ---------------------------------------------------------------------------
+# BPB: OLMES' partial-eval format, scoring only the suffix under the correct option
+# ---------------------------------------------------------------------------
+def test_winogrande_bpb_oneshot_prompt() -> None:
+    # Given the BPB benchmark over a fictional few-shot row and eval row
+    benchmark = winogrande_ellamind_bpb_de(dataset=DatasetStub({"validation": [_FEWSHOT_ROW, _EVAL_ROW]}))
+    # When we assemble its first sample (one-shot)
+    sample = first_sample(benchmark, num_fewshot=1)
+    # Then the demonstration is the other row's sentence with its correct option filled in, and the eval
+    # prompt ends at the correct option, with only the rest of the sentence scored:
+    assert sample.messages == [
+        Message(role=Role.USER, content="Anna lief schneller als Maria, daher gewann Anna"),
+        Message(role=Role.ASSISTANT, content=" das Rennen."),
+        Message(role=Role.USER, content="Georg war größer als Johannes, daher konnte Georg"),
+    ]
+    assert sample.ground_truth == " weiter sehen."
+    assert sample.possible_completions == [" weiter sehen."]
