@@ -46,7 +46,7 @@ from template_formatting.formatter import Message
 if TYPE_CHECKING:
     from eval_framework.metrics.base import BaseMetric
 
-_WINOGRANDE_ANSWER_STR_TO_NUM = {"1": 0, "2": 1}
+_DATASET_PATH = "allenai/winogrande"
 
 # OLMES' fixed demonstrations for Winogrande (its "OLMES:winogrande" few-shot source)
 _OLMES_FEWSHOT_EXAMPLES: list[dict[str, Any]] = [
@@ -117,6 +117,17 @@ _OLMES_FEWSHOT_EXAMPLES: list[dict[str, Any]] = [
 ]
 
 
+def _split_sentence(item: dict[str, Any]) -> tuple[str, str]:
+    """The sentence before and after the blank ``_``, with double spaces collapsed."""
+    prefix, suffix = item["sentence"].split("_", 1)
+    return prefix.replace("  ", " "), suffix.replace("  ", " ")
+
+
+def _correct_index(item: dict[str, Any]) -> int:
+    """The correct index is 0-based, so we subtract 1, creating the mapping {"1": 0, "2": 1}."""
+    return int(item["answer"]) - 1
+
+
 @final
 class WinograndeReader(ChoiceReader):
     """Reads a Winogrande item: the shown question is the sentence prefix (before the blank ``_``); each
@@ -124,13 +135,11 @@ class WinograndeReader(ChoiceReader):
 
     @override
     def read(self, item: dict[str, Any]) -> ChoiceFields:
-        prefix, suffix = item["sentence"].split("_", 1)
-        prefix = prefix.replace("  ", " ").strip()
-        suffix = suffix.replace("  ", " ")
+        prefix, suffix = _split_sentence(item)
         return ChoiceFields(
-            raw_question=prefix,
+            raw_question=prefix.strip(),
             choices=[item["option1"] + suffix, item["option2"] + suffix],
-            correct_index=_WINOGRANDE_ANSWER_STR_TO_NUM[item["answer"]],
+            correct_index=_correct_index(item),
         )
 
 
@@ -142,12 +151,8 @@ class WinograndeBPBReader(ChoiceReader):
     @override
     def read(self, item: dict[str, Any]) -> ChoiceFields:
         prefix, suffix = item["sentence"].split("_", 1)
-        correct_option = item[f"option{item['answer']}"]
+        correct_option = [item["option1"], item["option2"]][_correct_index(item)]
         return ChoiceFields(raw_question=prefix + correct_option, choices=[suffix.strip()], correct_index=0)
-
-
-# The prompt is the bare sentence: no question prefix, no cue, no newline before the scored suffix.
-_BPB_STYLER = BPBStyle(question_prefix="", trailing_newline=False, cue_text="")
 
 
 @final
@@ -160,8 +165,13 @@ class WinograndeMCReader(ChoiceReader):
         return ChoiceFields(
             raw_question=item["sentence"].replace("_", "___"),
             choices=[item["option1"], item["option2"]],
-            correct_index=_WINOGRANDE_ANSWER_STR_TO_NUM[item["answer"]],
+            correct_index=_correct_index(item),
         )
+
+
+# The bare sentence as the prompt: no question prefix, no cue, no newline before the scored continuation.
+SENTENCE_CLOZE = ClozeStyle(question_prefix="", trailing_newline=False, cue_text="")
+SENTENCE_BPB = BPBStyle(question_prefix="", trailing_newline=False, cue_text="")
 
 
 @final
@@ -170,19 +180,14 @@ class PartialEval(EvalKind):
     suffix under one option — ``p(suffix | prefix + option)``. ``PartialEvalAccuracy`` pairs the two
     (consecutive ids) and picks the option under which the suffix is likelier."""
 
-    def __init__(self) -> None:
-        self._reader = WinograndeReader()
-
     @override
     def metrics(self) -> list[type["BaseMetric"]]:
         return [PartialEvalAccuracy]
 
     @override
     def samples(self, item: dict[str, Any]) -> list[SampleBody]:
-        prefix, suffix = item["sentence"].split("_", 1)
-        prefix = prefix.replace("  ", " ")  # keep the trailing space so "prefix + option" is well-formed
-        suffix = suffix.replace("  ", " ")
-        correct_index = _WINOGRANDE_ANSWER_STR_TO_NUM[item["answer"]]
+        prefix, suffix = _split_sentence(item)  # the prefix keeps its trailing space, so "prefix + option" reads
+        correct_index = _correct_index(item)
         return [
             SampleBody(
                 prompt=f"{prefix}{option}",
@@ -198,23 +203,8 @@ class PartialEval(EvalKind):
         return assemble_messages(fewshot, body)
 
 
-def winogrande_partial_eval(dataset: DatasetPolicy | None = None) -> Benchmark:
-    # Partial evaluation scores the suffix directly; its few-shot demonstrations render as ordinary cloze.
-    fewshot_styler = ClozeStyle(question_prefix="", trailing_newline=False, cue_text="")
-    dataset_policy = dataset if dataset is not None else pinned_by_framework("allenai/winogrande")
-    return ComposedBenchmark.compose(
-        id="Winogrande_AllenAI_EN_PartialEval",
-        kind=PartialEval(),
-        answer=PickFromCandidates(),
-        sample_split="train",
-        fewshot=FewShot(SampleSplit(), ChoiceRenderer(WinograndeReader(), fewshot_styler)),
-        subjects=ListOfSubjects(["winogrande_xl"]),
-        dataset_policy=dataset_policy,
-    )
-
-
 def _dataset_policy(dataset: DatasetPolicy | None) -> DatasetPolicy:
-    return dataset if dataset is not None else pinned_by_framework("allenai/winogrande")
+    return dataset if dataset is not None else pinned_by_framework(_DATASET_PATH)
 
 
 # The generic variants: the validation split, with demonstrations drawn at random from train.
@@ -222,9 +212,6 @@ _FROM_TRAIN = FewShotSplit("train")
 
 # The OLMES variants: the first `num_fewshot` of OLMES' fixed demonstrations.
 _OLMES_DEMONSTRATIONS = FirstOf(_OLMES_FEWSHOT_EXAMPLES, label="Winogrande (OLMES demonstrations)")
-
-# The sentence-completion prompt: no question prefix, no cue, no newline before the scored continuation.
-_SENTENCE_CLOZE = ClozeStyle(question_prefix="", trailing_newline=False, cue_text="")
 
 
 def _winogrande_choice(
@@ -245,21 +232,33 @@ def _winogrande_choice(
     )
 
 
-def _winogrande_partial_eval_olmes(id: str, sample_split: str, dataset: DatasetPolicy | None) -> Benchmark:
-    # OLMES' demonstrations are the sentence up to the blank with the correct option filled in, then the rest.
+def _winogrande_partial_eval(
+    id: str,
+    sample_split: str,
+    fewshot_source: FewShotSource,
+    fewshot_reader: ChoiceReader,
+    dataset: DatasetPolicy | None,
+) -> Benchmark:
+    # Partial evaluation scores the suffix directly; its few-shot demonstrations render as ordinary cloze.
     return ComposedBenchmark.compose(
         id=id,
         kind=PartialEval(),
         answer=PickFromCandidates(),
         sample_split=sample_split,
-        fewshot=FewShot(_OLMES_DEMONSTRATIONS, ChoiceRenderer(WinograndeBPBReader(), _SENTENCE_CLOZE)),
+        fewshot=FewShot(fewshot_source, ChoiceRenderer(fewshot_reader, SENTENCE_CLOZE)),
         subjects=ListOfSubjects(["winogrande_xl"]),
         dataset_policy=_dataset_policy(dataset),
     )
 
 
+def winogrande_partial_eval(dataset: DatasetPolicy | None = None) -> Benchmark:
+    return _winogrande_partial_eval(
+        "Winogrande_AllenAI_EN_PartialEval", "train", SampleSplit(), WinograndeReader(), dataset
+    )
+
+
 def winogrande_cloze(dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _winogrande_choice("Winogrande_AllenAI_EN_Cloze", WinograndeReader(), _SENTENCE_CLOZE, _FROM_TRAIN, dataset)
+    return _winogrande_choice("Winogrande_AllenAI_EN_Cloze", WinograndeReader(), SENTENCE_CLOZE, _FROM_TRAIN, dataset)
 
 
 def winogrande_mc(dataset: DatasetPolicy | None = None) -> Benchmark:
@@ -279,7 +278,9 @@ def winogrande_partial_eval_olmes(dataset: DatasetPolicy | None = None) -> Bench
 
     Unlike OLMES, double spaces in the sentence are collapsed (55 of 1,267 items).
     """
-    return _winogrande_partial_eval_olmes("Winogrande_AllenAI_EN_PartialEval_OLMES", "validation", dataset)
+    return _winogrande_partial_eval(
+        "Winogrande_AllenAI_EN_PartialEval_OLMES", "validation", _OLMES_DEMONSTRATIONS, WinograndeBPBReader(), dataset
+    )
 
 
 def winogrande_partial_eval_olmes_xlarge(dataset: DatasetPolicy | None = None) -> Benchmark:
@@ -289,20 +290,22 @@ def winogrande_partial_eval_olmes_xlarge(dataset: DatasetPolicy | None = None) -
     items) as the approximation, so this runs four times as many items. Unlike OLMES, double spaces in the
     sentence are collapsed.
     """
-    return _winogrande_partial_eval_olmes("Winogrande_AllenAI_EN_PartialEval_OLMES_XLarge", "train", dataset)
+    return _winogrande_partial_eval(
+        "Winogrande_AllenAI_EN_PartialEval_OLMES_XLarge", "train", _OLMES_DEMONSTRATIONS, WinograndeBPBReader(), dataset
+    )
 
 
 def winogrande_bpb(dataset: DatasetPolicy | None = None) -> Benchmark:
     """OLMES-style BPB with demonstrations drawn randomly from train: given the sentence up to the blank with the
     correct option filled in, scores only the rest, e.g. prompt: "…, so Anna", BPB continuation: " won the race."."""
-    return _winogrande_choice("Winogrande_AllenAI_EN_BPB", WinograndeBPBReader(), _BPB_STYLER, _FROM_TRAIN, dataset)
+    return _winogrande_choice("Winogrande_AllenAI_EN_BPB", WinograndeBPBReader(), SENTENCE_BPB, _FROM_TRAIN, dataset)
 
 
 def winogrande_bpb_olmes(dataset: DatasetPolicy | None = None) -> Benchmark:
     """Matches OLMo 3 Base Easy, OLMES `winogrande:rc:bpb::olmes:full`: given the sentence up to the blank with the
     correct option filled in, scores only the rest, e.g. prompt: "…, so Anna", BPB continuation: " won the race."."""
     return _winogrande_choice(
-        "Winogrande_AllenAI_EN_BPB_OLMES", WinograndeBPBReader(), _BPB_STYLER, _OLMES_DEMONSTRATIONS, dataset
+        "Winogrande_AllenAI_EN_BPB_OLMES", WinograndeBPBReader(), SENTENCE_BPB, _OLMES_DEMONSTRATIONS, dataset
     )
 
 
