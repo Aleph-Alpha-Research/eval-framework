@@ -6,6 +6,7 @@ Variants:
 
 - ``GlobalMMLU`` / ``GlobalMMLU_German``: multiple choice over all languages / German only, scored over the
   letter labels. The language is part of each subject label, so these use a hand-written kind.
+- ``GlobalMMLU_Cohere_{lang}_MC``: the same multiple choice, one task per language (e.g. ``GlobalMMLU_Cohere_FR_MC``).
 - ``GlobalMMLU_Cohere_{lang}_BPB`` / ``GlobalMMLULite_Cohere_{lang}_BPB``: one task per language (e.g.
   ``GlobalMMLU_Cohere_DE_BPB``), options hidden, BPB of the gold option's full text. Global-MMLU-Lite
   (https://huggingface.co/datasets/CohereLabs/Global-MMLU-Lite) is a 400-question subset per language.
@@ -204,6 +205,13 @@ def global_mmlu_german(dataset: DatasetPolicy | None = None) -> Benchmark:
     return _global_mmlu("GlobalMMLU_German", subjects, dataset)
 
 
+def global_mmlu_mc(language: str, dataset: DatasetPolicy | None = None) -> Benchmark:
+    """Build ``GlobalMMLU_Cohere_{language}_MC``, e.g. ``global_mmlu_mc("fr")``: the localized multiple-choice task of
+    ``GlobalMMLU``, restricted to one language."""
+    subjects = ListOfSubjects([str((language, subject)) for subject in MMLU_SUBJECTS])
+    return _global_mmlu(f"GlobalMMLU_Cohere_{language.upper()}_MC", subjects, dataset)
+
+
 # --- per-language BPB variants ------------------------------------------------------------------------------
 
 
@@ -246,6 +254,7 @@ def global_mmlu_bpb(language: str, lite: bool = False, dataset: DatasetPolicy | 
 GLOBAL_MMLU_BENCHMARKS: list[Benchmark] = [
     global_mmlu(),
     global_mmlu_german(),
+    *(global_mmlu_mc(language) for language in GLOBAL_MMLU_LANGUAGES),
     *(global_mmlu_bpb(language) for language in GLOBAL_MMLU_LANGUAGES),
     *(global_mmlu_bpb(language, lite=True) for language in GLOBAL_MMLU_LITE_LANGUAGES),
 ]

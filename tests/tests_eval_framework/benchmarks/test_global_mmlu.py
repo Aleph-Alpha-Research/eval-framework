@@ -15,6 +15,7 @@ from eval_framework.benchmarks.global_mmlu import (
     GLOBAL_MMLU_LITE_SUBJECTS,
     global_mmlu,
     global_mmlu_bpb,
+    global_mmlu_mc,
 )
 from eval_framework.contract import Benchmark
 from template_formatting.formatter import (
@@ -80,6 +81,48 @@ def test_global_mmlu_prompt_is_localized(
     ]
     assert sample.ground_truth == " B"
     assert sample.possible_completions == [" A", " B", " C", " D"]
+
+
+@pytest.mark.parametrize(
+    "language, preamble, question_word, answer_word",
+    [
+        (
+            "de",
+            "Die folgenden sind Multiple-Choice-Fragen (mit Antworten) über Abstrakte Algebra.",
+            "Frage",
+            "Antwort",
+        ),
+        (
+            "fr",
+            "Les questions suivantes sont des questions à choix multiples (avec réponses) sur Algèbre Abstraite.",
+            "Question",
+            "Réponse",
+        ),
+    ],
+)
+def test_global_mmlu_mc_prompt_is_localized(language: str, preamble: str, question_word: str, answer_word: str) -> None:
+    # Given the per-language multiple-choice benchmark over one fictional row
+    benchmark = global_mmlu_mc(language, dataset=DatasetStub({"test": [_EVAL_ROW]}))
+    # When we assemble its first sample (zero-shot)
+    sample = first_sample(benchmark, num_fewshot=0, custom_subjects=[str((language, "abstract_algebra"))])
+    # Then the localized preamble and the options precede the answer cue, and the four letters are scored
+    assert benchmark.id() == f"GlobalMMLU_Cohere_{language.upper()}_MC"
+    assert sample.messages == [
+        Message(role=Role.USER, content=f"{preamble}\n\n{question_word}: What is 2+2?\nA. 3\nB. 4\nC. 5\nD. 6\n"),
+        Message(role=Role.ASSISTANT, content=f"{answer_word}:"),
+    ]
+    assert sample.ground_truth == " B"
+    assert sample.possible_completions == [" A", " B", " C", " D"]
+
+
+def test_global_mmlu_mc_covers_only_its_language() -> None:
+    # Given the French multiple-choice benchmark
+    benchmark = global_mmlu_mc("fr")
+    # When we list its subjects
+    subjects = benchmark.subjects()
+    # Then they are the 57 MMLU subjects, all in French
+    assert len(subjects) == 57
+    assert all(subject.startswith("('fr', ") for subject in subjects)
 
 
 @pytest.mark.parametrize(
