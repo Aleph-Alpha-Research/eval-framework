@@ -81,7 +81,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **idna** 3.20 - https://github.com/kjd/idna
 - **joblib** 1.6.0 - https://joblib.readthedocs.io
 - **jsonlines** 4.0.0 - https://github.com/wbolster/jsonlines
-- **lxml** 6.2.0 - https://lxml.de/
+- **lxml** 6.2.1 - https://lxml.de/
 - **mpmath** 1.3.0 - http://mpmath.org/
 - **multiprocess** 0.70.19 - https://github.com/uqfoundation/multiprocess
 - **pandas** 3.1.1 - https://pandas.pydata.org
@@ -2268,7 +2268,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### lxml 6.2.0 (BSD-3-Clause)
+### lxml 6.2.1 (BSD-3-Clause)
 
 ```text
 BSD 3-Clause License
