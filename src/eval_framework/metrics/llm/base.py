@@ -1,8 +1,8 @@
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import Completion
 
 
-class BaseLLMJudgeMetric(BaseMetric[Completion]):
+class BaseLLMJudgeMetric(Metric[Completion]):
     """A metric scored by the run's LLM judge, which ``calculate`` receives. Declares
     ``is_judge_metric`` for its subclasses and raises the concurrency to what the network-bound
     judge calls sustain."""

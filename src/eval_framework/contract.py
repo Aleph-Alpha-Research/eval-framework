@@ -10,7 +10,7 @@ from template_formatting.formatter import BaseFormatter, Message
 
 if TYPE_CHECKING:
     from eval_framework.llm.base import BaseLLM
-    from eval_framework.metrics.base import BaseMetric
+    from eval_framework.metrics.base import Metric
 
 
 class ResponseType(Enum):
@@ -92,7 +92,7 @@ class Benchmark(ABC):
         """The benchmark's response type"""
 
     @abstractmethod
-    def metrics(self) -> list[type["BaseMetric"]]:
+    def metrics(self) -> list[type["Metric"]]:
         """The benchmark's metrics"""
 
     @abstractmethod

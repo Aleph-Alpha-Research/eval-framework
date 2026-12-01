@@ -4,11 +4,11 @@ from collections import Counter
 from typing import Any
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import Completion
 
 
-class F1(BaseMetric[Completion]):
+class F1(Metric[Completion]):
     """
     Token-overlap F1 metric.
 

@@ -1,11 +1,11 @@
 import math
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import Error, Loglikelihood
 
 
-class BitsPerByteLoglikelihood(BaseMetric[Loglikelihood]):
+class BitsPerByteLoglikelihood(Metric[Loglikelihood]):
     """
     Bits-per-byte metric for loglikelihood responses.
 

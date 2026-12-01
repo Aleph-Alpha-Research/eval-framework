@@ -9,7 +9,7 @@ from llm_sandbox.exceptions import SandboxTimeoutError
 from pydantic import ConfigDict
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.metrics.completion.code_execution.sandbox import (
     CustomLangConfig,
     execute_in_custom_image,
@@ -98,7 +98,7 @@ class MultiPLEMetricContext(BaseMetricContext):
     """Target programming language identifier (e.g. 'cpp', 'java', 'js')."""
 
 
-class MultiPLECodeAssertion(BaseMetric[Completion]):
+class MultiPLECodeAssertion(Metric[Completion]):
     """Execute MultiPL-E completions in a language-specific sandbox and return pass/fail."""
 
     NAME = "MultiPL-E Code Assertion"

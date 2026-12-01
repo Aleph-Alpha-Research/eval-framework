@@ -1,11 +1,11 @@
 from eval_framework.exceptions import LogicError
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.metrics.llm.graders.language import AVAILABLE_LANGUAGES
 from eval_framework.shared.types import Completion
 
 
-class LanguageChecker(BaseMetric[Completion]):
+class LanguageChecker(Metric[Completion]):
     NAME = "Language Check"
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
@@ -20,7 +20,7 @@ class LanguageChecker(BaseMetric[Completion]):
         return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
 
 
-class GermanCompletionChecker(BaseMetric[Completion]):
+class GermanCompletionChecker(Metric[Completion]):
     NAME = "German Completion Check"
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
@@ -29,7 +29,7 @@ class GermanCompletionChecker(BaseMetric[Completion]):
         return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
 
 
-class LanguageConsistencyChecker(BaseMetric[Completion]):
+class LanguageConsistencyChecker(Metric[Completion]):
     NAME = "Language Consistency"
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
@@ -42,7 +42,7 @@ class LanguageConsistencyChecker(BaseMetric[Completion]):
             return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
 
 
-class LanguageRawConsistencyChecker(BaseMetric[Completion]):
+class LanguageRawConsistencyChecker(Metric[Completion]):
     NAME = "Language Consistency Raw"
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:

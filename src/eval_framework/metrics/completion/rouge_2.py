@@ -1,11 +1,11 @@
 from eval_framework.exceptions import LogicError
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.metrics.completion.f1 import calculate_f1
 from eval_framework.shared.types import Completion
 
 
-class ROUGE_2(BaseMetric[Completion]):
+class ROUGE_2(Metric[Completion]):
     """ROUGE-2"""
 
     NAME = "ROUGE-2"

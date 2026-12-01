@@ -5,12 +5,12 @@ BPB when per-token logprobs exist.
 """
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.metrics.loglikelihood.bpb_variants_common import compute_all_bpb_results
 from eval_framework.shared.types import Loglikelihood
 
 
-class BitsPerByteVariantsLoglikelihood(BaseMetric[Loglikelihood]):
+class BitsPerByteVariantsLoglikelihood(Metric[Loglikelihood]):
     """Standard BPB plus prefix, prior, and corpus companion fields."""
 
     NAME = "BitsPerByteVariants"

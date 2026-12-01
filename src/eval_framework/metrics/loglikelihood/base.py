@@ -1,10 +1,10 @@
 import math
 
-from eval_framework.metrics.base import BaseMetric
+from eval_framework.metrics.base import Metric
 from eval_framework.shared.types import Loglikelihood
 
 
-class BaseLoglikelihoodMetric(BaseMetric[Loglikelihood]):
+class BaseLoglikelihoodMetric(Metric[Loglikelihood]):
     """Base class for metrics that operate on loglikelihood responses."""
 
     def __init__(

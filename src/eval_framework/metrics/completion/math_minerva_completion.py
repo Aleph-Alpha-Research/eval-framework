@@ -6,7 +6,7 @@ import logging
 
 from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.aggregators.aggregators import PassAtK
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.metrics.completion.minerva_math_utils import (
     extract_answers,
     is_equiv_hendrycks,
@@ -17,7 +17,7 @@ from eval_framework.shared.types import Completion
 logger = logging.getLogger(__name__)
 
 
-class MathMinervaCompletion(BaseMetric[Completion]):
+class MathMinervaCompletion(Metric[Completion]):
     """
     Minerva MATH: reports Exact Match and Exact Match (Flex).
     Uses raw_completion to extract multiple candidates; primary for exact_match,

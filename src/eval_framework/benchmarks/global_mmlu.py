@@ -41,7 +41,7 @@ from eval_framework.tasks.utils import get_n_letters
 from template_formatting.formatter import Message
 
 if TYPE_CHECKING:
-    from eval_framework.metrics.base import BaseMetric
+    from eval_framework.metrics.base import Metric
 
 GLOBAL_MMLU_DATASET_PATH = "CohereLabs/Global-MMLU"
 GLOBAL_MMLU_LANGUAGES = ["fr", "de", "es", "it", "pt", "ar", "nl", "pl", "tr", "ru", "uk", "ro"]
@@ -138,7 +138,7 @@ class _GlobalMmluChoice(EvalKind):
     name are rendered in the subject's language (encoded in the subject label); scored over the four letters."""
 
     @override
-    def metrics(self) -> list[type["BaseMetric"]]:
+    def metrics(self) -> list[type["Metric"]]:
         return [
             AccuracyLoglikelihood,
             AccuracyNormLoglikelihood,

@@ -5,11 +5,11 @@ from typing import Any
 import numpy as np
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import Completion
 
 
-class AccuracyCompletion(BaseMetric[Completion]):
+class AccuracyCompletion(Metric[Completion]):
     NAME = "Accuracy Completion"
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:

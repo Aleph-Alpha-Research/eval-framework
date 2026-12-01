@@ -4,11 +4,11 @@ from collections.abc import Sequence
 from typing import Final
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import Completion
 
 
-class WordRepetition(BaseMetric[Completion]):
+class WordRepetition(Metric[Completion]):
     """Word Repetition Metric
 
     This metric checks for repetitions of words in the completion text for a

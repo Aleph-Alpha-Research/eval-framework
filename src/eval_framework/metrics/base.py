@@ -27,7 +27,7 @@ class classproperty:
         return self.method(cls)
 
 
-class BaseMetric[Response](ABC):
+class Metric[Response](ABC):
     NAME: str
     KEYS: list[str] | None = None
     # The aggregator determines how to aggregate the results of a metric for a single

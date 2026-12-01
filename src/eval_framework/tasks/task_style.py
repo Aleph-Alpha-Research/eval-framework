@@ -48,7 +48,7 @@ from eval_framework.metrics.loglikelihood.ternary import TernaryScore
 from eval_framework.tasks.utils import get_n_letters
 
 if TYPE_CHECKING:
-    from eval_framework.metrics.base import BaseMetric
+    from eval_framework.metrics.base import Metric
 
 
 class TaskStyle(Enum):
@@ -128,7 +128,7 @@ class TaskStyler(ABC):
     """
 
     response_type: ResponseType
-    metrics: list[type["BaseMetric"]]
+    metrics: list[type["Metric"]]
     task_style: TaskStyle
     question_prefix: str
 
@@ -214,7 +214,7 @@ class MCStyle(TaskStyler):
     """
 
     response_type = ResponseType.LOGLIKELIHOODS
-    metrics: list[type["BaseMetric"]] = [
+    metrics: list[type["Metric"]] = [
         AccuracyLoglikelihood,
         AccuracyNormLoglikelihood,
         AccuracyBayesianLoglikelihood,
@@ -283,7 +283,7 @@ class MCCompletionStyle(TaskStyler):
     """
 
     response_type = ResponseType.COMPLETION
-    metrics: list[type["BaseMetric"]] = [AccuracyCompletion]
+    metrics: list[type["Metric"]] = [AccuracyCompletion]
     task_style = TaskStyle.MULTIPLE_CHOICE
 
     def __init__(
@@ -349,7 +349,7 @@ class ClozeStyle(TaskStyler):
     """
 
     response_type = ResponseType.LOGLIKELIHOODS
-    metrics: list[type["BaseMetric"]] = [
+    metrics: list[type["Metric"]] = [
         AccuracyLoglikelihood,
         AccuracyNormLoglikelihood,
         AccuracyBayesianLoglikelihood,
@@ -408,7 +408,7 @@ class BPBStyle(ClozeStyle):
         Ground truth:        " Paris"
     """
 
-    metrics: list[type["BaseMetric"]] = [BitsPerByteLoglikelihood, BitsPerByteVariantsLoglikelihood]
+    metrics: list[type["Metric"]] = [BitsPerByteLoglikelihood, BitsPerByteVariantsLoglikelihood]
     task_style = TaskStyle.BPB
 
     def get_possible_completions(self, choices: list[str], correct_index: int | None = None) -> list[str]:
@@ -436,7 +436,7 @@ class IdkStyle(TaskStyler):
     """
 
     response_type = ResponseType.LOGLIKELIHOODS
-    metrics: list[type["BaseMetric"]] = [
+    metrics: list[type["Metric"]] = [
         AccuracyLoglikelihood,
         AccuracyNormLoglikelihood,
         AccuracyBayesianLoglikelihood,

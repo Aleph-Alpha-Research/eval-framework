@@ -1,12 +1,12 @@
 import numpy as np
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import Loglikelihood
 from eval_framework.utils.helpers import count_bytes
 
 
-class AccuracyLoglikelihood(BaseMetric[Loglikelihood]):
+class AccuracyLoglikelihood(Metric[Loglikelihood]):
     NAME = "Accuracy Loglikelihood"
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
@@ -22,7 +22,7 @@ class AccuracyLoglikelihood(BaseMetric[Loglikelihood]):
         ]
 
 
-class AccuracyNormLoglikelihood(BaseMetric[Loglikelihood]):
+class AccuracyNormLoglikelihood(Metric[Loglikelihood]):
     NAME = "Accuracy Normalized Loglikelihood"
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
@@ -47,7 +47,7 @@ class AccuracyNormLoglikelihood(BaseMetric[Loglikelihood]):
         ]
 
 
-class AccuracyBayesianLoglikelihood(BaseMetric[Loglikelihood]):
+class AccuracyBayesianLoglikelihood(Metric[Loglikelihood]):
     """Accuracy after adjusting the loglikelihoods for the byte-length bias of the completion.
     See https://arxiv.org/html/2607.12767v1 for more details.
     """
@@ -100,7 +100,7 @@ class AccuracyBayesianLoglikelihood(BaseMetric[Loglikelihood]):
         ]
 
 
-class PartialEvalAccuracy(BaseMetric[Loglikelihood]):
+class PartialEvalAccuracy(Metric[Loglikelihood]):
     """An accuracy metric for partial evaluation tasks, e.g. Winogrande_AllenAI_EN_PartialEval.
 
     Here, for each item, we generate a pair of two samples, one for each option.

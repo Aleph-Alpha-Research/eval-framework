@@ -2,7 +2,7 @@ from typing import Any
 
 from eval_framework.external.ifeval_impl.utils import process_results
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import BaseMetricContext, Completion, extract_context_metric
 
 
@@ -13,7 +13,7 @@ class IFEvalMetricContext(BaseMetricContext):
     additional_kwargs: list[dict[str, Any]]
 
 
-class IFEvalMetric(BaseMetric[Completion]):
+class IFEvalMetric(Metric[Completion]):
     NAME = "IFEval"
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
