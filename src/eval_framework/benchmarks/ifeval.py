@@ -43,7 +43,7 @@ def _ifeval(
     id: str,
     *,
     dataset_path: str,
-    metrics: list[type["Metric"]],
+    metrics: list["Metric"],
     dataset: DatasetPolicy | None,
 ) -> Benchmark:
     kind = Generative(
@@ -66,14 +66,14 @@ def _ifeval(
 
 
 def ifeval(dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _ifeval("IFEval", dataset_path=IFEVAL_DATASET_PATH, metrics=[IFEvalMetric], dataset=dataset)
+    return _ifeval("IFEval", dataset_path=IFEVAL_DATASET_PATH, metrics=[IFEvalMetric()], dataset=dataset)
 
 
 def ifeval_de(dataset: DatasetPolicy | None = None) -> Benchmark:
     return _ifeval(
         "IFEvalDe",
         dataset_path=IFEVAL_DE_DATASET_PATH,
-        metrics=[IFEvalMetric, LanguageRawConsistencyChecker],
+        metrics=[IFEvalMetric(), LanguageRawConsistencyChecker()],
         dataset=dataset,
     )
 

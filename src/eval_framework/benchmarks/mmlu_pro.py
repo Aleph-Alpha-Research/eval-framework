@@ -134,7 +134,7 @@ def _mmlu_pro_cot(id: str, answer: AnswerPolicy, dataset: DatasetPolicy | None =
         build_prompt=tulu3_cot_prompt,
         preamble=_mmlu_pro_preamble,
         candidates=_mmlu_pro_cot_candidates,
-        metrics=[AccuracyCompletion],
+        metrics=[AccuracyCompletion()],
     )
     return ComposedBenchmark.compose(
         id=id,

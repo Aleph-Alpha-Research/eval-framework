@@ -1,9 +1,9 @@
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import Completion
 
 
-class TokenCounts(Metric[Completion]):
+class TokenCounts(Metric[Completion], MetricsAccumulator[Completion]):
     """Number of tokens the model generated for the completion, and how many of
     those were spent on reasoning (thinking).
 
@@ -18,6 +18,9 @@ class TokenCounts(Metric[Completion]):
 
     NAME = "TokenCounts"
     KEYS = ["Completion", "Reasoning"]
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         values: dict[str, float | None] = {

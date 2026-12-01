@@ -5,12 +5,15 @@ from typing import Any
 import numpy as np
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import Completion
 
 
-class AccuracyCompletion(Metric[Completion]):
+class AccuracyCompletion(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "Accuracy Completion"
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         ground_truths = response.ground_truth_list

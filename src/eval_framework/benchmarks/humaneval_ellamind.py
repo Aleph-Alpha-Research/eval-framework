@@ -48,7 +48,7 @@ def humaneval_de_olmes(dataset: DatasetPolicy | None = None) -> Benchmark:
     return execution(
         "HumanEvalDE_OLMES",
         dataset_path=HUMANEVAL_ELLAMIND_DATASET_PATH,
-        metrics=[CodeCompletionAssertion],
+        metrics=[CodeCompletionAssertion()],
         build_prompt=v2_prompt,
         fewshot_target=olmes_target,
         subjects=_SUBJECTS,
@@ -61,7 +61,7 @@ def humaneval_olmes_v2(language: LanguageCode, dataset: DatasetPolicy | None = N
     return v2_execution(
         f"HumanEval{language}_OLMES_V2",
         dataset_path=HUMANEVAL_ELLAMIND_DATASET_PATH,
-        metrics=[CodeCompletionAssertion],
+        metrics=[CodeCompletionAssertion()],
         subjects=ListOfSubjects([config]),
         dataset=_dataset(dataset),
     )
@@ -126,7 +126,7 @@ def humaneval_de_instruct(dataset: DatasetPolicy | None = None) -> Benchmark:
     return execution(
         "HumanEvalDEInstruct",
         dataset_path=HUMANEVAL_ELLAMIND_DATASET_PATH,
-        metrics=[CodeCompletionAssertion],
+        metrics=[CodeCompletionAssertion()],
         build_prompt=_instruct_prompt,
         fewshot_target=_instruct_target,
         answer=ReconstructProgram(_instruct_reconstruct, stop_sequences=[], max_tokens=1024),

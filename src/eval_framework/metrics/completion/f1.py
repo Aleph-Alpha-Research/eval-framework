@@ -4,11 +4,11 @@ from collections import Counter
 from typing import Any
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import Completion
 
 
-class F1(Metric[Completion]):
+class F1(Metric[Completion], MetricsAccumulator[Completion]):
     """
     Token-overlap F1 metric.
 
@@ -17,6 +17,9 @@ class F1(Metric[Completion]):
     """
 
     NAME = "F1"
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def normalize(self, text: str) -> str:
         """Normalizes text to use lower case."""

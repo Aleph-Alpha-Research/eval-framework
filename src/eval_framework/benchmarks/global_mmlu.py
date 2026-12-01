@@ -138,13 +138,13 @@ class _GlobalMmluChoice(EvalKind):
     name are rendered in the subject's language (encoded in the subject label); scored over the four letters."""
 
     @override
-    def metrics(self) -> list[type["Metric"]]:
+    def metrics(self) -> list["Metric"]:
         return [
-            AccuracyLoglikelihood,
-            AccuracyNormLoglikelihood,
-            AccuracyBayesianLoglikelihood,
-            BitsPerByteLoglikelihood,
-            BitsPerByteVariantsLoglikelihood,
+            AccuracyLoglikelihood(),
+            AccuracyNormLoglikelihood(),
+            AccuracyBayesianLoglikelihood(),
+            BitsPerByteLoglikelihood(),
+            BitsPerByteVariantsLoglikelihood(),
         ]
 
     @override

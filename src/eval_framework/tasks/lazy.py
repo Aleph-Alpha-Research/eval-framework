@@ -42,7 +42,7 @@ class Lazy(Benchmark):
     def response_type(self) -> ResponseType:
         return self._loaded_factory().response_type()
 
-    def metrics(self) -> list[type["Metric"]]:
+    def metrics(self) -> list["Metric"]:
         return self._loaded_factory().metrics()
 
     def subjects(self, tokens: list[str] | None = None) -> list[str]:

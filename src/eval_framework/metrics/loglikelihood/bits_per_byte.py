@@ -1,11 +1,11 @@
 import math
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import Error, Loglikelihood
 
 
-class BitsPerByteLoglikelihood(Metric[Loglikelihood]):
+class BitsPerByteLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     """
     Bits-per-byte metric for loglikelihood responses.
 
@@ -14,6 +14,9 @@ class BitsPerByteLoglikelihood(Metric[Loglikelihood]):
     """
 
     NAME = "BitsPerByte"
+
+    def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
+        return self
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         ground_truth_list = response.ground_truth_list

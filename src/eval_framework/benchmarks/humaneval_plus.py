@@ -16,7 +16,7 @@ def humaneval_plus(dataset: DatasetPolicy | None = None) -> Benchmark:
     return v2_execution(
         "HumanEvalPlus",
         dataset_path=HUMANEVAL_PLUS_DATASET_PATH,
-        metrics=[HumanEvalPlusCodeCompletionAssertion],  # numpy in the sandbox for some EvalPlus tests
+        metrics=[HumanEvalPlusCodeCompletionAssertion()],  # numpy in the sandbox for some EvalPlus tests
         dataset=dataset,
     )
 

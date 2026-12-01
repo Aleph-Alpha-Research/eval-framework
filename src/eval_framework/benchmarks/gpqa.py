@@ -115,7 +115,7 @@ def _gpqa_diamond_cot(id: str, answer: AnswerPolicy, dataset: DatasetPolicy | No
             GpqaReader(),
             build_prompt=tulu3_cot_prompt,
             candidates=_gpqa_cot_candidates,
-            metrics=[AccuracyCompletion],
+            metrics=[AccuracyCompletion()],
         ),
         answer=answer,
         sample_split="train",

@@ -59,7 +59,7 @@ def _multipl_e(id: str, *, prefix: str, lang: str, dataset: DatasetPolicy | None
         build_prompt=lambda item: item["prompt"],  # the target-language function stub, verbatim
         cue="",
         ground_truth=lambda item: None,  # test-based; no gold string
-        metrics=[MultiPLECodeAssertion],
+        metrics=[MultiPLECodeAssertion()],
         context=_context,
     )
     # No subjects; each variant loads its one fixed language config from the dataset (not the default one).

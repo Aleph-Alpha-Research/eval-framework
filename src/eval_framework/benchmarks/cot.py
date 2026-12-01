@@ -74,7 +74,7 @@ class Cot(EvalKind):
         build_prompt: CotPrompt,
         preamble: InitialPrompt | None = None,
         candidates: CotCandidates | None = None,
-        metrics: list[type["Metric"]],
+        metrics: list["Metric"],
     ) -> None:
         self._reader = reader
         self._build_prompt = build_prompt
@@ -83,7 +83,7 @@ class Cot(EvalKind):
         self._metrics = metrics
 
     @override
-    def metrics(self) -> list[type["Metric"]]:
+    def metrics(self) -> list["Metric"]:
         return self._metrics
 
     @override

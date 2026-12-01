@@ -1,7 +1,7 @@
 """Deprecated ``BitsPerByteVariantsLoglikelihood`` wrapper."""
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.metrics.loglikelihood.bpb_variants_common import (
     ALIAS_RULE,
     compute_all_bpb_results,
@@ -22,10 +22,13 @@ __all__ = [
 ]
 
 
-class InstrumentedBitsPerByte(Metric[Loglikelihood]):
+class InstrumentedBitsPerByte(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     """Use ``BitsPerByteVariantsLoglikelihood`` instead."""
 
     NAME = "BitsPerByteVariants"
+
+    def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
+        return self
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         results = compute_all_bpb_results(response)

@@ -29,13 +29,13 @@ from eval_framework.benchmarks.mmlu_prox import (
     mmlu_prox_lite_lilab_de_cot_v2,
 )
 from eval_framework.contract import Benchmark
-from eval_framework.metrics.completion.language_checker import GermanCompletionChecker
 from template_formatting.formatter import BaseFormatter, ConcatFormatter, Llama3Formatter, Message, Role
 from tests.tests_eval_framework.benchmarks.utils import (
     DatasetStub,
     StubLlm,
     assert_benchmark_formatter_hash,
     first_sample,
+    reported_scores,
 )
 
 
@@ -469,12 +469,23 @@ def test_cot_v2_answer_extraction(completion: str, expected: str) -> None:
     "make_benchmark",
     [mmlu_prox_lilab_de_cot, mmlu_prox_lite_lilab_de_cot, mmlu_prox_lilab_de_cot_v2, mmlu_prox_lite_lilab_de_cot_v2],
 )
-def test_cot_checks_the_completion_is_german(make_benchmark: Callable[..., Benchmark]) -> None:
+def test_cot_scores_a_completion_drifting_out_of_german(make_benchmark: Callable[..., Benchmark]) -> None:
     # Given a German CoT benchmark
     benchmark = make_benchmark(dataset=DatasetStub(_COT_STUB_SPLITS))
 
-    # When listing its metrics
-    metrics = benchmark.metrics()
+    # When scoring a German completion and one that reasons in English — both concluding with the
+    # benchmark's German answer phrase, so both extract the correct answer
+    german_scores = reported_scores(
+        benchmark, "Paris ist die Hauptstadt von Frankreich. Die Antwort ist (B).", custom_subjects=["history"]
+    )
+    drifted_scores = reported_scores(
+        benchmark,
+        "Paris is the capital of France, as every schoolbook will tell you. Die Antwort ist (B).",
+        custom_subjects=["history"],
+    )
 
-    # Then a model drifting out of German is scored alongside accuracy
-    assert GermanCompletionChecker in metrics
+    # Then some reported score credits staying in German and penalizes the drift
+    assert any(
+        german_scores[name] == 1.0 and drifted_scores[name] == 0.0
+        for name in german_scores.keys() & drifted_scores.keys()
+    )

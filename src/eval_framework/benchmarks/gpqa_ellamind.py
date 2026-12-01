@@ -142,7 +142,7 @@ def gpqa_ellamind_diamond_cot_de(dataset: DatasetPolicy | None = None) -> Benchm
         kind=Cot(
             GpqaReader(),
             build_prompt=tulu3_cot_prompt_de,
-            metrics=[AccuracyCompletion, GermanCompletionChecker],
+            metrics=[AccuracyCompletion(), GermanCompletionChecker()],
         ),
         answer=tulu_answer_de(),
         sample_split="train",

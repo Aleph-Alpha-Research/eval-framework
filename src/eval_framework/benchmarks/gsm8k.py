@@ -169,7 +169,7 @@ def gsm8k_olmes(dataset: DatasetPolicy | None = None) -> Benchmark:
         build_prompt=lambda item: f"Question: {item['question']}\nAnswer:",
         cue="",  # no assistant cue — the model continues the answer
         ground_truth=lambda item: clean_short_answer(item["answer"]),
-        metrics=[AccuracyCompletionOLMES],
+        metrics=[AccuracyCompletionOLMES()],
     )
     fewshot = FewShot(Predefined(FEWSHOT_ITEMS, count=_NUM_FEWSHOT, label="GSM8K"), FunctionRenderer(_generative_demo))
     return ComposedBenchmark.compose(

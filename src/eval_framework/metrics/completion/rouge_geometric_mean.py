@@ -1,16 +1,19 @@
 from eval_framework.exceptions import LogicError
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.metrics.completion.rouge_1 import ROUGE_1
 from eval_framework.metrics.completion.rouge_2 import ROUGE_2
 from eval_framework.metrics.completion.rouge_l import ROUGE_L
 from eval_framework.shared.types import Completion
 
 
-class ROUGE_GEOMETRIC_MEAN(Metric[Completion]):
+class ROUGE_GEOMETRIC_MEAN(Metric[Completion], MetricsAccumulator[Completion]):
     """ROUGE Geometric Mean"""
 
     NAME = "ROUGE-Geometric-Mean"
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         if response.completion == "":

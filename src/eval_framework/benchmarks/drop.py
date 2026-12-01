@@ -117,7 +117,7 @@ def drop_completion_olmes(dataset: DatasetPolicy | None = None) -> Benchmark:
         build_prompt=_completion_prompt,
         cue="Answer:",  # the model continues after the cue
         ground_truth=_completion_ground_truth,
-        metrics=[DropF1ExactMatch],
+        metrics=[DropF1ExactMatch()],
         context=_completion_context,
         initial_prompt=_OLMES_PREAMBLE,
     )

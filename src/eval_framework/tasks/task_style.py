@@ -128,7 +128,7 @@ class TaskStyler(ABC):
     """
 
     response_type: ResponseType
-    metrics: list[type["Metric"]]
+    metrics: list["Metric"]
     task_style: TaskStyle
     question_prefix: str
 
@@ -214,12 +214,12 @@ class MCStyle(TaskStyler):
     """
 
     response_type = ResponseType.LOGLIKELIHOODS
-    metrics: list[type["Metric"]] = [
-        AccuracyLoglikelihood,
-        AccuracyNormLoglikelihood,
-        AccuracyBayesianLoglikelihood,
-        BitsPerByteLoglikelihood,
-        BitsPerByteVariantsLoglikelihood,
+    metrics: list["Metric"] = [
+        AccuracyLoglikelihood(),
+        AccuracyNormLoglikelihood(),
+        AccuracyBayesianLoglikelihood(),
+        BitsPerByteLoglikelihood(),
+        BitsPerByteVariantsLoglikelihood(),
     ]
     task_style = TaskStyle.MULTIPLE_CHOICE
 
@@ -283,7 +283,7 @@ class MCCompletionStyle(TaskStyler):
     """
 
     response_type = ResponseType.COMPLETION
-    metrics: list[type["Metric"]] = [AccuracyCompletion]
+    metrics: list["Metric"] = [AccuracyCompletion()]
     task_style = TaskStyle.MULTIPLE_CHOICE
 
     def __init__(
@@ -349,12 +349,12 @@ class ClozeStyle(TaskStyler):
     """
 
     response_type = ResponseType.LOGLIKELIHOODS
-    metrics: list[type["Metric"]] = [
-        AccuracyLoglikelihood,
-        AccuracyNormLoglikelihood,
-        AccuracyBayesianLoglikelihood,
-        BitsPerByteLoglikelihood,
-        BitsPerByteVariantsLoglikelihood,
+    metrics: list["Metric"] = [
+        AccuracyLoglikelihood(),
+        AccuracyNormLoglikelihood(),
+        AccuracyBayesianLoglikelihood(),
+        BitsPerByteLoglikelihood(),
+        BitsPerByteVariantsLoglikelihood(),
     ]
     task_style = TaskStyle.CLOZE
 
@@ -408,7 +408,9 @@ class BPBStyle(ClozeStyle):
         Ground truth:        " Paris"
     """
 
-    metrics: list[type["Metric"]] = [BitsPerByteLoglikelihood, BitsPerByteVariantsLoglikelihood]
+    # Must override ClozeStyle's metrics: those compare the choices' scores, and with only the
+    # ground-truth completion scored, each of them would report a meaningless perfect score.
+    metrics: list["Metric"] = [BitsPerByteLoglikelihood(), BitsPerByteVariantsLoglikelihood()]
     task_style = TaskStyle.BPB
 
     def get_possible_completions(self, choices: list[str], correct_index: int | None = None) -> list[str]:
@@ -436,13 +438,13 @@ class IdkStyle(TaskStyler):
     """
 
     response_type = ResponseType.LOGLIKELIHOODS
-    metrics: list[type["Metric"]] = [
-        AccuracyLoglikelihood,
-        AccuracyNormLoglikelihood,
-        AccuracyBayesianLoglikelihood,
-        ConfidenceWeightedAccuracy,
-        DistributionalCorrectnessScore,
-        TernaryScore,
+    metrics: list["Metric"] = [
+        AccuracyLoglikelihood(),
+        AccuracyNormLoglikelihood(),
+        AccuracyBayesianLoglikelihood(),
+        ConfidenceWeightedAccuracy(),
+        DistributionalCorrectnessScore(),
+        TernaryScore(),
     ]
 
     def __init__(self, inner: TaskStyler, abstention_option: str) -> None:

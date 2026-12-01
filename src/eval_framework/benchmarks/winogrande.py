@@ -181,8 +181,8 @@ class PartialEval(EvalKind):
     (consecutive ids) and picks the option under which the suffix is likelier."""
 
     @override
-    def metrics(self) -> list[type["Metric"]]:
-        return [PartialEvalAccuracy]
+    def metrics(self) -> list["Metric"]:
+        return [PartialEvalAccuracy()]
 
     @override
     def samples(self, item: dict[str, Any]) -> list[SampleBody]:

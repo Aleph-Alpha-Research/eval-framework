@@ -131,7 +131,7 @@ def _math500(id: str, strip: Callable[[str], str], dataset: DatasetPolicy | None
         build_prompt=lambda item: _QUERY_TEMPLATE.format(Question=item["problem"]),
         cue="",  # no assistant cue — the model produces the full worked solution
         ground_truth=lambda item: item["answer"],
-        metrics=[MathReasoningCompletion, LanguageRawConsistencyChecker],
+        metrics=[MathReasoningCompletion(), LanguageRawConsistencyChecker()],
     )
     answer = ExtractFromCompletion(_boxed_extractor(strip, answer_line_fallback=True))
     dataset_policy = dataset if dataset is not None else pinned_by_framework(MATH500_DATASET_PATH)
@@ -207,7 +207,7 @@ def aime(
         build_prompt=build_prompt,
         cue="",
         ground_truth=ground_truth,
-        metrics=[MathReasoningCompletion, LanguageRawConsistencyChecker],
+        metrics=[MathReasoningCompletion(), LanguageRawConsistencyChecker()],
     )
     answer = ExtractFromCompletion(_boxed_extractor(_strip_string_with_bug))  # boxed only, no Answer: fallback
     return ComposedBenchmark.compose(
@@ -266,7 +266,7 @@ def gsm8k_reasoning(dataset: DatasetPolicy | None = None) -> Benchmark:
         build_prompt=lambda item: _GSM8K_REASONING_QUERY_TEMPLATE.format(question=item["question"]),
         cue="",  # the prompt already ends on "Answer:"; the model continues from there
         ground_truth=lambda item: extract_hash_answer(item["answer"]),
-        metrics=[AccuracyCompletion, LanguageRawConsistencyChecker],
+        metrics=[AccuracyCompletion(), LanguageRawConsistencyChecker()],
     )
     answer = ExtractFromCompletion(_gsm8k_reasoning_extractor)  # boxed, then #### fallback; no stop sequences
     dataset_policy = dataset if dataset is not None else pinned_by_framework(GSM8K_REASONING_DATASET_PATH)
@@ -361,7 +361,7 @@ def _mathminerva_olmes(id: str, stop_sequences: list[str], dataset: DatasetPolic
         build_prompt=_minerva_prompt,
         cue="",  # the prompt ends on "Solution:"; the model continues from there
         ground_truth=_minerva_gold,
-        metrics=[MathMinervaCompletion, MathMinervaCompletionRelaxed],
+        metrics=[MathMinervaCompletion(), MathMinervaCompletionRelaxed()],
     )
     answer = ExtractFromCompletion(_minerva_extractor, stop_sequences, max_tokens=_MINERVA_MAX_TOKENS)
     dataset_policy = dataset if dataset is not None else pinned_by_framework(HENDRYCKS_MATH_DATASET_PATH)

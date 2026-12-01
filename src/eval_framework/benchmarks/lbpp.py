@@ -147,7 +147,7 @@ def lbpp(dataset: DatasetPolicy | None = None) -> Benchmark:
         build_prompt=lambda item: _instruction(item, "python"),
         cue=_cue("python"),
         ground_truth=_tests,  # like MBPP's gold asserts, appended to the generation by the reconstruction
-        metrics=[LBPPCodeCompletionAssertion],
+        metrics=[LBPPCodeCompletionAssertion()],
     )
     few_shot_prompt = FunctionRenderer(
         lambda item: FewshotExample(
