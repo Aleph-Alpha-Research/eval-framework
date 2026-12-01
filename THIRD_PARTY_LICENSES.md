@@ -42,7 +42,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **langdetect** 1.0.9 - https://github.com/Mimino666/langdetect
 - **lingua-language-detector** 2.2.0 - https://github.com/pemistahl/lingua-py
 - **nltk** 3.10.4 - https://www.nltk.org/
-- **openai** 3.60.0 - https://github.com/openai/openai-python
+- **openai** 3.61.0 - https://github.com/openai/openai-python
 - **opentelemetry-api** 1.45.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
 - **opentelemetry-exporter-otlp-proto-common** 1.45.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
 - **opentelemetry-proto** 1.45.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
@@ -56,7 +56,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache-2.0 AND CNRI-Python
 
-- **regex** 2026.11.25 - https://github.com/mrabarnett/mrab-regex
+- **regex** 2026.11.30 - https://github.com/mrabarnett/mrab-regex
 
 ## Apache-2.0 OR BSD-2-Clause
 
@@ -75,16 +75,16 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **dill** 0.4.1 - https://github.com/uqfoundation/dill
 - **fsspec** 2026.9.0 - https://github.com/fsspec/filesystem_spec
 - **httpcore** 1.0.9 - https://www.encode.io/httpcore/
-- **httpcore2** 2.16.2 - https://github.com/pydantic/httpx2
+- **httpcore2** 2.17.0 - https://github.com/pydantic/httpx2
 - **httpx** 0.29.0 - https://github.com/encode/httpx
-- **httpx2** 2.16.2 - https://github.com/pydantic/httpx2
+- **httpx2** 2.17.0 - https://github.com/pydantic/httpx2
 - **idna** 3.20 - https://github.com/kjd/idna
 - **joblib** 1.6.0 - https://joblib.readthedocs.io
 - **jsonlines** 4.0.0 - https://github.com/wbolster/jsonlines
 - **lxml** 6.2.1 - https://lxml.de/
 - **mpmath** 1.3.0 - http://mpmath.org/
 - **multiprocess** 0.70.19 - https://github.com/uqfoundation/multiprocess
-- **pandas** 3.1.1 - https://pandas.pydata.org
+- **pandas** 3.1.2 - https://pandas.pydata.org
 - **protobuf** 7.36.2 - https://developers.google.com/protocol-buffers/
 - **python-dateutil** 4.0.0 - https://github.com/dateutil/dateutil
 - **python-dotenv** 1.2.4 - https://github.com/theskumar/python-dotenv
@@ -1613,7 +1613,7 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### httpcore2 2.16.2 (BSD-3-Clause)
+### httpcore2 2.17.0 (BSD-3-Clause)
 
 ```text
 Copyright © 2026 to present Pydantic Services Inc. and individual contributors.
@@ -1663,7 +1663,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-### httpx2 2.16.2 (BSD-3-Clause)
+### httpx2 2.17.0 (BSD-3-Clause)
 
 ```text
 Copyright © 2026 to present Pydantic Services Inc. and individual contributors.
@@ -3570,7 +3570,7 @@ Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 ```
 
-### openai 3.60.0 (Apache-2.0)
+### openai 3.61.0 (Apache-2.0)
 
 ```text
 Apache License
@@ -4814,7 +4814,7 @@ found in LICENSE.APACHE or LICENSE.BSD. Contributions to this software is made
 under the terms of *both* these licenses.
 ```
 
-### pandas 3.1.1 (BSD-3-Clause)
+### pandas 3.1.2 (BSD-3-Clause)
 
 ```text
 BSD 3-Clause License
@@ -7843,7 +7843,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### regex 2026.11.25 (Apache-2.0 AND CNRI-Python)
+### regex 2026.11.30 (Apache-2.0 AND CNRI-Python)
 
 ```text
 This work was derived from the 're' module of CPython 2.6 and CPython 3.1,

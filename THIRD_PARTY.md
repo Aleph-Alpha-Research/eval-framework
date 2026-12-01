@@ -16,7 +16,7 @@ and first-party/internal packages are excluded.
 | `langdetect` | `>=1.0.9,<2` |
 | `lingua-language-detector` | `>=2.2.0,<3` |
 | `llm-sandbox` | `==0.3.46` |
-| `lxml` | `>=6.1.3,<7` |
+| `lxml` | `>=6.2.0,<7` |
 | `nltk` | `>=3.10.4,<4` |
 | `numpy` | `>=2.5.5` |
 | `openai` | `>=3.60.0,<4` |
@@ -53,9 +53,9 @@ and first-party/internal packages are excluded.
 | `h11` | `0.16.0` |
 | `hf-xet` | `1.8.0` |
 | `httpcore` | `1.0.9` |
-| `httpcore2` | `2.16.2` |
+| `httpcore2` | `2.17.0` |
 | `httpx` | `0.29.0` |
-| `httpx2` | `2.16.2` |
+| `httpx2` | `2.17.0` |
 | `httpx2-jsfetch` | `1.0` |
 | `huggingface-hub` | `2.5.0` |
 | `idna` | `3.20` |
@@ -71,14 +71,14 @@ and first-party/internal packages are excluded.
 | `opentelemetry-sdk` | `1.45.2` |
 | `opentelemetry-semantic-conventions` | `0.66b2` |
 | `packaging` | `26.4` |
-| `pandas` | `3.1.1` |
+| `pandas` | `3.1.2` |
 | `platformdirs` | `4.14.9` |
 | `protobuf` | `7.36.2` |
 | `pyarrow` | `26.0.1` |
 | `pydantic-core` | `2.50.5` |
 | `pygments` | `2.21.0` |
 | `python-dateutil` | `4.0.0` |
-| `regex` | `2026.11.25` |
+| `regex` | `2026.11.30` |
 | `requests` | `2.34.2` |
 | `rich` | `15.0.0` |
 | `safetensors` | `0.8.0` |
