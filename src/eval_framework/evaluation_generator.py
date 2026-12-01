@@ -37,6 +37,9 @@ class EvaluationGenerator:
 
         eval_ = registry()[config.task_name]
         self.metrics = eval_.metrics()
+        metric_ids = [metric.id() for metric in self.metrics]
+        # Metric ids key resume deduplication and aggregation, so they must be unique within a benchmark.
+        assert len(set(metric_ids)) == len(metric_ids), f"duplicate metric ids in {metric_ids}"
         self.task_name = eval_.display_name()
 
     def _results_for(
@@ -60,7 +63,7 @@ class EvaluationGenerator:
                 Result(
                     sample_id=response.sample_id,
                     result_id=response.result_id,
-                    metric_class_name=metric.__class__.__name__,
+                    metric_class_name=metric.id(),
                     metric_name=metric_name,
                     num_fewshot=self.few_shot,
                     key=key,
@@ -119,8 +122,7 @@ class EvaluationGenerator:
             pending = [
                 response
                 for response in responses
-                if f"{response.subject}_{response.result_id}_{metric.__class__.__name__}"
-                not in subject_result_id_existing
+                if f"{response.subject}_{response.result_id}_{metric.id()}" not in subject_result_id_existing
             ]
             compute = partial(self._results_for, metric, accumulator, llm_name=llm_name, judge=llm_judge)
             desc = f"Calculating {metric.NAME}"
@@ -304,9 +306,8 @@ class EvaluationGenerator:
             # those cases. We cannot group over only metric_class_name because each metric class can implement
             # multiple metrics with different names.
             current_metric = None
-            # now loop over the self.metrics list and find the metric class that matches the current_metric_class
             for metric in self.metrics:
-                if type(metric).__name__ == current_metric_class:
+                if metric.id() == current_metric_class:
                     current_metric = metric
                     break
             if current_metric is None:
@@ -329,9 +330,8 @@ class EvaluationGenerator:
             ["key", "subject", "metric_name", "metric_class_name"]
         ):
             current_metric = None
-            # now loop over the self.metrics list and find the metric class that matches the current_metric_class
             for metric in self.metrics:
-                if type(metric).__name__ == current_metric_class:
+                if metric.id() == current_metric_class:
                     current_metric = metric
                     break
 

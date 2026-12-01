@@ -64,6 +64,11 @@ class Metric[Response](ABC):
             return [cls.NAME]
         return [f"{cls.NAME}/{k}" for k in cls.KEYS]
 
+    def id(self) -> str:
+        """Identifies this metric in persisted results: resume deduplication, aggregator dispatch,
+        and the aggregated report keys. Stable across runs and unique within a benchmark."""
+        return type(self).__name__
+
     @abstractmethod
     def accumulator(self) -> MetricsAccumulator[Response]:
         """The accumulator scoring this metric for one run."""
