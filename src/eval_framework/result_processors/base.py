@@ -34,6 +34,8 @@ class Result(BaseModel):
     llm_name: str
     task_name: str
     metric_class_name: str
+    """The producing metric's ``id()`` — named for the era when that was always the class name."""
+
     metric_name: str
     key: str | None
     value: float | None

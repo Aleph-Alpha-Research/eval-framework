@@ -346,7 +346,7 @@ class ComposedBenchmark(Benchmark):
             sample_split=self.sample_split,
             fewshot_split=doc.split,
             response_type=self.response_type().name,
-            metrics=[type(m).__name__ for m in self.metrics()],
+            metrics=[m.id() for m in self.metrics()],
             subjects=[subject.label for subject in subjects],
             num_fewshot=doc.example_shots,
             formatters=formatters,
