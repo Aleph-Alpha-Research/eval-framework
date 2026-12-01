@@ -50,6 +50,12 @@ class BaseMetric[Response](ABC):
         without one. Metrics that score without a judge ignore it."""
         raise NotImplementedError
 
+    def is_judge_metric(self) -> bool:
+        """Whether ``calculate`` scores with the run's LLM judge. We use this to decide wether to
+        instantiate the judge in the first place.
+        """
+        return False
+
     def prepare(self, responses: list[Response]) -> None:
         """Prepare metric before calculating per-response results.
         This is needed for metrics that depend on variables derived from all of the responses."""

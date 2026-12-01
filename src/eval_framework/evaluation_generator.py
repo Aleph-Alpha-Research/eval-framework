@@ -12,7 +12,6 @@ from tqdm import tqdm
 
 from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.base import BaseMetric
-from eval_framework.metrics.llm.base import BaseLLMJudgeMetric
 from eval_framework.metrics.loglikelihood.bpb_variants_common import aggregate_prior_bpb_metrics, select_ground_truth
 from eval_framework.metrics.loglikelihood.bpb_variants_estimators import summarize_all
 from eval_framework.result_processors.base import Result, ResultProcessor
@@ -98,8 +97,10 @@ class EvaluationGenerator:
         and also over all subjects by averaging over the averages
         dict[metric, dict[subject, dict[sample_id, list[result]]]]
         """
+        metrics = [cast(BaseMetric[Completion | Loglikelihood], metric_class()) for metric_class in self.metrics]
+
         llm_judge: BaseLLM | None = None
-        if any(issubclass(metric_class, BaseLLMJudgeMetric) for metric_class in self.metrics):
+        if any(metric.is_judge_metric() for metric in metrics):
             if self.config.llm_judge_class is None:
                 # Mirrors the response generator's fail-fast; needed again here because scoring
                 # can run as its own invocation from saved completions.
@@ -109,9 +110,7 @@ class EvaluationGenerator:
                 )
             llm_judge = self.config.llm_judge().with_retry()
 
-        for metric_class in self.metrics:
-            metric = cast(BaseMetric[Completion | Loglikelihood], metric_class())
-
+        for metric in metrics:
             metric.prepare(responses)
             logger.info(f"Starting calculation of {metric.NAME}")
 
