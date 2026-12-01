@@ -8,7 +8,7 @@ import wandb
 from eval_framework.evaluation_generator import EvaluationGenerator
 from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.aggregators.aggregators import IdentifierMean, PassAtK
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.metrics.llm.base import BaseLLMJudgeMetric
 from eval_framework.response_generator import ResponseGenerator
 from eval_framework.result_processors.base import Result
@@ -25,7 +25,7 @@ class MockMetric:
         return [MetricResult(metric_name="MockMetric", value=1.0, higher_is_better=True)]
 
 
-class MockPassAtKMetric(BaseMetric):
+class MockPassAtKMetric(Metric):
     NAME = "ExactMatch"
     AGGREGATORS = [PassAtK(k=1), PassAtK(k=2)]
 
@@ -33,7 +33,7 @@ class MockPassAtKMetric(BaseMetric):
         return []
 
 
-class MockIdentifierMeanMetric(BaseMetric):
+class MockIdentifierMeanMetric(Metric):
     NAME = "ExactMatch"
     AGGREGATORS = [IdentifierMean()]
 
@@ -44,7 +44,7 @@ class MockIdentifierMeanMetric(BaseMetric):
 PROBE_CONCURRENCY = 4
 
 
-class SerialProbeMetric(BaseMetric):
+class SerialProbeMetric(Metric):
     """Records the peak number of overlapping calculate() calls."""
 
     NAME = "SerialProbe"

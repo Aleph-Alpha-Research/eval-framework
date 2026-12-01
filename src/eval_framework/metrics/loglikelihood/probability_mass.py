@@ -1,11 +1,11 @@
 import numpy as np
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import Loglikelihood
 
 
-class ProbabilityMass(BaseMetric[Loglikelihood]):
+class ProbabilityMass(Metric[Loglikelihood]):
     NAME = "Probability Mass"
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
@@ -20,7 +20,7 @@ class ProbabilityMass(BaseMetric[Loglikelihood]):
         return [MetricResult(metric_name=self.NAME, value=float(prob_mass), higher_is_better=True)]
 
 
-class ProbabilityMassNorm(BaseMetric[Loglikelihood]):
+class ProbabilityMassNorm(Metric[Loglikelihood]):
     NAME = "Probability Mass Normalized"
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:

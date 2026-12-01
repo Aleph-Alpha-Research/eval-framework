@@ -18,7 +18,7 @@ from template_formatting.formatter import BaseFormatter, Message, Role
 
 if TYPE_CHECKING:
     from eval_framework.llm.base import BaseLLM
-    from eval_framework.metrics.base import BaseMetric
+    from eval_framework.metrics.base import Metric
     from eval_framework.tasks.task_style import TaskStyler
 
 logger = logging.getLogger(__name__)
@@ -304,7 +304,7 @@ class ComposedBenchmark(Benchmark):
         return self._answer.response_type()
 
     @override
-    def metrics(self) -> list[type["BaseMetric"]]:
+    def metrics(self) -> list[type["Metric"]]:
         """The benchmark's scoring metrics (from the kind) plus the answer's bookkeeping metrics."""
         return self._kind.metrics() + self._answer.metrics()
 

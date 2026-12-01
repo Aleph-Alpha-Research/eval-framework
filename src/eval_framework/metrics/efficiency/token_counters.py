@@ -1,9 +1,9 @@
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import Completion
 
 
-class TokenCounts(BaseMetric[Completion]):
+class TokenCounts(Metric[Completion]):
     """Number of tokens the model generated for the completion, and how many of
     those were spent on reasoning (thinking).
 

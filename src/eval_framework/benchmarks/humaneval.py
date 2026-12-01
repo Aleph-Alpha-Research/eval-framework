@@ -25,7 +25,7 @@ from eval_framework.tasks.task_style import BPBStyle
 from template_formatting.formatter import Message
 
 if TYPE_CHECKING:
-    from eval_framework.metrics.base import BaseMetric
+    from eval_framework.metrics.base import Metric
 
 HUMANEVAL_DATASET_PATH = "openai/openai_humaneval"
 
@@ -105,7 +105,7 @@ def execution(
     id: str,
     *,
     dataset_path: str,
-    metrics: list[type["BaseMetric"]],
+    metrics: list[type["Metric"]],
     build_prompt: ItemText,  # item -> the code prompt
     fewshot_target: ItemText,  # item -> the demonstration solution
     answer: AnswerPolicy | None = None,
@@ -186,7 +186,7 @@ def v2_execution(
     id: str,
     *,
     dataset_path: str,
-    metrics: list[type["BaseMetric"]],
+    metrics: list[type["Metric"]],
     subjects: SubjectsSelector | None = None,
     dataset: DatasetPolicy | None,
 ) -> Benchmark:

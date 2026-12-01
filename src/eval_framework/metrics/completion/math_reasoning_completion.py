@@ -8,7 +8,7 @@ from sympy.parsing.latex import parse_latex
 from sympy.parsing.latex.errors import LaTeXParsingError
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.metrics.completion.minerva_math_utils import _normalize_latex_core
 from eval_framework.shared.types import Completion
 
@@ -17,7 +17,7 @@ def timeout_handler(signum: Any, frame: Any) -> None:
     raise TimeoutError()
 
 
-class MathReasoningCompletion(BaseMetric[Completion]):
+class MathReasoningCompletion(Metric[Completion]):
     #
     # Math Reasoning Completion (symbolic)
     #

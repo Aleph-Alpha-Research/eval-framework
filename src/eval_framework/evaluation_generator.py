@@ -11,7 +11,7 @@ import wandb
 from tqdm import tqdm
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric
+from eval_framework.metrics.base import Metric
 from eval_framework.metrics.loglikelihood.bpb_variants_common import aggregate_prior_bpb_metrics, select_ground_truth
 from eval_framework.metrics.loglikelihood.bpb_variants_estimators import summarize_all
 from eval_framework.result_processors.base import Result, ResultProcessor
@@ -41,7 +41,7 @@ class EvaluationGenerator:
 
     def _results_for(
         self,
-        metric: BaseMetric[Completion | Loglikelihood],
+        metric: Metric[Completion | Loglikelihood],
         response: Completion | Loglikelihood,
         llm_name: str,
         judge: BaseLLM | None,
@@ -97,7 +97,7 @@ class EvaluationGenerator:
         and also over all subjects by averaging over the averages
         dict[metric, dict[subject, dict[sample_id, list[result]]]]
         """
-        metrics = [cast(BaseMetric[Completion | Loglikelihood], metric_class()) for metric_class in self.metrics]
+        metrics = [cast(Metric[Completion | Loglikelihood], metric_class()) for metric_class in self.metrics]
 
         llm_judge: BaseLLM | None = None
         if any(metric.is_judge_metric() for metric in metrics):

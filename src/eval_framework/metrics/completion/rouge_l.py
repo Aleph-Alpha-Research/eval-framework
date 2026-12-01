@@ -1,10 +1,10 @@
 from eval_framework.exceptions import LogicError
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import Completion
 
 
-class ROUGE_L(BaseMetric[Completion]):
+class ROUGE_L(Metric[Completion]):
     """ROUGE-L"""
 
     NAME = "ROUGE-L"

@@ -5,7 +5,7 @@ from eval_framework.contract import Benchmark, Eval, ResponseType
 from template_formatting.formatter import BaseFormatter
 
 if TYPE_CHECKING:
-    from eval_framework.metrics.base import BaseMetric
+    from eval_framework.metrics.base import Metric
 
 
 class Lazy(Benchmark):
@@ -42,7 +42,7 @@ class Lazy(Benchmark):
     def response_type(self) -> ResponseType:
         return self._loaded_factory().response_type()
 
-    def metrics(self) -> list[type["BaseMetric"]]:
+    def metrics(self) -> list[type["Metric"]]:
         return self._loaded_factory().metrics()
 
     def subjects(self, tokens: list[str] | None = None) -> list[str]:

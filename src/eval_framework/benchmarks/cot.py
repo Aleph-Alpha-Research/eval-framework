@@ -20,7 +20,7 @@ from eval_framework.tasks.utils import get_n_letters
 from template_formatting.formatter import Message
 
 if TYPE_CHECKING:
-    from eval_framework.metrics.base import BaseMetric
+    from eval_framework.metrics.base import Metric
 
 # (raw question, in-order choices) -> the prompt body shown to the model.
 CotPrompt = Callable[[str, list[str]], str]
@@ -74,7 +74,7 @@ class Cot(EvalKind):
         build_prompt: CotPrompt,
         preamble: InitialPrompt | None = None,
         candidates: CotCandidates | None = None,
-        metrics: list[type["BaseMetric"]],
+        metrics: list[type["Metric"]],
     ) -> None:
         self._reader = reader
         self._build_prompt = build_prompt
@@ -83,7 +83,7 @@ class Cot(EvalKind):
         self._metrics = metrics
 
     @override
-    def metrics(self) -> list[type["BaseMetric"]]:
+    def metrics(self) -> list[type["Metric"]]:
         return self._metrics
 
     @override

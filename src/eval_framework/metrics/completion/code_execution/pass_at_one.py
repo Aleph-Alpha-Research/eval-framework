@@ -6,7 +6,7 @@ from llm_sandbox.exceptions import SandboxTimeoutError
 from pydantic import ConfigDict
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.metrics.completion.code_execution.python_tests import (
     ExecutionResult,
     execute_python_code_with_tests,
@@ -68,7 +68,7 @@ class RealtimeCodeExectionContext(CodeExecutionBaseContext):
         )
 
 
-class CodeExecutionPassAtOne(BaseMetric[Completion]):
+class CodeExecutionPassAtOne(Metric[Completion]):
     NAME = "code-execution-pass@1"
 
     def __init__(self) -> None:

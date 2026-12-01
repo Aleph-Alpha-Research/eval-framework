@@ -9,7 +9,7 @@ from eval_framework.shared.types import BaseMetricContext
 from template_formatting.formatter import Message, Role
 
 if TYPE_CHECKING:
-    from eval_framework.metrics.base import BaseMetric
+    from eval_framework.metrics.base import Metric
     from eval_framework.tasks.task_style import TaskStyler
 
 
@@ -68,7 +68,7 @@ class EvalKind(ABC):
     """
 
     @abstractmethod
-    def metrics(self) -> list[type["BaseMetric"]]:
+    def metrics(self) -> list[type["Metric"]]:
         """The metrics this kind is scored with."""
 
     @abstractmethod
@@ -97,7 +97,7 @@ class Choice(EvalKind):
         self._context: ItemContext = context if context is not None else NoContext
 
     @override
-    def metrics(self) -> list[type["BaseMetric"]]:
+    def metrics(self) -> list[type["Metric"]]:
         return self._styler.metrics
 
     @override
@@ -159,7 +159,7 @@ class Generative(EvalKind):
         build_prompt: ItemText,
         cue: str | ItemText,
         ground_truth: ItemGroundTruth,
-        metrics: list[type["BaseMetric"]],
+        metrics: list[type["Metric"]],
         context: ItemContext | None = None,
         initial_prompt: str | None = None,
         system_prompt: ItemSystemPrompt | None = None,
@@ -173,7 +173,7 @@ class Generative(EvalKind):
         self._system_prompt = system_prompt
 
     @override
-    def metrics(self) -> list[type["BaseMetric"]]:
+    def metrics(self) -> list[type["Metric"]]:
         return self._metrics
 
     @override

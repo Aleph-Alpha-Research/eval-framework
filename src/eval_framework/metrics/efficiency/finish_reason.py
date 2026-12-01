@@ -1,9 +1,9 @@
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.shared.types import Completion
 
 
-class FinishReason(BaseMetric[Completion]):
+class FinishReason(Metric[Completion]):
     """Why the backend ended the generation, as one 0/1 indicator per reason.
 
     Averaged over a benchmark, each key becomes a rate: `FinishReason/Repetition`

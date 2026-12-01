@@ -29,7 +29,7 @@ from eval_framework.composed import ComposedBenchmark
 from eval_framework.contract import Benchmark
 from eval_framework.eval_kind import EvalKind, SampleBody, assemble_messages
 from eval_framework.fewshot import FewShot, FewshotExample, FewShotPolicy, FewShotSplit, FunctionRenderer, NoFewShot
-from eval_framework.metrics.base import BaseMetric
+from eval_framework.metrics.base import Metric
 from eval_framework.metrics.completion.accuracy_completion import AccuracyCompletion
 from eval_framework.metrics.completion.language_checker import GermanCompletionChecker
 from eval_framework.subjects import ListOfSubjects
@@ -438,7 +438,7 @@ class _AnswerColumnCot(EvalKind):
         build_prompt: CotPrompt,
         preamble: InitialPrompt,
         cue: str,
-        metrics: list[type[BaseMetric]],
+        metrics: list[type[Metric]],
     ) -> None:
         self._reader = reader
         self._build_prompt = build_prompt
@@ -447,7 +447,7 @@ class _AnswerColumnCot(EvalKind):
         self._metrics = metrics
 
     @override
-    def metrics(self) -> list[type[BaseMetric]]:
+    def metrics(self) -> list[type[Metric]]:
         return self._metrics
 
     @override

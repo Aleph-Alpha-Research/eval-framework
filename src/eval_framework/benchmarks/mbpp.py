@@ -37,7 +37,7 @@ from eval_framework.tasks.utils import extract_python_code_from_response
 from template_formatting.formatter import Message
 
 if TYPE_CHECKING:
-    from eval_framework.metrics.base import BaseMetric
+    from eval_framework.metrics.base import Metric
 
 logger = logging.getLogger(__name__)
 
@@ -137,7 +137,7 @@ def execution(
     fewshot_source: FewShotSource,
     subjects: SubjectsSelector | None = None,
     dataset: DatasetPolicy | None,
-    metrics: list[type["BaseMetric"]] | None = None,
+    metrics: list[type["Metric"]] | None = None,
 ) -> Benchmark:
     """A code-generation-scored-by-execution benchmark: the gold answers are the ``assert`` tests (appended by
     ``answer``'s reconstruction), and demonstrations are drawn from ``fewshot_source``."""

@@ -18,7 +18,7 @@ from eval_framework.tasks.dataset_loading import DatasetPolicy
 from eval_framework.tasks.dataset_revisions import pinned_by_framework
 
 if TYPE_CHECKING:
-    from eval_framework.metrics.base import BaseMetric
+    from eval_framework.metrics.base import Metric
 
 IFEVAL_DATASET_PATH = "google/IFEval"
 IFEVAL_DE_DATASET_PATH = "jzhang86/de_ifeval"
@@ -43,7 +43,7 @@ def _ifeval(
     id: str,
     *,
     dataset_path: str,
-    metrics: list[type["BaseMetric"]],
+    metrics: list[type["Metric"]],
     dataset: DatasetPolicy | None,
 ) -> Benchmark:
     kind = Generative(

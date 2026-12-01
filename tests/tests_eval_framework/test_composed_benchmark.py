@@ -19,7 +19,7 @@ from eval_framework.fewshot import (
     SampleSplit,
 )
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import BaseMetric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult
 from eval_framework.metrics.efficiency.bytes_per_sequence_position import (
     BytesLoglikelihood,
     SequencePositionsLoglikelihood,
@@ -79,7 +79,7 @@ class _DummyStyler(TaskStyler):
     a prompt."""
 
     response_type = ResponseType.LOGLIKELIHOODS
-    metrics: list[type[BaseMetric]] = []
+    metrics: list[type[Metric]] = []
     task_style = TaskStyle.MULTIPLE_CHOICE
     question_prefix = ""
 
@@ -100,7 +100,7 @@ class _DummyStyler(TaskStyler):
         return ""
 
 
-class _FakeMetric(BaseMetric[Any]):
+class _FakeMetric(Metric[Any]):
     NAME = "FakeMetric"
 
     @override
@@ -112,7 +112,7 @@ class _StubTaskStyler(TaskStyler):
     """A stub styler whose declared metrics the metrics test reads back."""
 
     response_type = ResponseType.LOGLIKELIHOODS
-    metrics: list[type[BaseMetric]] = [_FakeMetric]
+    metrics: list[type[Metric]] = [_FakeMetric]
     task_style = TaskStyle.MULTIPLE_CHOICE
     question_prefix = ""
 
