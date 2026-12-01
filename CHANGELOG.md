@@ -14,6 +14,32 @@
 
 ### Bug Fixes
 
+## [0.31.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.30.0...v0.31.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* signature of calculate extended with judge
+* the Winogrande task ids change: WINOGRANDECloze is now Winogrande_AllenAI_EN_PartialEval, and WINOGRANDE_ELLAMIND_{CLOZE,MC,PARTIAL_EVAL}_DE are now Winogrande_Ellamind_DE_{Cloze,MC,PartialEval}.
+
+### Features
+
+* add per-language global mmlu multiple-choice tasks ([60ad1c4](https://github.com/Aleph-Alpha-Research/eval-framework/commit/60ad1c4b21877d22548f7eb43addb75ebdf45783))
+* add winogrande cloze, mc and olmes partial-eval variants ([23df560](https://github.com/Aleph-Alpha-Research/eval-framework/commit/23df560be606f993ade1dbad7f791dd5102eab97))
+* add winogrande olmes, generic and german bpb variants ([3a66133](https://github.com/Aleph-Alpha-Research/eval-framework/commit/3a661339162f263dd5937951fa63471a1036a8aa))
+
+
+### Bug Fixes
+
+* **deps:** update dependency lxml to &gt;=6.2.0,&lt;7 ([e36a70d](https://github.com/Aleph-Alpha-Research/eval-framework/commit/e36a70da02a2e2ef2b1f92550434349ab46cebaa))
+* **deps:** update dependency openai to &gt;=3.60.0,&lt;4 ([4afd0b9](https://github.com/Aleph-Alpha-Research/eval-framework/commit/4afd0b9c4a3cef4f9a4237daf1bb6d8d92faa733))
+
+
+### Code Refactoring
+
+* rename the winogrande tasks to follow the naming convention ([84d51c0](https://github.com/Aleph-Alpha-Research/eval-framework/commit/84d51c09e29196d8f1d8c4e244a674024e418787))
+* signature of calculate extended with judge ([3e98df7](https://github.com/Aleph-Alpha-Research/eval-framework/commit/3e98df70213369eab7ae7c810a7e2a53710491ee))
+
 ## [0.30.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.29.1...v0.30.0) (2026-11-28)
 
 
