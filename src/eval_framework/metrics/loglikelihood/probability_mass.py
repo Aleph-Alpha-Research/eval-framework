@@ -1,12 +1,15 @@
 import numpy as np
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import Loglikelihood
 
 
-class ProbabilityMass(Metric[Loglikelihood]):
+class ProbabilityMass(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     NAME = "Probability Mass"
+
+    def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
+        return self
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         assert isinstance(response.ground_truth, list)
@@ -20,8 +23,11 @@ class ProbabilityMass(Metric[Loglikelihood]):
         return [MetricResult(metric_name=self.NAME, value=float(prob_mass), higher_is_better=True)]
 
 
-class ProbabilityMassNorm(Metric[Loglikelihood]):
+class ProbabilityMassNorm(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     NAME = "Probability Mass Normalized"
+
+    def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
+        return self
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         assert isinstance(response.ground_truth, list)

@@ -137,11 +137,11 @@ def execution(
     fewshot_source: FewShotSource,
     subjects: SubjectsSelector | None = None,
     dataset: DatasetPolicy | None,
-    metrics: list[type["Metric"]] | None = None,
+    metrics: list["Metric"] | None = None,
 ) -> Benchmark:
     """A code-generation-scored-by-execution benchmark: the gold answers are the ``assert`` tests (appended by
     ``answer``'s reconstruction), and demonstrations are drawn from ``fewshot_source``."""
-    metrics = metrics if metrics is not None else [CodeCompletionAssertion]
+    metrics = metrics if metrics is not None else [CodeCompletionAssertion()]
     kind = Generative(
         build_prompt=instruction,
         cue=cue,

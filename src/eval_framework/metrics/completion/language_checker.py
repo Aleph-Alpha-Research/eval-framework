@@ -1,12 +1,15 @@
 from eval_framework.exceptions import LogicError
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.metrics.llm.graders.language import AVAILABLE_LANGUAGES
 from eval_framework.shared.types import Completion
 
 
-class LanguageChecker(Metric[Completion]):
+class LanguageChecker(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "Language Check"
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         if response.ground_truth is None:
@@ -20,8 +23,11 @@ class LanguageChecker(Metric[Completion]):
         return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
 
 
-class GermanCompletionChecker(Metric[Completion]):
+class GermanCompletionChecker(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "German Completion Check"
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         raw_completion_language = response.get_raw_completion_language()
@@ -29,8 +35,11 @@ class GermanCompletionChecker(Metric[Completion]):
         return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
 
 
-class LanguageConsistencyChecker(Metric[Completion]):
+class LanguageConsistencyChecker(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "Language Consistency"
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         completion_language = response.get_completion_language()
@@ -42,8 +51,11 @@ class LanguageConsistencyChecker(Metric[Completion]):
             return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
 
 
-class LanguageRawConsistencyChecker(Metric[Completion]):
+class LanguageRawConsistencyChecker(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "Language Consistency Raw"
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         raw_completion_language = response.get_raw_completion_language()

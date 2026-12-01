@@ -1,11 +1,14 @@
 import math
 
-from eval_framework.metrics.base import Metric
+from eval_framework.metrics.base import Metric, MetricsAccumulator
 from eval_framework.shared.types import Loglikelihood
 
 
-class BaseLoglikelihoodMetric(Metric[Loglikelihood]):
+class BaseLoglikelihoodMetric(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     """Base class for metrics that operate on loglikelihood responses."""
+
+    def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
+        return self
 
     def __init__(
         self,

@@ -2,7 +2,7 @@
 
 from eval_framework.external.drop_process_results import process_results
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import (
     BaseMetricContext,
     Completion,
@@ -16,11 +16,14 @@ class DropMetricContext(BaseMetricContext):
     answer_tuples: list[list[str]]
 
 
-class DropF1ExactMatch(Metric[Completion]):
+class DropF1ExactMatch(Metric[Completion], MetricsAccumulator[Completion]):
     """DROP F1 and exact match. Requires DropMetricContext with answer_tuples."""
 
     NAME = "Drop F1"
     KEYS = ["f1", "exact_match"]
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         context = extract_context_metric(response, DropMetricContext)

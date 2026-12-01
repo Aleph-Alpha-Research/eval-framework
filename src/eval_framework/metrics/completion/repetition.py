@@ -4,11 +4,11 @@ from collections.abc import Sequence
 from typing import Final
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import Completion
 
 
-class WordRepetition(Metric[Completion]):
+class WordRepetition(Metric[Completion], MetricsAccumulator[Completion]):
     """Word Repetition Metric
 
     This metric checks for repetitions of words in the completion text for a
@@ -23,6 +23,9 @@ class WordRepetition(Metric[Completion]):
 
     NAME = "WordRepetition"
     HIGHER_IS_BETTER: Final[bool] = False
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def __init__(self, window_size: int = 128, min_repetitions: int = 1) -> None:
         """

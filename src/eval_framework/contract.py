@@ -92,7 +92,7 @@ class Benchmark(ABC):
         """The benchmark's response type"""
 
     @abstractmethod
-    def metrics(self) -> list[type["Metric"]]:
+    def metrics(self) -> list["Metric"]:
         """The benchmark's metrics"""
 
     @abstractmethod

@@ -68,7 +68,7 @@ class EvalKind(ABC):
     """
 
     @abstractmethod
-    def metrics(self) -> list[type["Metric"]]:
+    def metrics(self) -> list["Metric"]:
         """The metrics this kind is scored with."""
 
     @abstractmethod
@@ -97,7 +97,7 @@ class Choice(EvalKind):
         self._context: ItemContext = context if context is not None else NoContext
 
     @override
-    def metrics(self) -> list[type["Metric"]]:
+    def metrics(self) -> list["Metric"]:
         return self._styler.metrics
 
     @override
@@ -159,7 +159,7 @@ class Generative(EvalKind):
         build_prompt: ItemText,
         cue: str | ItemText,
         ground_truth: ItemGroundTruth,
-        metrics: list[type["Metric"]],
+        metrics: list["Metric"],
         context: ItemContext | None = None,
         initial_prompt: str | None = None,
         system_prompt: ItemSystemPrompt | None = None,
@@ -173,7 +173,7 @@ class Generative(EvalKind):
         self._system_prompt = system_prompt
 
     @override
-    def metrics(self) -> list[type["Metric"]]:
+    def metrics(self) -> list["Metric"]:
         return self._metrics
 
     @override

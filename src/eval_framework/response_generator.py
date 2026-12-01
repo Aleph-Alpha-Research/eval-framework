@@ -29,7 +29,7 @@ def _require_judge_when_task_uses_one(benchmark: Benchmark, config: EvalConfig) 
     """A task scored by an LLM-judge metric needs a judge model; fail early if the config lacks one."""
     if config.llm_judge_class is not None:
         return
-    if any(metric().is_judge_metric() for metric in benchmark.metrics()):
+    if any(metric.is_judge_metric() for metric in benchmark.metrics()):
         raise ValueError(
             f"Task '{config.task_name}' is scored with an LLM-judge metric, so the eval config must set "
             "llm_judge_class."

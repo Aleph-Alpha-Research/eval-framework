@@ -19,7 +19,7 @@ from eval_framework.fewshot import (
     SampleSplit,
 )
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.metrics.efficiency.bytes_per_sequence_position import (
     BytesLoglikelihood,
     SequencePositionsLoglikelihood,
@@ -79,7 +79,7 @@ class _DummyStyler(TaskStyler):
     a prompt."""
 
     response_type = ResponseType.LOGLIKELIHOODS
-    metrics: list[type[Metric]] = []
+    metrics: list[Metric] = []
     task_style = TaskStyle.MULTIPLE_CHOICE
     question_prefix = ""
 
@@ -100,8 +100,12 @@ class _DummyStyler(TaskStyler):
         return ""
 
 
-class _FakeMetric(Metric[Any]):
+class _FakeMetric(Metric[Any], MetricsAccumulator[Any]):
     NAME = "FakeMetric"
+
+    @override
+    def accumulator(self) -> MetricsAccumulator[Any]:
+        return self
 
     @override
     def calculate(self, response: Any, *, judge: BaseLLM | None = None) -> list[MetricResult]:
@@ -112,7 +116,7 @@ class _StubTaskStyler(TaskStyler):
     """A stub styler whose declared metrics the metrics test reads back."""
 
     response_type = ResponseType.LOGLIKELIHOODS
-    metrics: list[type[Metric]] = [_FakeMetric]
+    metrics: list[Metric] = [_FakeMetric()]
     task_style = TaskStyle.MULTIPLE_CHOICE
     question_prefix = ""
 
@@ -299,7 +303,11 @@ def test_id_stays_on_benchmark_display_name_reaches_eval() -> None:
 def test_metrics_combine_styler_and_response_type_metrics() -> None:
     # A benchmark's metrics are its styler's own metrics plus the ones its response type requires.
     benchmark = _make_benchmark(styler=_StubTaskStyler())
-    assert set(benchmark.metrics()) == {_FakeMetric, BytesLoglikelihood, SequencePositionsLoglikelihood}
+    assert {type(metric) for metric in benchmark.metrics()} == {
+        _FakeMetric,
+        BytesLoglikelihood,
+        SequencePositionsLoglikelihood,
+    }
 
 
 def test_get_metadata_reports_dataset_path_from_loader() -> None:

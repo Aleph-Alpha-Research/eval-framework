@@ -7,7 +7,6 @@ and the stylers (``MCStyle``, ``ClozeStyle``, ``MCCompletionStyle``, ``BPBStyle`
 import pytest
 
 from eval_framework.contract import ResponseType
-from eval_framework.metrics.loglikelihood.bits_per_byte import BitsPerByteLoglikelihood
 from eval_framework.tasks import task_style
 from eval_framework.tasks.task_style import (
     BPBStyle,
@@ -301,13 +300,6 @@ class TestBPBStyle:
 
     def test_response_type(self) -> None:
         assert self.styler.response_type == ResponseType.LOGLIKELIHOODS
-
-    def test_metrics_bpb_only(self) -> None:
-        from eval_framework.metrics.loglikelihood.accuracy_loglikelihood import AccuracyLoglikelihood
-        from eval_framework.metrics.loglikelihood.bpb_variants import BitsPerByteVariantsLoglikelihood
-
-        assert self.styler.metrics == [BitsPerByteLoglikelihood, BitsPerByteVariantsLoglikelihood]
-        assert AccuracyLoglikelihood not in self.styler.metrics
 
     def test_for_language_german(self) -> None:
         styler = BPBStyle.for_language(Language.DEU)

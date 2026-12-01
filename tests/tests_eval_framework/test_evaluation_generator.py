@@ -8,7 +8,7 @@ import wandb
 from eval_framework.evaluation_generator import EvaluationGenerator
 from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.aggregators.aggregators import IdentifierMean, PassAtK
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.metrics.llm.base import BaseLLMJudgeMetric
 from eval_framework.response_generator import ResponseGenerator
 from eval_framework.result_processors.base import Result
@@ -25,17 +25,23 @@ class MockMetric:
         return [MetricResult(metric_name="MockMetric", value=1.0, higher_is_better=True)]
 
 
-class MockPassAtKMetric(Metric):
+class MockPassAtKMetric(Metric, MetricsAccumulator):
     NAME = "ExactMatch"
     AGGREGATORS = [PassAtK(k=1), PassAtK(k=2)]
+
+    def accumulator(self) -> MetricsAccumulator:
+        return self
 
     def calculate(self, response: Completion | Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         return []
 
 
-class MockIdentifierMeanMetric(Metric):
+class MockIdentifierMeanMetric(Metric, MetricsAccumulator):
     NAME = "ExactMatch"
     AGGREGATORS = [IdentifierMean()]
+
+    def accumulator(self) -> MetricsAccumulator:
+        return self
 
     def calculate(self, response: Completion | Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         return []
@@ -44,13 +50,16 @@ class MockIdentifierMeanMetric(Metric):
 PROBE_CONCURRENCY = 4
 
 
-class SerialProbeMetric(Metric):
+class SerialProbeMetric(Metric, MetricsAccumulator):
     """Records the peak number of overlapping calculate() calls."""
 
     NAME = "SerialProbe"
     lock = threading.Lock()
     in_flight = 0
     max_in_flight = 0
+
+    def accumulator(self) -> MetricsAccumulator:
+        return self
 
     def calculate(self, response: Completion | Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         with SerialProbeMetric.lock:
@@ -133,7 +142,7 @@ def test_run_metric_calculators_is_serial_by_default(tmp_path: Path) -> None:
     SerialProbeMetric.max_in_flight = 0
 
     evaluator = _evaluator_with_metadata(tmp_path)
-    evaluator.metrics = [SerialProbeMetric]
+    evaluator.metrics = [SerialProbeMetric()]
     responses = _make_completions(8)
 
     results = evaluator._run_metric_calculators(responses)  # type: ignore[arg-type]
@@ -146,7 +155,7 @@ def test_run_metric_calculators_fans_out_judge_metrics(tmp_path: Path) -> None:
     JudgeProbeMetric.barrier.reset()
 
     evaluator = _evaluator_with_metadata(tmp_path, llm_judge_class=MockLLM)
-    evaluator.metrics = [JudgeProbeMetric]
+    evaluator.metrics = [JudgeProbeMetric()]
     responses = _make_completions(2 * PROBE_CONCURRENCY)
 
     results = evaluator._run_metric_calculators(responses)  # type: ignore[arg-type]
@@ -157,7 +166,7 @@ def test_run_metric_calculators_fans_out_judge_metrics(tmp_path: Path) -> None:
 def test_run_metric_calculators_without_judge_config_fails_fast(tmp_path: Path) -> None:
     # Given a judge-scored task whose eval config sets no judge model
     evaluator = _evaluator_with_metadata(tmp_path)
-    evaluator.metrics = [JudgeAnswerMetric]
+    evaluator.metrics = [JudgeAnswerMetric()]
 
     # When / Then scoring refuses upfront instead of failing after other metrics have computed
     with pytest.raises(ValueError, match="llm_judge_class"):
@@ -168,7 +177,7 @@ def test_run_metric_calculators_retries_a_flaky_judge(tmp_path: Path, monkeypatc
     # Given a judge whose first call fails transiently
     monkeypatch.setattr("time.sleep", lambda _: None)
     evaluator = _evaluator_with_metadata(tmp_path, llm_judge_class=FlakyJudge)
-    evaluator.metrics = [JudgeAnswerMetric]
+    evaluator.metrics = [JudgeAnswerMetric()]
 
     # When
     results = evaluator._run_metric_calculators(_make_completions(1))  # type: ignore[arg-type]
@@ -413,7 +422,7 @@ def test_aggregate_results_with_aggregators(tmp_path: Path) -> None:
         llm_class=llm.__class__,
     )
     evaluator = EvaluationGenerator(config, ResultsFileProcessor(tmp_path))
-    evaluator.metrics = [MockPassAtKMetric]
+    evaluator.metrics = [MockPassAtKMetric()]
 
     responses = [
         ("subject1", "ExactMatch", "key1", 0, 1.0, None),
@@ -492,7 +501,7 @@ def test_aggregate_results_with_identifier_mean(tmp_path: Path) -> None:
         llm_class=llm.__class__,
     )
     evaluator = EvaluationGenerator(config, ResultsFileProcessor(tmp_path))
-    evaluator.metrics = [MockIdentifierMeanMetric]
+    evaluator.metrics = [MockIdentifierMeanMetric()]
 
     responses = [
         ("subject1", "ExactMatch", "key1", 0, 1.0, None),

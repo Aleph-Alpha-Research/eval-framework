@@ -50,7 +50,7 @@ def squad_olmes(dataset: DatasetPolicy | None = None) -> Benchmark:
         build_prompt=_olmes_prompt,
         cue="Answer:",  # the model continues after the cue
         ground_truth=_olmes_ground_truth,
-        metrics=[F1SquadNormalized],
+        metrics=[F1SquadNormalized()],
         initial_prompt=_OLMES_PREAMBLE,
     )
     # F1 scores the whole generation; nothing is extracted
@@ -116,7 +116,7 @@ def _squad2_ma(id: str, *, system_prompt: ItemText | None, dataset: DatasetPolic
         build_prompt=_ma_prompt,
         cue="",  # no assistant cue; the model answers (beginning with "Final answer:")
         ground_truth=_ma_ground_truth,
-        metrics=[AccuracyCompletion, F1, F1SquadNormalized],
+        metrics=[AccuracyCompletion(), F1(), F1SquadNormalized()],
         system_prompt=system_prompt,
     )
     answer = ExtractFromCompletion(_strip_answer_prefix, [], max_tokens=10_000)

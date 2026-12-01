@@ -35,7 +35,7 @@ class AnswerPolicy(ABC):
         """Whether the model is scored by loglikelihood over candidates or by free-form completion."""
 
     @abstractmethod
-    def metrics(self) -> list[type["Metric"]]:
+    def metrics(self) -> list["Metric"]:
         """The bookkeeping metrics this answer mode always reports (efficiency / token counts), added to the
         kind's scoring metrics."""
 
@@ -69,8 +69,8 @@ class PickFromCandidates(AnswerPolicy):
         return ResponseType.LOGLIKELIHOODS
 
     @override
-    def metrics(self) -> list[type["Metric"]]:
-        return [BytesLoglikelihood, SequencePositionsLoglikelihood]
+    def metrics(self) -> list["Metric"]:
+        return [BytesLoglikelihood(), SequencePositionsLoglikelihood()]
 
     @override
     def stop_sequences(self) -> list[str]:
@@ -139,8 +139,8 @@ class ExtractFromCompletion(AnswerPolicy):
         return ResponseType.COMPLETION
 
     @override
-    def metrics(self) -> list[type["Metric"]]:
-        return [BytesCompletion, SequencePositionsCompletion, TokenCounts, FinishReason]
+    def metrics(self) -> list["Metric"]:
+        return [BytesCompletion(), SequencePositionsCompletion(), TokenCounts(), FinishReason()]
 
     @override
     def stop_sequences(self) -> list[str]:
@@ -202,8 +202,8 @@ class ReconstructProgram(AnswerPolicy):
         return ResponseType.COMPLETION
 
     @override
-    def metrics(self) -> list[type["Metric"]]:
-        return [BytesCompletion, SequencePositionsCompletion, TokenCounts, FinishReason]
+    def metrics(self) -> list["Metric"]:
+        return [BytesCompletion(), SequencePositionsCompletion(), TokenCounts(), FinishReason()]
 
     @override
     def stop_sequences(self) -> list[str]:

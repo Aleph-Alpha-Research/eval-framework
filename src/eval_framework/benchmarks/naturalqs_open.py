@@ -52,7 +52,7 @@ def natural_qs_open(dataset: DatasetPolicy | None = None) -> Benchmark:
         build_prompt=_open_prompt,
         cue="Answer:",  # the model continues after the cue
         ground_truth=_open_ground_truth,
-        metrics=[DropF1ExactMatch],
+        metrics=[DropF1ExactMatch()],
         context=_open_context,
     )
     # F1 scores the whole generation; nothing is extracted

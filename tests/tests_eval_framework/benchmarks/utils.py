@@ -118,6 +118,24 @@ class StubLlm(BaseLLM):
         raise NotImplementedError
 
 
+def reported_scores(
+    benchmark: Benchmark, model_output: str, *, custom_subjects: list[str] | None = None
+) -> dict[str, float | None]:
+    """The scores the benchmark would report for a model answering its first sample with ``model_output``:
+    one stubbed completion run through the benchmark's generation pipeline and scored with each of the
+    benchmark's metrics, keyed by the reported metric name."""
+    evaluation = benchmark.create(num_fewshot=0, custom_subjects=custom_subjects, custom_hf_revision=None, seed=42)
+    sample = next(evaluation.iterate_result_candidates(1, repeats=1))
+    (completion,) = evaluation.generate_completions(StubLlm(model_output), [sample])
+    scores: dict[str, float | None] = {}
+    for metric in benchmark.metrics():
+        accumulator = metric.accumulator()
+        accumulator.prepare([completion])
+        for result in accumulator.calculate(completion):
+            scores[result.metric_name] = result.value
+    return scores
+
+
 def assert_benchmark_formatter_hash(
     benchmark: Benchmark, formatter_cls: type[BaseFormatter], *, num_fewshot: int = 1
 ) -> None:

@@ -217,7 +217,7 @@ def mmlu_cot(dataset: DatasetPolicy | None = None) -> Benchmark:
             MmluReader(),
             build_prompt=_mmlu_cot_prompt,
             preamble=_mmlu_cot_preamble,
-            metrics=[AccuracyCompletion],
+            metrics=[AccuracyCompletion()],
         ),
         answer=ExtractFromCompletion(first_match(_MMLU_COT_ANSWER_RE), ["Question:"]),
         sample_split="test",

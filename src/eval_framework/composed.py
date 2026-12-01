@@ -304,7 +304,7 @@ class ComposedBenchmark(Benchmark):
         return self._answer.response_type()
 
     @override
-    def metrics(self) -> list[type["Metric"]]:
+    def metrics(self) -> list["Metric"]:
         """The benchmark's scoring metrics (from the kind) plus the answer's bookkeeping metrics."""
         return self._kind.metrics() + self._answer.metrics()
 
@@ -346,7 +346,7 @@ class ComposedBenchmark(Benchmark):
             sample_split=self.sample_split,
             fewshot_split=doc.split,
             response_type=self.response_type().name,
-            metrics=[m.__name__ for m in self.metrics()],
+            metrics=[type(m).__name__ for m in self.metrics()],
             subjects=[subject.label for subject in subjects],
             num_fewshot=doc.example_shots,
             formatters=formatters,

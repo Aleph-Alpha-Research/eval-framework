@@ -1,8 +1,8 @@
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import Completion
 
 
-class BaseLLMJudgeMetric(Metric[Completion]):
+class BaseLLMJudgeMetric(Metric[Completion], MetricsAccumulator[Completion]):
     """A metric scored by the run's LLM judge, which ``calculate`` receives. Declares
     ``is_judge_metric`` for its subclasses and raises the concurrency to what the network-bound
     judge calls sustain."""
@@ -10,6 +10,9 @@ class BaseLLMJudgeMetric(Metric[Completion]):
     # Judge calls are network-bound and hold no per-call state. Kept modest: this is the only
     # backpressure against the judge API's rate limit.
     MAX_WORKERS = 100
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def is_judge_metric(self) -> bool:
         return True

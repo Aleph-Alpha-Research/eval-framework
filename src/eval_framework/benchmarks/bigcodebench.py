@@ -92,7 +92,7 @@ def bigcodebench_olmes(dataset: DatasetPolicy | None = None) -> Benchmark:
         build_prompt=_instruction,
         cue="",  # OLMES uses no assistant cue
         ground_truth=lambda item: item["canonical_solution"],  # unused by the test-based metric; recorded gold
-        metrics=[CodeExecutionPassAtOneWithCodebench],
+        metrics=[CodeExecutionPassAtOneWithCodebench()],
         context=_context,
     )
     fewshot = FewShot(

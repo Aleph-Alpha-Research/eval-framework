@@ -66,7 +66,7 @@ class MinervaLocale:
     language's ``cot_style`` extractor parses."""
     cot_style: str
     """Key into ``minerva_math_utils.COT_EXTRACTORS``."""
-    metrics: list[type[Metric]]
+    metrics: list[Metric]
     """The strict and relaxed Minerva metrics for ``cot_style``."""
 
     def __post_init__(self) -> None:
@@ -80,14 +80,14 @@ _LOCALES: dict[LanguageCode, MinervaLocale] = {
         solution_cue="Lösung:",
         final_answer_line="Finale Antwort: Die finale Antwort lautet ${answer}$. Ich hoffe, die Antwort ist korrekt.",
         cot_style="minerva_de",
-        metrics=[MathMinervaCompletionDE, MathMinervaCompletionRelaxedDE],
+        metrics=[MathMinervaCompletionDE(), MathMinervaCompletionRelaxedDE()],
     ),
     "FR": MinervaLocale(
         problem_prefix="Problème :",
         solution_cue="Solution :",
         final_answer_line="Réponse finale : La réponse finale est ${answer}$. J'espère que la réponse est correcte.",
         cot_style="minerva_fr",
-        metrics=[MathMinervaCompletionFR, MathMinervaCompletionRelaxedFR],
+        metrics=[MathMinervaCompletionFR(), MathMinervaCompletionRelaxedFR()],
     ),
 }
 

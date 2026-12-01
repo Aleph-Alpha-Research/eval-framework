@@ -80,31 +80,47 @@ def test_accuracy_norm_loglikelihood(response: Loglikelihood, expected_value: fl
     assert results[0].higher_is_better is True
 
 
-def test_accuracy_bayesian_estimates_centered_slope_and_corrects_scores() -> None:
-    steep_response = create_loglikelihood({"a": -1.0, "aaa": -5.0}, "a")
-    flat_response = create_loglikelihood({"a": -1.0, "aaa": -1.0}, ["aaa", "other"])
-    metric = AccuracyBayesianLoglikelihood()
+def test_accuracy_bayesian_corrects_length_biased_scores() -> None:
+    # Given a run whose loglikelihoods drop by about one nat per byte, with one response whose short
+    # completion is genuinely most likely and one whose long ground truth narrowly loses to a short
+    # completion on raw loglikelihoods
+    short_favored_response = create_loglikelihood({"a": -1.0, "aaa": -5.0}, "a")
+    length_biased_response = create_loglikelihood({"a": -1.0, "aaa": -1.2}, ["aaa", "other"])
+    accumulator = AccuracyBayesianLoglikelihood().accumulator()
+    accumulator.prepare([short_favored_response, length_biased_response])
 
-    metric.prepare([steep_response, flat_response])
-    results = metric.calculate(flat_response)
+    # When scoring both responses
+    short_favored_results = accumulator.calculate(short_favored_response)
+    length_biased_results = accumulator.calculate(length_biased_response)
 
-    assert metric.length_decay == pytest.approx(-1.0)
+    # Then removing the decay flips the length-biased response to its long ground truth,
+    # while the genuinely short-favored response keeps its short winner
+    assert length_biased_results[0].value == 1.0
+    assert short_favored_results[0].value == 1.0
+    assert length_biased_results[0].metric_name == "Accuracy Bayesian Loglikelihood"
+    assert length_biased_results[0].higher_is_better is True
+
+
+def test_accuracy_bayesian_measures_completion_length_in_utf8_bytes() -> None:
+    # Given a run whose only decay evidence is a multibyte character: the two-byte "é" scores two
+    # nats below the one-byte "a", a decay of two nats per byte (none if lengths were characters)
+    accumulator = AccuracyBayesianLoglikelihood().accumulator()
+    accumulator.prepare([create_loglikelihood({"a": -1.0, "é": -3.0}, "a")])
+
+    # When scoring a response whose four-byte ground truth trails by less than that decay explains
+    results = accumulator.calculate(create_loglikelihood({"a": -1.0, "éé": -4.0}, "éé"))
+
+    # Then the byte-based correction awards it to the long ground truth
     assert results[0].value == 1.0
-    assert results[0].metric_name == "Accuracy Bayesian Loglikelihood"
-    assert results[0].higher_is_better is True
 
 
-def test_accuracy_bayesian_uses_utf8_byte_lengths() -> None:
-    metric = AccuracyBayesianLoglikelihood()
+def test_accuracy_bayesian_scores_raw_loglikelihoods_without_length_variation() -> None:
+    # Given a run whose completions all have the same byte length, offering no decay evidence
+    accumulator = AccuracyBayesianLoglikelihood().accumulator()
+    accumulator.prepare([create_loglikelihood({"a": -1.0, "b": -2.0}, "a")])
 
-    metric.prepare([create_loglikelihood({"é": -2.0, "aaa": -4.0}, "é")])
+    # When scoring a response whose completions do differ in length
+    results = accumulator.calculate(create_loglikelihood({"c": -1.0, "ccc": -1.5}, "c"))
 
-    assert metric.length_decay == pytest.approx(-2.0)
-
-
-def test_accuracy_bayesian_falls_back_to_zero_without_length_variation() -> None:
-    metric = AccuracyBayesianLoglikelihood()
-
-    metric.prepare([create_loglikelihood({"a": -1.0, "b": -2.0}, "a")])
-
-    assert metric.length_decay == 0.0
+    # Then no length correction is applied and the raw winner is credited
+    assert results[0].value == 1.0

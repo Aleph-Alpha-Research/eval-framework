@@ -1,9 +1,9 @@
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import Completion
 
 
-class FinishReason(Metric[Completion]):
+class FinishReason(Metric[Completion], MetricsAccumulator[Completion]):
     """Why the backend ended the generation, as one 0/1 indicator per reason.
 
     Averaged over a benchmark, each key becomes a rate: `FinishReason/Repetition`
@@ -21,6 +21,9 @@ class FinishReason(Metric[Completion]):
     NAME = "FinishReason"
     KEYS = ["Stop", "Length", "Repetition"]
     _REASONS = {"Stop": "stop", "Length": "length", "Repetition": "repetition"}
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         finish_reason = response.raw_completion_finish_reason

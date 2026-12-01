@@ -1,7 +1,7 @@
 """Deprecated wrapper for prefix BPB. Use ``BitsPerByteVariantsLoglikelihood``."""
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.metrics.loglikelihood.bpb_variants_common import (
     ALIAS_RULE,
     K0,
@@ -22,11 +22,14 @@ __all__ = [
 ]
 
 
-class PrefixBitsPerByte(Metric[Loglikelihood]):
+class PrefixBitsPerByte(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     """Use ``BitsPerByteVariantsLoglikelihood`` instead."""
 
     NAME = "PrefixBPB"
     _SIDECARS = ("PrefixBPB_rate", "PrefixBPB_entryCost", "PrefixBPB_contentBytes")
+
+    def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
+        return self
 
     def _all_error(self, message: str, response: Loglikelihood) -> list[MetricResult]:
         err = Error(error_class="ValueError", message=message, traceback="")

@@ -1,13 +1,16 @@
 from eval_framework.exceptions import LogicError
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import Completion
 
 
-class ROUGE_L(Metric[Completion]):
+class ROUGE_L(Metric[Completion], MetricsAccumulator[Completion]):
     """ROUGE-L"""
 
     NAME = "ROUGE-L"
+
+    def accumulator(self) -> MetricsAccumulator[Completion]:
+        return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         if response.completion == "":

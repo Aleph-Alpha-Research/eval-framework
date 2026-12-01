@@ -95,7 +95,7 @@ def gsm8k_ellamind_platinum(language: LanguageCode, dataset: DatasetPolicy | Non
         build_prompt=lambda item: f"{prefix}{item['question']}\n",
         cue=cue,
         ground_truth=lambda item: _normalize_number(item["final_answer"]),
-        metrics=[AccuracyCompletion],
+        metrics=[AccuracyCompletion()],
     )
     return ComposedBenchmark.compose(
         id=f"GSM8K_Ellamind_{language}_Platinum",

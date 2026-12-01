@@ -1,13 +1,16 @@
 import numpy as np
 
 from eval_framework.llm.base import BaseLLM
-from eval_framework.metrics.base import Metric, MetricResult
+from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.shared.types import Loglikelihood
 from eval_framework.utils.helpers import count_bytes
 
 
-class AccuracyLoglikelihood(Metric[Loglikelihood]):
+class AccuracyLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     NAME = "Accuracy Loglikelihood"
+
+    def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
+        return self
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         ground_truth_list = response.ground_truth_list
@@ -22,8 +25,11 @@ class AccuracyLoglikelihood(Metric[Loglikelihood]):
         ]
 
 
-class AccuracyNormLoglikelihood(Metric[Loglikelihood]):
+class AccuracyNormLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     NAME = "Accuracy Normalized Loglikelihood"
+
+    def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
+        return self
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         ground_truth_list = response.ground_truth_list
@@ -54,6 +60,11 @@ class AccuracyBayesianLoglikelihood(Metric[Loglikelihood]):
 
     NAME = "Accuracy Bayesian Loglikelihood"
 
+    def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
+        return _LengthDecayAccumulator()
+
+
+class _LengthDecayAccumulator(MetricsAccumulator[Loglikelihood]):
     def __init__(self) -> None:
         self.length_decay = 0.0
 
@@ -93,7 +104,7 @@ class AccuracyBayesianLoglikelihood(Metric[Loglikelihood]):
 
         return [
             MetricResult(
-                metric_name=self.NAME,
+                metric_name=AccuracyBayesianLoglikelihood.NAME,
                 value=float(completion_text in response.ground_truth_list),
                 higher_is_better=True,
             )
@@ -115,6 +126,11 @@ class PartialEvalAccuracy(Metric[Loglikelihood]):
 
     NAME = "Partial Evaluation Accuracy"
 
+    def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
+        return _PairingAccumulator()
+
+
+class _PairingAccumulator(MetricsAccumulator[Loglikelihood]):
     def __init__(self) -> None:
         self._pending: dict[int, tuple[float, bool]] = {}
 
@@ -137,7 +153,7 @@ class PartialEvalAccuracy(Metric[Loglikelihood]):
 
             return [
                 MetricResult(
-                    metric_name=self.NAME,
+                    metric_name=PartialEvalAccuracy.NAME,
                     value=float(accuracy),
                     higher_is_better=True,
                 )

@@ -27,7 +27,27 @@ class classproperty:
         return self.method(cls)
 
 
+class MetricsAccumulator[Response](ABC):
+    """The scoring half of a metric for one run: ``prepare`` once over the run's responses, then
+    ``calculate`` per response. ``Metric.accumulator`` creates one per run, so any state it keeps
+    (pairing buffers, caches, failure streaks) dies with the run instead of leaking into the next."""
+
+    @abstractmethod
+    def calculate(self, response: Response, *, judge: BaseLLM | None = None) -> list[MetricResult]:
+        """Score one response. ``judge`` is the run's LLM judge, or ``None`` in a run configured
+        without one. Metrics that score without a judge ignore it."""
+        raise NotImplementedError
+
+    def prepare(self, responses: list[Response]) -> None:
+        """Prepare before calculating per-response results.
+        This is needed for metrics that depend on variables derived from all of the responses."""
+
+
 class Metric[Response](ABC):
+    """A metric's identity and configuration, as benchmarks declare it and results are keyed by it.
+    Scoring happens on the accumulator it creates; a metric whose ``calculate`` keeps no running
+    state may subclass both and return itself."""
+
     NAME: str
     KEYS: list[str] | None = None
     # The aggregator determines how to aggregate the results of a metric for a single
@@ -45,9 +65,8 @@ class Metric[Response](ABC):
         return [f"{cls.NAME}/{k}" for k in cls.KEYS]
 
     @abstractmethod
-    def calculate(self, response: Response, *, judge: BaseLLM | None = None) -> list[MetricResult]:
-        """Score one response. ``judge`` is the run's LLM judge, or ``None`` in a run configured
-        without one. Metrics that score without a judge ignore it."""
+    def accumulator(self) -> MetricsAccumulator[Response]:
+        """The accumulator scoring this metric for one run."""
         raise NotImplementedError
 
     def is_judge_metric(self) -> bool:
@@ -55,7 +74,3 @@ class Metric[Response](ABC):
         instantiate the judge in the first place.
         """
         return False
-
-    def prepare(self, responses: list[Response]) -> None:
-        """Prepare metric before calculating per-response results.
-        This is needed for metrics that depend on variables derived from all of the responses."""

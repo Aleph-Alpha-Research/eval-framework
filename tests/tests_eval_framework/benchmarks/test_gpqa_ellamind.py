@@ -24,9 +24,13 @@ from eval_framework.benchmarks.gpqa_ellamind import (
     tulu_answer_de,
 )
 from eval_framework.contract import Benchmark
-from eval_framework.metrics.completion.language_checker import GermanCompletionChecker
 from template_formatting.formatter import BaseFormatter, ConcatFormatter, Llama3Formatter, Message, Role
-from tests.tests_eval_framework.benchmarks.utils import DatasetStub, assert_benchmark_formatter_hash, first_sample
+from tests.tests_eval_framework.benchmarks.utils import (
+    DatasetStub,
+    assert_benchmark_formatter_hash,
+    first_sample,
+    reported_scores,
+)
 
 
 @pytest.mark.formatter_hash
@@ -199,12 +203,16 @@ def test_gpqa_cot_extracts_the_concluding_letter(completion: str, expected: str)
     assert answer.extract_answer(completion, context=None, ground_truth=None, messages=[]) == expected
 
 
-def test_gpqa_diamond_cot_checks_the_completion_is_german() -> None:
+def test_gpqa_diamond_cot_scores_a_completion_drifting_out_of_german() -> None:
     # Given the German CoT benchmark
     benchmark = gpqa_ellamind_diamond_cot_de(dataset=DatasetStub({"train": [_EVAL_ROW]}))
 
-    # When listing its metrics
-    metrics = benchmark.metrics()
+    # When scoring a German completion and one drifted into English, both concluding the correct answer
+    german_scores = reported_scores(benchmark, "Die Messung bestätigt die Theorie. Daher ist die Antwort (A).")
+    drifted_scores = reported_scores(benchmark, "The measurement confirms the theory. Therefore, the answer is (A).")
 
-    # Then a model drifting out of German is scored alongside accuracy
-    assert GermanCompletionChecker in metrics
+    # Then some reported score credits staying in German and penalizes the drift
+    assert any(
+        german_scores[name] == 1.0 and drifted_scores[name] == 0.0
+        for name in german_scores.keys() & drifted_scores.keys()
+    )
