@@ -5,7 +5,10 @@ from eval_framework.shared.types import Loglikelihood
 
 
 class DistributionalCorrectnessScore(BaseLoglikelihoodMetric):
-    """Based on Burns (2025) Measuring Language Model Hallucinations Through Distributional Correctness."""
+    """
+    Based on Burns (2026) When Guessing is Rewarded: Rethinking Language Model Evaluation with Distributional
+    Uncertainty Scoring. NeurIPS 2026 Evaluations and Datasets Track. https://openreview.net/forum?id=0R23YXfZQM
+    """
 
     NAME = "Distributional Correctness Score"
 
