@@ -7,9 +7,9 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 | License (SPDX) | Count |
 |---|---|
-| `MIT` | 23 |
+| `MIT` | 24 |
+| `Apache-2.0` | 21 |
 | `BSD-3-Clause` | 21 |
-| `Apache-2.0` | 20 |
 | `BSD-2-Clause` | 2 |
 | `PSF-2.0` | 2 |
 | `Apache 2.0 License` | 1 |
@@ -25,7 +25,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache 2.0 License
 
-- **transformers** 5.24.1 - https://github.com/huggingface/transformers
+- **transformers** 5.25.0 - https://github.com/huggingface/transformers
 
 ## Apache Software License; MIT License
 
@@ -39,15 +39,16 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **google-crc32c** 1.9.0 - https://github.com/googleapis/python-crc32c
 - **hf-xet** 1.8.0 - https://github.com/huggingface/xet-core
 - **huggingface_hub** 2.5.0 - https://github.com/huggingface/huggingface_hub
+- **kernels** 0.19.1 - https://github.com/huggingface/kernels
 - **langdetect** 1.0.9 - https://github.com/Mimino666/langdetect
 - **lingua-language-detector** 2.2.0 - https://github.com/pemistahl/lingua-py
 - **nltk** 3.10.4 - https://www.nltk.org/
-- **openai** 3.61.0 - https://github.com/openai/openai-python
-- **opentelemetry-api** 1.45.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
-- **opentelemetry-exporter-otlp-proto-common** 1.45.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
-- **opentelemetry-proto** 1.45.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
-- **opentelemetry-sdk** 1.45.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-sdk
-- **opentelemetry-semantic-conventions** 0.66b2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions
+- **openai** 3.62.0 - https://github.com/openai/openai-python
+- **opentelemetry-api** 1.45.3 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
+- **opentelemetry-exporter-otlp-proto-common** 1.45.3 - https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
+- **opentelemetry-proto** 1.45.3 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
+- **opentelemetry-sdk** 1.45.3 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-sdk
+- **opentelemetry-semantic-conventions** 0.66b3 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions
 - **pyarrow** 26.0.1 - https://arrow.apache.org/
 - **requests** 2.34.2 - https://github.com/psf/requests
 - **safetensors** 0.8.0 - https://github.com/huggingface/safetensors
@@ -122,6 +123,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **rich** 15.0.0 - https://github.com/Textualize/rich
 - **six** 1.17.0 - https://github.com/benjaminp/six
 - **tiktoken** 0.14.0 - https://github.com/openai/tiktoken
+- **tomlkit** 0.15.3 - https://github.com/python-poetry/tomlkit
 - **truststore** 0.10.5 - https://github.com/sethmlarson/truststore
 - **typer** 0.29.3 - https://github.com/fastapi/typer
 - **typing-inspection** 0.4.5 - https://github.com/pydantic/typing-inspection
@@ -3570,7 +3572,7 @@ Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 ```
 
-### openai 3.61.0 (Apache-2.0)
+### openai 3.62.0 (Apache-2.0)
 
 ```text
 Apache License
@@ -3776,7 +3778,7 @@ Apache License
    limitations under the License.
 ```
 
-### opentelemetry-api 1.45.2 (Apache-2.0)
+### opentelemetry-api 1.45.3 (Apache-2.0)
 
 ```text
 Apache License
@@ -3982,7 +3984,7 @@ Apache License
    limitations under the License.
 ```
 
-### opentelemetry-exporter-otlp-proto-common 1.45.2 (Apache-2.0)
+### opentelemetry-exporter-otlp-proto-common 1.45.3 (Apache-2.0)
 
 ```text
 Apache License
@@ -4188,7 +4190,7 @@ Apache License
    limitations under the License.
 ```
 
-### opentelemetry-proto 1.45.2 (Apache-2.0)
+### opentelemetry-proto 1.45.3 (Apache-2.0)
 
 ```text
 Apache License
@@ -4394,7 +4396,7 @@ Apache License
    limitations under the License.
 ```
 
-### opentelemetry-sdk 1.45.2 (Apache-2.0)
+### opentelemetry-sdk 1.45.3 (Apache-2.0)
 
 ```text
 Apache License
@@ -4600,7 +4602,7 @@ Apache License
    limitations under the License.
 ```
 
-### opentelemetry-semantic-conventions 0.66b2 (Apache-2.0)
+### opentelemetry-semantic-conventions 0.66b3 (Apache-2.0)
 
 ```text
 Apache License
@@ -9640,6 +9642,31 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+### tomlkit 0.15.3 (MIT)
+
+```text
+Copyright (c) 2018 Sébastien Eustace
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
 ### tqdm 4.70.1 (MPL-2.0 AND MIT)
 
 ```text
@@ -9694,7 +9721,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### transformers 5.24.1 (Apache 2.0 License)
+### transformers 5.25.0 (Apache 2.0 License)
 
 ```text
 Copyright 2018- The Hugging Face team. All rights reserved.
