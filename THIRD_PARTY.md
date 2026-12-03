@@ -16,7 +16,7 @@ and first-party/internal packages are excluded.
 | `langdetect` | `>=1.0.9,<2` |
 | `lingua-language-detector` | `>=2.2.0,<3` |
 | `llm-sandbox` | `==0.3.46` |
-| `lxml` | `>=6.2.0,<7` |
+| `lxml` | `>=6.2.1,<7` |
 | `nltk` | `>=3.10.4,<4` |
 | `numpy` | `>=2.5.5` |
 | `openai` | `>=3.60.0,<4` |
@@ -79,7 +79,7 @@ and first-party/internal packages are excluded.
 | `pydantic-core` | `2.50.5` |
 | `pygments` | `2.21.0` |
 | `python-dateutil` | `4.0.0` |
-| `regex` | `2026.11.30` |
+| `regex` | `2026.12.2` |
 | `requests` | `2.34.2` |
 | `rich` | `15.0.0` |
 | `safetensors` | `0.8.0` |
