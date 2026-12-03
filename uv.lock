@@ -449,7 +449,7 @@ requires-dist = [
     { name = "langdetect", specifier = ">=1.0.9,<2" },
     { name = "lingua-language-detector", specifier = ">=2.2.0,<3" },
     { name = "llm-sandbox", extras = ["docker"], specifier = "==0.3.46" },
-    { name = "lxml", specifier = ">=6.2.0,<7" },
+    { name = "lxml", specifier = ">=6.2.1,<7" },
     { name = "nltk", specifier = ">=3.10.4,<4" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "openai", specifier = ">=3.60.0,<4" },
