@@ -14,6 +14,28 @@
 
 ### Bug Fixes
 
+## [0.32.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.31.0...v0.32.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* Metric splitted into Metric (factory) and MetricAccumulator
+
+### Bug Fixes
+
+* **deps:** update dependency lxml to &gt;=6.2.1,&lt;7 ([b74da69](https://github.com/Aleph-Alpha-Research/eval-framework/commit/b74da695571b395a4fd3c9d5027f827e5014677b))
+* **deps:** update dependency openai to &gt;=3.61.0,&lt;4 ([bd128a7](https://github.com/Aleph-Alpha-Research/eval-framework/commit/bd128a73b65888453fabe93b8ab3ef90a7ea4605))
+
+
+### Documentation
+
+* revise citation for DistributionalCorrectnessScore ([7765e25](https://github.com/Aleph-Alpha-Research/eval-framework/commit/7765e25a5edc7a65a4d95bd4a5a1de341df3f701))
+
+
+### Code Refactoring
+
+* Metric splitted into Metric (factory) and MetricAccumulator ([3f9f591](https://github.com/Aleph-Alpha-Research/eval-framework/commit/3f9f591f3f47bfdc2ad9133fba13cb0738dd0529))
+
 ## [0.31.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.30.0...v0.31.0) (2026-12-01)
 
 
