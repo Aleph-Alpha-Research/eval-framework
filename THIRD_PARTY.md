@@ -19,7 +19,7 @@ and first-party/internal packages are excluded.
 | `lxml` | `>=6.2.1,<7` |
 | `nltk` | `>=3.10.4,<4` |
 | `numpy` | `>=2.5.5` |
-| `openai` | `>=3.60.0,<4` |
+| `openai` | `>=3.61.0,<4` |
 | `pycountry` | `>=26.2.16,<27` |
 | `pydantic` | `>=2.14.4,<3` |
 | `python-dotenv` | `>=1.2.4,<2` |
@@ -53,9 +53,9 @@ and first-party/internal packages are excluded.
 | `h11` | `0.16.0` |
 | `hf-xet` | `1.8.0` |
 | `httpcore` | `1.0.9` |
-| `httpcore2` | `2.17.0` |
+| `httpcore2` | `2.17.1` |
 | `httpx` | `0.29.0` |
-| `httpx2` | `2.17.0` |
+| `httpx2` | `2.17.1` |
 | `httpx2-jsfetch` | `1.0` |
 | `huggingface-hub` | `2.5.0` |
 | `idna` | `3.20` |
