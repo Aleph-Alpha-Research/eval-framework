@@ -10,23 +10,23 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 | `MIT` | 19 |
 | `BSD-3-Clause` | 15 |
 | `Apache-2.0` | 14 |
-| `MIT License; MIT` | 4 |
-| `Apache-2.0; Apache Software License` | 3 |
+| `MIT; MIT License` | 4 |
+| `Apache Software License; Apache-2.0` | 3 |
 | `BSD; BSD License` | 3 |
-| `Apache Software License; Apache License, Version 2.0` | 2 |
+| `Apache License, Version 2.0; Apache Software License` | 2 |
+| `BSD License; BSD-3-Clause` | 2 |
 | `BSD-2-Clause` | 2 |
-| `BSD-3-Clause; BSD License` | 2 |
 | `Apache 2.0 License` | 1 |
 | `Apache 2.0; Apache Software License` | 1 |
+| `Apache Software License; MIT` | 1 |
+| `Apache Software License; MIT License; MIT OR Apache-2.0` | 1 |
 | `Apache-2.0 AND CNRI-Python` | 1 |
 | `Apache-2.0 OR BSD-2-Clause` | 1 |
+| `BSD License; Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.` | 1 |
 | `BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0` | 1 |
-| `Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.` | 1 |
 | `ISC License; ISC License (ISCL)` | 1 |
 | `LGPL-2.1-only` | 1 |
-| `MIT License; Apache Software License; MIT OR Apache-2.0` | 1 |
 | `MIT License; MIT License` | 1 |
-| `MIT; Apache Software License` | 1 |
 | `MPL-2.0 AND MIT` | 1 |
 | `MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)` | 1 |
 | `PSF-2.0` | 1 |
@@ -41,10 +41,24 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 - **datasets** 5.2.0 - https://github.com/huggingface/datasets
 
-## Apache Software License; Apache License, Version 2.0
+## Apache License, Version 2.0; Apache Software License
 
 - **distro** 1.9.0 - https://github.com/python-distro/distro
 - **nltk** 3.10.4 - https://www.nltk.org/
+
+## Apache Software License; Apache-2.0
+
+- **cwevals** 0.0.1b3 - https://github.com/wandb/core
+- **huggingface_hub** 2.5.0 - https://github.com/huggingface/huggingface_hub
+- **requests** 2.34.2 - https://github.com/psf/requests
+
+## Apache Software License; MIT
+
+- **langdetect** 1.0.9 - https://github.com/Mimino666/langdetect
+
+## Apache Software License; MIT License; MIT OR Apache-2.0
+
+- **sniffio** 1.3.1 - https://github.com/python-trio/sniffio
 
 ## Apache-2.0
 
@@ -52,7 +66,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **hf-xet** 1.8.0 - https://github.com/huggingface/xet-core
 - **kernels** 0.19.1 - https://github.com/huggingface/kernels
 - **lingua-language-detector** 2.2.0 - https://github.com/pemistahl/lingua-py
-- **openai** 3.62.2 - https://github.com/openai/openai-python
+- **openai** 3.63.0 - https://github.com/openai/openai-python
 - **opentelemetry-api** 1.45.3 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
 - **opentelemetry-exporter-otlp-proto-common** 1.45.3 - https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
 - **opentelemetry-proto** 1.45.3 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
@@ -71,11 +85,14 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 - **packaging** 26.4 - https://github.com/pypa/packaging
 
-## Apache-2.0; Apache Software License
+## BSD License; BSD-3-Clause
 
-- **cwevals** 0.0.1b3 - https://github.com/wandb/core
-- **huggingface_hub** 2.5.0 - https://github.com/huggingface/huggingface_hub
-- **requests** 2.34.2 - https://github.com/psf/requests
+- **dill** 0.4.1 - https://github.com/uqfoundation/dill
+- **multiprocess** 0.70.19 - https://github.com/uqfoundation/multiprocess
+
+## BSD License; Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.
+
+- **scipy** 1.18.1 - https://scipy.org/
 
 ## BSD-2-Clause
 
@@ -89,9 +106,9 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **cloudpickle** 3.1.3 - https://github.com/cloudpipe/cloudpickle
 - **fsspec** 2026.9.0 - https://github.com/fsspec/filesystem_spec
 - **httpcore** 1.0.9 - https://www.encode.io/httpcore/
-- **httpcore2** 2.17.0 - https://github.com/pydantic/httpx2
+- **httpcore2** 2.17.1 - https://github.com/pydantic/httpx2
 - **httpx** 0.29.0 - https://github.com/encode/httpx
-- **httpx2** 2.17.0 - https://github.com/pydantic/httpx2
+- **httpx2** 2.17.1 - https://github.com/pydantic/httpx2
 - **idna** 3.20 - https://github.com/kjd/idna
 - **joblib** 1.6.0 - https://joblib.readthedocs.io
 - **lxml** 6.2.1 - https://lxml.de/
@@ -104,20 +121,11 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 - **numpy** 2.5.5 - https://numpy.org
 
-## BSD-3-Clause; BSD License
-
-- **dill** 0.4.1 - https://github.com/uqfoundation/dill
-- **multiprocess** 0.70.19 - https://github.com/uqfoundation/multiprocess
-
 ## BSD; BSD License
 
 - **jsonlines** 4.0.0 - https://github.com/wbolster/jsonlines
 - **mpmath** 1.3.0 - http://mpmath.org/
 - **sympy** 1.14.0 - https://sympy.org
-
-## Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.
-
-- **scipy** 1.18.1 - https://scipy.org/
 
 ## ISC License; ISC License (ISCL)
 
@@ -149,24 +157,16 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **urllib3** 2.8.0 - https://github.com/urllib3/urllib3/blob/main/CHANGES.rst
 - **xmltodict** 1.0.5 - https://github.com/martinblech/xmltodict
 
-## MIT License; Apache Software License; MIT OR Apache-2.0
+## MIT License; MIT License
 
-- **sniffio** 1.3.1 - https://github.com/python-trio/sniffio
+- **wandb** 0.31.3 - https://github.com/wandb/wandb
 
-## MIT License; MIT
+## MIT; MIT License
 
 - **h11** 0.16.0 - https://github.com/python-hyper/h11
 - **PyYAML** 6.0.4 - https://pyyaml.org/
 - **rich** 15.0.0 - https://github.com/Textualize/rich
 - **six** 1.17.0 - https://github.com/benjaminp/six
-
-## MIT License; MIT License
-
-- **wandb** 0.31.3 - https://github.com/wandb/wandb
-
-## MIT; Apache Software License
-
-- **langdetect** 1.0.9 - https://github.com/Mimino666/langdetect
 
 ## MPL-2.0 AND MIT
 
