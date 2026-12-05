@@ -35,7 +35,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache 2.0 License
 
-- **transformers** 5.25.1 - https://github.com/huggingface/transformers
+- **transformers** 5.26.0 - https://github.com/huggingface/transformers
 
 ## Apache 2.0; Apache Software License
 
@@ -62,7 +62,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache-2.0
 
-- **google-crc32c** 1.9.0 - https://github.com/googleapis/python-crc32c
+- **google-crc32c** 1.9.1 - https://github.com/googleapis/google-cloud-python/tree/main/packages/google-crc32c
 - **hf-xet** 1.8.0 - https://github.com/huggingface/xet-core
 - **kernels** 0.19.1 - https://github.com/huggingface/kernels
 - **lingua-language-detector** 2.2.0 - https://github.com/pemistahl/lingua-py
@@ -109,7 +109,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **httpcore2** 2.17.1 - https://github.com/pydantic/httpx2
 - **httpx** 0.29.0 - https://github.com/encode/httpx
 - **httpx2** 2.17.1 - https://github.com/pydantic/httpx2
-- **idna** 3.20 - https://github.com/kjd/idna
+- **idna** 3.21 - https://github.com/kjd/idna
 - **joblib** 1.6.0 - https://joblib.readthedocs.io
 - **lxml** 6.2.1 - https://lxml.de/
 - **pandas** 3.1.2 - https://pandas.pydata.org

@@ -19,7 +19,7 @@ and first-party/internal packages are excluded.
 | `lxml` | `>=6.2.1,<7` |
 | `nltk` | `>=3.10.4,<4` |
 | `numpy` | `>=2.5.5` |
-| `openai` | `>=3.61.0,<4` |
+| `openai` | `>=3.62.0,<4` |
 | `pycountry` | `>=26.2.16,<27` |
 | `pydantic` | `>=2.14.4,<3` |
 | `python-dotenv` | `>=1.2.4,<2` |
@@ -27,7 +27,7 @@ and first-party/internal packages are excluded.
 | `scipy` | `>=1.18.1,<2` |
 | `sympy` | `>=1.14.0,<2` |
 | `tiktoken` | `>=0.14.0,<1` |
-| `transformers` | `>=5.24.1,<6` |
+| `transformers` | `>=5.25.0,<6` |
 | `wandb` | `>=0.31.2,<1` |
 | `xmltodict` | `>=1.0.4,<1.1` |
 
@@ -58,7 +58,7 @@ and first-party/internal packages are excluded.
 | `httpx2` | `2.17.1` |
 | `httpx2-jsfetch` | `1.0` |
 | `huggingface-hub` | `2.5.0` |
-| `idna` | `3.20` |
+| `idna` | `3.21` |
 | `jiter` | `0.19.0` |
 | `joblib` | `1.6.0` |
 | `kernels` | `0.19.1` |
