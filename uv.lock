@@ -452,7 +452,7 @@ requires-dist = [
     { name = "lxml", specifier = ">=6.2.1,<7" },
     { name = "nltk", specifier = ">=3.10.4,<4" },
     { name = "numpy", specifier = ">=2.5.5" },
-    { name = "openai", specifier = ">=3.62.0,<4" },
+    { name = "openai", specifier = ">=3.62.2,<4" },
     { name = "pycountry", specifier = ">=26.2.16,<27" },
     { name = "pydantic", specifier = ">=2.14.4,<3" },
     { name = "python-dotenv", specifier = ">=1.2.4,<2" },
@@ -1361,7 +1361,7 @@ wheels = [
 
 [[package]]
 name = "openai"
-version = "3.63.0"
+version = "3.64.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -1371,9 +1371,9 @@ dependencies = [
     { name = "sniffio" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a3/f9/8cd6cb229260dd80be128079f27c705ffe2e828cad446b73d3b72b3da942/openai-3.63.0.tar.gz", hash = "sha256:d97e2cc745641c855140205671aea7b5d262219764340916ee4d96b94c806ce4", size = 2419406, upload-time = "2026-12-03T05:41:34.297Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6e/ff/8542725ebcc65da823675118fc825c7960364c7854e5b57762a952477324/openai-3.64.0.tar.gz", hash = "sha256:ea62608866618a7a3381f88b3c0ec5ac31691a84f222deb965a5bac3e3026d1b", size = 2434969, upload-time = "2026-12-05T03:00:17.134Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7b/b7/ef0bc74ed9d6d0c79a0b50bb36963a184a4631385eb1354c01630251b534/openai-3.63.0-py3-none-any.whl", hash = "sha256:51dbe5be02a11eb18b8ac35f2e89bdfbed42b40516f371648197bf7c4e721625", size = 2483418, upload-time = "2026-12-03T05:41:32.002Z" },
+    { url = "https://files.pythonhosted.org/packages/db/e6/cd6604d02f0a63678e2664b223ab6b6f627238712796c298f361b95d7f77/openai-3.64.0-py3-none-any.whl", hash = "sha256:e9bdc580c8ff7c3f0ad572486451d1ec183f12a9cc9e37cbfa75874b7c49ab5d", size = 2507165, upload-time = "2026-12-05T03:00:14.389Z" },
 ]
 
 [[package]]
