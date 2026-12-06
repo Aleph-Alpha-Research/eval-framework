@@ -14,6 +14,16 @@
 
 ### Bug Fixes
 
+## [0.32.2](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.32.1...v0.32.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **deps:** update dependency openai to &gt;=3.62.2,&lt;4 ([8b02f74](https://github.com/Aleph-Alpha-Research/eval-framework/commit/8b02f748445abb28edb9f44da56e73ebe435d706))
+* **deps:** update dependency transformers to &gt;=5.25.1,&lt;6 ([38f9aed](https://github.com/Aleph-Alpha-Research/eval-framework/commit/38f9aeda468d374bb7f7e6373079d2f017479fcf))
+* **deps:** update dependency wandb to &gt;=0.31.3,&lt;1 ([d761ab0](https://github.com/Aleph-Alpha-Research/eval-framework/commit/d761ab0bf8e33419177ca0567984a45c49288b5e))
+* **deps:** update dependency xmltodict to &gt;=1.0.5,&lt;1.1 ([9e873fd](https://github.com/Aleph-Alpha-Research/eval-framework/commit/9e873fd0fbc8f9f749b974ecd6388926c22f6857))
+
 ## [0.32.1](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.32.0...v0.32.1) (2026-12-05)
 
 
