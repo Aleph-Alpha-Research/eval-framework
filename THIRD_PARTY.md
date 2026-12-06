@@ -19,7 +19,7 @@ and first-party/internal packages are excluded.
 | `lxml` | `>=6.2.1,<7` |
 | `nltk` | `>=3.10.4,<4` |
 | `numpy` | `>=2.5.5` |
-| `openai` | `>=3.61.0,<4` |
+| `openai` | `>=3.62.2,<4` |
 | `pycountry` | `>=26.2.16,<27` |
 | `pydantic` | `>=2.14.4,<3` |
 | `python-dotenv` | `>=1.2.4,<2` |
@@ -27,9 +27,9 @@ and first-party/internal packages are excluded.
 | `scipy` | `>=1.18.1,<2` |
 | `sympy` | `>=1.14.0,<2` |
 | `tiktoken` | `>=0.14.0,<1` |
-| `transformers` | `>=5.24.1,<6` |
+| `transformers` | `>=5.25.1,<6` |
 | `wandb` | `>=0.31.2,<1` |
-| `xmltodict` | `>=1.0.4,<1.1` |
+| `xmltodict` | `>=1.0.5,<1.1` |
 
 ## Transitive
 
@@ -48,17 +48,17 @@ and first-party/internal packages are excluded.
 | `defusedxml` | `0.7.1` |
 | `dill` | `0.4.1` |
 | `distro` | `1.9.0` |
-| `filelock` | `4.3.2` |
+| `filelock` | `4.3.3` |
 | `fsspec` | `2026.9.0` |
 | `h11` | `0.16.0` |
 | `hf-xet` | `1.8.0` |
 | `httpcore` | `1.0.9` |
-| `httpcore2` | `2.17.1` |
+| `httpcore2` | `2.18.0` |
 | `httpx` | `0.29.0` |
-| `httpx2` | `2.17.1` |
+| `httpx2` | `2.18.0` |
 | `httpx2-jsfetch` | `1.0` |
-| `huggingface-hub` | `2.5.0` |
-| `idna` | `3.20` |
+| `huggingface-hub` | `2.6.0` |
+| `idna` | `3.21` |
 | `jiter` | `0.19.0` |
 | `joblib` | `1.6.0` |
 | `kernels` | `0.19.1` |
@@ -66,11 +66,11 @@ and first-party/internal packages are excluded.
 | `mdurl` | `0.1.2` |
 | `mpmath` | `1.3.0` |
 | `multiprocess` | `0.70.19` |
-| `opentelemetry-api` | `1.45.3` |
-| `opentelemetry-exporter-otlp-proto-common` | `1.45.3` |
-| `opentelemetry-proto` | `1.45.3` |
-| `opentelemetry-sdk` | `1.45.3` |
-| `opentelemetry-semantic-conventions` | `0.66b3` |
+| `opentelemetry-api` | `1.46.1` |
+| `opentelemetry-exporter-otlp-proto-common` | `1.46.1` |
+| `opentelemetry-proto` | `1.46.1` |
+| `opentelemetry-sdk` | `1.46.1` |
+| `opentelemetry-semantic-conventions` | `0.67b1` |
 | `packaging` | `26.4` |
 | `pandas` | `3.1.2` |
 | `platformdirs` | `4.14.9` |
