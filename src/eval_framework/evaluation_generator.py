@@ -24,22 +24,40 @@ logger = logging.getLogger(__name__)
 
 
 def _standard_error_of_cell_mean(values: pd.DataFrame) -> tuple[float, int]:
-    """Standard error of the unweighted mean of per (key, subject) cell means."""
-    cells = values.groupby(["key", "subject"])["value"].agg(["std", "count"])
-    cells = cells[cells["count"] > 0]
-    num_samples = int(cells["count"].sum())
+    """Standard error of the unweighted mean of per (key, subject) cell means.
 
-    measured = cells[(cells["count"] > 1) & cells["std"].notna()]
-    if cells.empty or measured.empty:
+    Rows with the same subject and sample_id (keys, repeats) come from one sample and are not independent.
+    """
+    values = values[values["value"].notna()]
+    num_samples = len(values)
+    sample_means = values.groupby(["key", "subject", "sample_id"])["value"].mean()
+    stats = sample_means.groupby(["key", "subject"]).agg(["var", "count"])
+
+    measured = stats[(stats["count"] > 1) & stats["var"].notna()]
+    if measured.empty:
         return float("nan"), num_samples
 
     degrees_of_freedom = float((measured["count"] - 1).sum())
-    pooled_variance = float(((measured["count"] - 1) * measured["std"] ** 2).sum() / degrees_of_freedom)
+    pooled_variance = float(((measured["count"] - 1) * measured["var"]).sum() / degrees_of_freedom)
 
-    cell_variance = cells["std"].pow(2).where(cells["count"] > 1, pooled_variance).fillna(pooled_variance)
-    variance_of_mean = float((cell_variance / cells["count"]).sum())
+    # Linearization: each row's share of the mean of cell means, summed per sample.
+    cells = values.groupby(["key", "subject"])
+    num_cells = len(stats)
+    units = cells["sample_id"].transform("nunique")
+    correction = np.sqrt(units / (units - 1).where(units > 1)).fillna(0.0)
+    share = (
+        (values["value"] - cells["value"].transform("mean"))
+        * correction
+        / (cells["value"].transform("count") * num_cells)
+    )
+    if not np.isfinite(share).all():
+        return float("nan"), num_samples
+    variance_of_mean = float(share.groupby([values["subject"], values["sample_id"]]).sum().pow(2).sum())
 
-    return float(np.sqrt(variance_of_mean) / len(cells)), num_samples
+    # A cell holding a single sample has no measurable variance: it takes the pooled variance.
+    variance_of_mean += pooled_variance * int((stats["count"] == 1).sum()) / num_cells**2
+
+    return float(np.sqrt(variance_of_mean)), num_samples
 
 
 class EvaluationGenerator:
@@ -168,6 +186,7 @@ class EvaluationGenerator:
                     "metric_name": r.metric_name,
                     "subject": r.subject,
                     "key": r.key,
+                    "sample_id": r.sample_id,
                     "value": r.value,
                     "error": r.error,
                 }
@@ -182,13 +201,13 @@ class EvaluationGenerator:
 
         for metric in metrics:
             # filter for metric
-            data_subset = data[data["metric_name"] == metric][["subject", "key", "value", "error"]]
+            data_subset = data[data["metric_name"] == metric][["subject", "key", "sample_id", "value", "error"]]
 
             # filter and count errors
             total_count = len(data_subset)
 
             mask = data_subset["error"].isnull()
-            data_subset_error_free = data_subset.loc[mask, ["subject", "key", "value"]]
+            data_subset_error_free = data_subset.loc[mask, ["subject", "key", "sample_id", "value"]]
 
             error_free_ratio = float(len(data_subset_error_free) / total_count)
             aggregated_results[f"ErrorFreeRatio {metric}"] = error_free_ratio
@@ -215,10 +234,10 @@ class EvaluationGenerator:
                 if len(data_subset[column].unique()) > 1:
                     for name, _group in key_subject_mean.groupby([column]):
                         mask = data_subset[column] == name[0]
-                        group = data_subset.loc[mask, ["subject", "key", "value", "error"]]
+                        group = data_subset.loc[mask, ["subject", "key", "sample_id", "value", "error"]]
                         # group = data_subset[data[column] == name][["subject", "key", "value", "error"]]
                         group_total_count = len(group)
-                        group_error_free = group[group["error"].isnull()][["subject", "key", "value"]]
+                        group_error_free = group[group["error"].isnull()][["subject", "key", "sample_id", "value"]]
                         group_error_free_ratio = float(len(group_error_free) / group_total_count)
                         aggregated_results[f"ErrorFreeRatio {metric} - {name[0]}"] = group_error_free_ratio
 

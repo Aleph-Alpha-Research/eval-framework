@@ -1,3 +1,4 @@
+import statistics
 import threading
 import time
 from pathlib import Path
@@ -330,11 +331,11 @@ def test_aggregate_results(tmp_path: Path) -> None:
     ]
 
     results = []
-    for subject, metric_name, key, value, error in responses:
+    for i, (subject, metric_name, key, value, error) in enumerate(responses):
         results.append(
             Result(
-                sample_id=0,
-                result_id=0,
+                sample_id=i,
+                result_id=i,
                 metric_name=metric_name,
                 num_fewshot=0,
                 key=key,
@@ -410,6 +411,46 @@ def test_aggregate_results(tmp_path: Path) -> None:
         },
         nan_ok=True,
     )
+
+
+def _results(rows: list[tuple[str, str, int, float]]) -> list[Result]:
+    return [
+        Result(
+            sample_id=sample_id,
+            result_id=i,
+            metric_name="m",
+            num_fewshot=0,
+            key=key,
+            subject=subject,
+            llm_name="llm_name",
+            task_name="task_name",
+            metric_class_name="m",
+            value=value,
+            higher_is_better=True,
+        )
+        for i, (subject, key, sample_id, value) in enumerate(rows)
+    ]
+
+
+def test_aggregate_results_std_err_counts_each_sample_once(tmp_path: Path) -> None:
+    """Rows of one sample (several keys, or repeats) are not independent observations."""
+    config = EvalConfig(output_dir=tmp_path, task_name="HumanEval_OLMES", llm_class=MockLLM)
+    evaluator = EvaluationGenerator(config, ResultsFileProcessor(tmp_path))
+    values = [1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0]
+    single = [(s, "a", i, v) for s in ("s1", "s2") for i, v in enumerate(values)]
+    two_identical_keys = single + [(s, "b", i, v) for s, _, i, v in single]
+    repeats = [row for row in single for _ in range(3)]
+    one_hot = [
+        ("s1", k, i, float(i % 3 == j)) for i in range(9) for j, k in enumerate(["Stop", "Length", "Repetition"])
+    ]
+
+    std_err = evaluator._aggregate_results(_results(single))["StdErr m"]
+    # Equal sample_ids in different subjects are different samples.
+    assert std_err == pytest.approx(statistics.stdev(values) / 4)
+    assert evaluator._aggregate_results(_results(two_identical_keys))["StdErr m"] == pytest.approx(std_err)
+    assert evaluator._aggregate_results(_results(repeats))["StdErr m"] == pytest.approx(std_err)
+    # The Average of one-hot keys is always 1/3.
+    assert evaluator._aggregate_results(_results(one_hot))["StdErr m"] == pytest.approx(0.0)
 
 
 def test_aggregate_results_with_aggregators(tmp_path: Path) -> None:
