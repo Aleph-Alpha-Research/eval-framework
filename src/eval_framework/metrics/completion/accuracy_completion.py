@@ -1,6 +1,6 @@
 import re
 import string
-from typing import Any
+from typing import Any, override
 
 import numpy as np
 
@@ -19,6 +19,24 @@ class AccuracyCompletion(Metric[Completion], MetricsAccumulator[Completion]):
         ground_truths = response.ground_truth_list
         is_correct = any(response.completion == gt for gt in ground_truths)
         return [MetricResult(metric_name=self.NAME, value=float(is_correct), higher_is_better=True)]
+
+
+class AccuracyCompletionNonTruncated(AccuracyCompletion):
+    """Exact-match completion accuracy that scores length-truncated generations as incorrect.
+
+    Used by benchmarks whose grading rule treats ``finish_reason == "length"`` as an immediate failure
+    regardless of whether the truncated completion text happens to contain the gold answer. When the
+    backend does not report a finish reason (``None``), falls back to standard exact-match comparison.
+    """
+
+    @override
+    def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
+        if (
+            response.raw_completion_finish_reason is not None
+            and response.raw_completion_finish_reason.lower() == "length"
+        ):
+            return [MetricResult(metric_name=self.NAME, value=0.0, higher_is_better=True)]
+        return super().calculate(response, judge=judge)
 
 
 class AccuracyCompletionWithEvaluate(AccuracyCompletion):
