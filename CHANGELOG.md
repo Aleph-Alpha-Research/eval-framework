@@ -14,6 +14,14 @@
 
 ### Bug Fixes
 
+## [0.32.3](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.32.2...v0.32.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** update dependency google-crc32c to &gt;=1.9.1,&lt;2 ([f926d4d](https://github.com/Aleph-Alpha-Research/eval-framework/commit/f926d4dd489eed0643c24a61fc156ff53056d3b7))
+* **deps:** update dependency openai to &gt;=3.63.0,&lt;4 ([f0abd1b](https://github.com/Aleph-Alpha-Research/eval-framework/commit/f0abd1b2cf1a82d0365f55e99c1b2cb22def5f71))
+
 ## [0.32.2](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.32.1...v0.32.2) (2026-12-06)
 
 
