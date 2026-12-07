@@ -11,7 +11,7 @@ and first-party/internal packages are excluded.
 |---|---|
 | `antlr4-python3-runtime` | `==4.11.0` |
 | `datasets` | `>=5.2.0,<6` |
-| `google-crc32c` | `>=1.9.0,<2` |
+| `google-crc32c` | `>=1.9.1,<2` |
 | `jsonlines` | `>=4,<5` |
 | `langdetect` | `>=1.0.9,<2` |
 | `lingua-language-detector` | `>=2.2.0,<3` |
@@ -19,7 +19,7 @@ and first-party/internal packages are excluded.
 | `lxml` | `>=6.2.1,<7` |
 | `nltk` | `>=3.10.4,<4` |
 | `numpy` | `>=2.5.5` |
-| `openai` | `>=3.62.2,<4` |
+| `openai` | `>=3.63.0,<4` |
 | `pycountry` | `>=26.2.16,<27` |
 | `pydantic` | `>=2.14.4,<3` |
 | `python-dotenv` | `>=1.2.4,<2` |
@@ -28,7 +28,7 @@ and first-party/internal packages are excluded.
 | `sympy` | `>=1.14.0,<2` |
 | `tiktoken` | `>=0.14.0,<1` |
 | `transformers` | `>=5.25.1,<6` |
-| `wandb` | `>=0.31.2,<1` |
+| `wandb` | `>=0.31.3,<1` |
 | `xmltodict` | `>=1.0.5,<1.1` |
 
 ## Transitive
@@ -79,7 +79,7 @@ and first-party/internal packages are excluded.
 | `pydantic-core` | `2.50.5` |
 | `pygments` | `2.21.0` |
 | `python-dateutil` | `4.0.0` |
-| `regex` | `2026.12.2` |
+| `regex` | `2026.12.6` |
 | `requests` | `2.34.2` |
 | `rich` | `15.0.0` |
 | `safetensors` | `0.8.0` |
