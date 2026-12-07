@@ -444,7 +444,7 @@ docs = [
 requires-dist = [
     { name = "antlr4-python3-runtime", specifier = "==4.11.0" },
     { name = "datasets", specifier = ">=5.2.0,<6" },
-    { name = "google-crc32c", specifier = ">=1.9.0,<2" },
+    { name = "google-crc32c", specifier = ">=1.9.1,<2" },
     { name = "jsonlines", specifier = ">=4,<5" },
     { name = "langdetect", specifier = ">=1.0.9,<2" },
     { name = "lingua-language-detector", specifier = ">=2.2.0,<3" },
