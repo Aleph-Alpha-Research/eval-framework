@@ -468,7 +468,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "mypy", specifier = ">=2.4.1,<3" },
-    { name = "pip-licenses", specifier = ">=6.0.0" },
+    { name = "pip-licenses", specifier = ">=6.0.1" },
     { name = "plotly", specifier = ">=7.2.0,<8" },
     { name = "pytest", specifier = ">=9.2.0,<10" },
     { name = "pytest-mock", specifier = ">=3.17.0" },

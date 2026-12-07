@@ -63,7 +63,7 @@ dev = [
   "types-requests>=2.33.0.20261030,<3",
   "plotly>=7.2.0,<8",
   "ruff>=0.17.6",
-  "pip-licenses>=6.0.0",
+  "pip-licenses>=6.0.1",
 ]
 docs = [
   "sphinx>=8.2.3,<9",
