@@ -14,6 +14,14 @@
 
 ### Bug Fixes
 
+## [0.32.4](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.32.3...v0.32.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency transformers to &gt;=5.26.0,&lt;6 ([8e92d01](https://github.com/Aleph-Alpha-Research/eval-framework/commit/8e92d015832762900cdcf05ce4ee415d3d9c39e9))
+* **deps:** update dependency xmltodict to &gt;=1.0.6,&lt;1.1 ([2075a12](https://github.com/Aleph-Alpha-Research/eval-framework/commit/2075a122de6fa662d3b50ae2f4e1e95ff1f5ccc8))
+
 ## [0.32.3](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.32.2...v0.32.3) (2026-12-07)
 
 
