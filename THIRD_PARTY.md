@@ -27,7 +27,7 @@ and first-party/internal packages are excluded.
 | `scipy` | `>=1.18.1,<2` |
 | `sympy` | `>=1.14.0,<2` |
 | `tiktoken` | `>=0.14.0,<1` |
-| `transformers` | `>=5.25.1,<6` |
+| `transformers` | `>=5.26.0,<6` |
 | `wandb` | `>=0.31.3,<1` |
 | `xmltodict` | `>=1.0.5,<1.1` |
 
