@@ -16,7 +16,7 @@ from eval_framework.metrics.loglikelihood.bpb_variants_common import aggregate_p
 from eval_framework.metrics.loglikelihood.bpb_variants_estimators import summarize_all
 from eval_framework.result_processors.base import Result, ResultProcessor
 from eval_framework.shared.types import Completion, Loglikelihood
-from eval_framework.tasks.eval_config import EvalConfig
+from eval_framework.tasks.eval_config import EvalConfig, ScoringConfig
 from eval_framework.tasks.registry import registry
 from eval_framework.utils.constants import RED, RESET
 from eval_framework.utils.tqdm_handler import get_disable_bar_flag
@@ -25,17 +25,20 @@ logger = logging.getLogger(__name__)
 
 
 class EvaluationGenerator:
-    def __init__(self, config: EvalConfig, result_processor: ResultProcessor) -> None:
+    def __init__(self, config: EvalConfig | ScoringConfig, result_processor: ResultProcessor) -> None:
         logger.info("EvaluationGenerator initialized")
 
-        self.few_shot = config.num_fewshot
+        # Kept as given, so an `EvalConfig` keeps its generation fields for callers reading them. Scoring reads
+        # only the fields both classes have.
         self.config = config
-        self.num_samples = config.num_samples
-        self.max_tokens = config.max_tokens
+        self.few_shot = self.config.num_fewshot
+        # Scoring uses neither; kept for callers outside this repo, which may read them.
+        self.num_samples = config.num_samples if isinstance(config, EvalConfig) else None
+        self.max_tokens = config.max_tokens if isinstance(config, EvalConfig) else None
         self.result_processor = result_processor
-        self.save_intermediate_results = config.save_intermediate_results
+        self.save_intermediate_results = self.config.save_intermediate_results
 
-        eval_ = registry()[config.task_name]
+        eval_ = registry()[self.config.task_name]
         self.metrics = eval_.metrics()
         metric_ids = [metric.id() for metric in self.metrics]
         # Metric ids key resume deduplication and aggregation, so they must be unique within a benchmark.
