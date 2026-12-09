@@ -43,6 +43,11 @@ class EvaluationGenerator:
         metric_ids = [metric.id() for metric in self.metrics]
         # Metric ids key resume deduplication and aggregation, so they must be unique within a benchmark.
         assert len(set(metric_ids)) == len(metric_ids), f"duplicate metric ids in {metric_ids}"
+        if self.config.llm_judge_class is None and any(metric.is_judge_metric() for metric in self.metrics):
+            raise ValueError(
+                f"Task '{self.config.task_name}' is scored with an LLM-judge metric, so the eval config "
+                "must set llm_judge_class."
+            )
         self.task_name = eval_.display_name()
 
     def _results_for(
@@ -108,13 +113,6 @@ class EvaluationGenerator:
 
         llm_judge: BaseLLM | None = None
         if any(metric.is_judge_metric() for metric in metrics):
-            if self.config.llm_judge_class is None:
-                # Mirrors the response generator's fail-fast; needed again here because scoring
-                # can run as its own invocation from saved completions.
-                raise ValueError(
-                    f"Task '{self.config.task_name}' is scored with an LLM-judge metric, so the eval config "
-                    "must set llm_judge_class."
-                )
             llm_judge = self.config.llm_judge().with_retry()
 
         for metric in metrics:
@@ -475,7 +473,7 @@ class EvaluationGenerator:
         logger.info("Running evaluation...")
         responses = self.result_processor.load_responses()
         if not responses:
-            raise ValueError("No saved completions found. Run 'run_completions' first.")
+            raise ValueError("No saved completions found. Generate the responses first.")
 
         metrics_results = self._run_metric_calculators(responses)
         loglikelihood_responses = [r for r in responses if isinstance(r, Loglikelihood)]
@@ -493,7 +491,9 @@ class EvaluationGenerator:
         aggregated_results.update(self._aggregate_corpus_bpb_metrics(metrics_results, leading_space_by_item))
         aggregated_results.update(aggregate_prior_bpb_metrics(loglikelihood_responses))
 
-        wandb.log(aggregated_results)
+        # Scoring on its own runs without a W&B run.
+        if wandb.run is not None:
+            wandb.log(aggregated_results)
         self.result_processor.save_aggregated_results(aggregated_results)
         logger.info(aggregated_results)
         logger.info(f"{RED}[ Evaluation completed and results saved! ]{RESET}")

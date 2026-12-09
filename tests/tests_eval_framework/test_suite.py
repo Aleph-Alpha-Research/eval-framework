@@ -430,6 +430,32 @@ class TestRunSuite:
         assert len(result.task_results) == 3
         assert all(r.aggregates["Average Accuracy"] == 0.123 for r in result.task_results.values())
 
+    def test_generate_stage_runs_each_leaf_without_aggregating(self, tmp_path: Path) -> None:
+        # Given a suite with an aggregate and a run that stops after generating
+        suite = TaskSuite(
+            name="list_suite",
+            tasks=[TaskSuite(tasks="TaskA"), TaskSuite(tasks="TaskB")],
+            aggregates=[
+                SuiteAggregate(name="overall", method="mean", sources=[MetricSource(child="TaskA", metric="m")])
+            ],
+        )
+        mock_run = MagicMock()
+        mock_load = MagicMock()
+        cli_kwargs = {**_BASE_CLI_KWARGS, "output_dir": str(tmp_path), "stage": "generate"}
+
+        # When
+        with (
+            patch("eval_framework.suite._run_single_task", mock_run),
+            patch("eval_framework.suite._load_aggregated_results", mock_load),
+        ):
+            result = run_suite(suite, cli_kwargs)
+
+        # Then every task only generates, and no scores are loaded or aggregated: there are none yet
+        assert [call.args[0]["stage"] for call in mock_run.call_args_list] == ["generate", "generate"]
+        mock_load.assert_not_called()
+        assert result.aggregates == {}
+        assert not (tmp_path / "list_suite").exists()
+
     def test_nested_suite_recurses_depth_first(self, tmp_path: Path) -> None:
         suite = TaskSuite(
             name="top",
