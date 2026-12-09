@@ -40,7 +40,8 @@ class HFUploader(ResultsUploader):
 
         upload_counter = 0
         for fp in output_dir.iterdir():
-            if fp.name not in ["aggregated_results.json", "metadata.json"]:
+            # scoring.json names the judge of the results; metadata.json names the generation's, often none.
+            if fp.name not in ["aggregated_results.json", "metadata.json", "scoring.json"]:
                 logger.info(f"Skipping {fp}.")
             else:
                 try:
