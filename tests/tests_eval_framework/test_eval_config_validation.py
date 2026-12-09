@@ -2,8 +2,13 @@
 Tests for EvalConfig validation logic, specifically the ast.literal_eval() functionality.
 """
 
+from typing import Any
+
+import pytest
+from pydantic import BaseModel, ValidationError
+
 from eval_framework.llm.openai import OpenAIModel
-from eval_framework.tasks.eval_config import EvalConfig
+from eval_framework.tasks.eval_config import EvalConfig, ScoringConfig
 
 
 class TestEvalConfigLLMArgsValidation:
@@ -327,3 +332,64 @@ class TestEvalConfigJudgeModelArgsValidation:
         }
         assert config.judge_model_args["api_key"] == "sk-1234567890"
         assert config.judge_model_args["base_url"] == "https://api.openai.com"
+
+
+class TestScoringConfigMatchesEvalConfig:
+    """Scoring takes either class, so the fields they share must read and save the same in both."""
+
+    SHARED = set(ScoringConfig.model_fields)
+
+    def test_eval_config_has_every_field_scoring_config_has(self) -> None:
+        assert self.SHARED - set(EvalConfig.model_fields) == set()
+
+    @pytest.mark.parametrize(
+        "shared",
+        [
+            pytest.param({"task_name": "MMLU"}, id="defaults"),
+            pytest.param({"task_name": "MMLU", "num_fewshot": 3, "save_intermediate_results": False}, id="set"),
+            pytest.param({"task_name": "MMLU", "save_intermediate_results": None}, id="none_means_save"),
+            pytest.param(
+                {
+                    "task_name": "MMLU",
+                    "llm_judge_class": OpenAIModel,
+                    "judge_model_args": {
+                        "model_name": "judge",
+                        "temperature": "0.5",
+                        "max_tokens": "64",
+                        "api_key": "sk-1234567890",
+                        "base_url": "https://api.openai.com",
+                    },
+                },
+                id="judge",
+            ),
+            pytest.param({"task_name": "MMLU", "num_fewshot": -1}, id="negative_fewshot"),
+            pytest.param({}, id="no_task_name"),
+        ],
+    )
+    def test_shared_fields_read_and_save_the_same(self, shared: dict[str, Any]) -> None:
+        # Given the same values for the fields both classes have
+        # When each class reads them
+        scoring = _read(ScoringConfig, shared)
+        evaluation = _read(EvalConfig, {**shared, "llm_class": OpenAIModel})
+
+        # Then both refuse them for the same fields, or both keep the same values, save the same
+        # and derive the same scoring config
+        if isinstance(scoring, list) or isinstance(evaluation, list):
+            assert scoring == evaluation
+            return
+        assert isinstance(evaluation, EvalConfig)
+        assert _values(evaluation, self.SHARED) == _values(scoring, self.SHARED)
+        assert evaluation.model_dump(mode="json", include=self.SHARED) == scoring.model_dump(mode="json")
+        assert _values(evaluation.scoring_config(), self.SHARED) == _values(scoring, self.SHARED)
+
+
+def _read(cls: type[BaseModel], values: dict[str, Any]) -> BaseModel | list[tuple]:
+    """The config `cls` reads from `values`, or the fields it refuses them for."""
+    try:
+        return cls(**values)
+    except ValidationError as error:
+        return sorted(e["loc"] for e in error.errors())
+
+
+def _values(config: BaseModel, fields: set[str]) -> dict[str, Any]:
+    return {field: getattr(config, field) for field in fields}
