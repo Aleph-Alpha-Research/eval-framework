@@ -28,6 +28,9 @@ class PrefixBitsPerByte(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]
     NAME = "PrefixBPB"
     _SIDECARS = ("PrefixBPB_rate", "PrefixBPB_entryCost", "PrefixBPB_contentBytes")
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(name, None) for name in (self.NAME, *self._SIDECARS)]
+
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
 

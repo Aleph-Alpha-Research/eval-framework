@@ -10,6 +10,9 @@ class ROUGE_1(Metric[Completion], MetricsAccumulator[Completion]):
 
     NAME = "ROUGE-1"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 

@@ -24,6 +24,9 @@ class WordRepetition(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "WordRepetition"
     HIGHER_IS_BETTER: Final[bool] = False
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 

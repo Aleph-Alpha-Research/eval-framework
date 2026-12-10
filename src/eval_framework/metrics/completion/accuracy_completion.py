@@ -12,6 +12,9 @@ from eval_framework.shared.types import Completion
 class AccuracyCompletion(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "Accuracy Completion"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 

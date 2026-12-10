@@ -19,8 +19,11 @@ class FinishReason(Metric[Completion], MetricsAccumulator[Completion]):
     """
 
     NAME = "FinishReason"
-    KEYS = ["Stop", "Length", "Repetition"]
     _REASONS = {"Stop": "stop", "Length": "length", "Repetition": "repetition"}
+    KEYS = list(_REASONS)
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, key) for key in self._REASONS]
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -28,7 +31,7 @@ class FinishReason(Metric[Completion], MetricsAccumulator[Completion]):
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         finish_reason = response.raw_completion_finish_reason
         if finish_reason is None:
-            values: dict[str, float | None] = {key: None for key in self.KEYS}
+            values: dict[str, float | None] = {key: None for key in self._REASONS}
         else:
             values = {key: float(finish_reason.lower() == reason) for key, reason in self._REASONS.items()}
 

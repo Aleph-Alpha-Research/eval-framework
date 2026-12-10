@@ -4,6 +4,7 @@ from eval_framework.llm.base import BaseLLM
 from eval_framework.metrics.base import Metric, MetricResult, MetricsAccumulator
 from eval_framework.metrics.loglikelihood.bpb_variants_common import (
     ALIAS_RULE,
+    STANDARD_METRIC_NAMES,
     compute_all_bpb_results,
     compute_standard_bpb_results,
     list_ground_truth_candidates,
@@ -26,6 +27,9 @@ class InstrumentedBitsPerByte(Metric[Loglikelihood], MetricsAccumulator[Loglikel
     """Use ``BitsPerByteVariantsLoglikelihood`` instead."""
 
     NAME = "BitsPerByteVariants"
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(name, None) for name in STANDARD_METRIC_NAMES]
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self

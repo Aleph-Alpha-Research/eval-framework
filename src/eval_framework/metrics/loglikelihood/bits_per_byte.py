@@ -15,6 +15,9 @@ class BitsPerByteLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglike
 
     NAME = "BitsPerByte"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
 

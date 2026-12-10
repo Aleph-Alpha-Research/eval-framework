@@ -8,6 +8,9 @@ from eval_framework.shared.types import Completion
 class LanguageChecker(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "Language Check"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 
@@ -26,6 +29,9 @@ class LanguageChecker(Metric[Completion], MetricsAccumulator[Completion]):
 class GermanCompletionChecker(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "German Completion Check"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 
@@ -37,6 +43,9 @@ class GermanCompletionChecker(Metric[Completion], MetricsAccumulator[Completion]
 
 class LanguageConsistencyChecker(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "Language Consistency"
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -53,6 +62,9 @@ class LanguageConsistencyChecker(Metric[Completion], MetricsAccumulator[Completi
 
 class LanguageRawConsistencyChecker(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "Language Consistency Raw"
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self

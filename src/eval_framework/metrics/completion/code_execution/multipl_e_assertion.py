@@ -103,6 +103,9 @@ class MultiPLECodeAssertion(Metric[Completion], MetricsAccumulator[Completion]):
 
     NAME = "MultiPL-E Code Assertion"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 

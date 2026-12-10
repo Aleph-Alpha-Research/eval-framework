@@ -31,6 +31,9 @@ class MathReasoningCompletion(Metric[Completion], MetricsAccumulator[Completion]
 
     NAME = "Math Reasoning Completion (symbolic)"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     # Substitutions to apply to the final answer
     SUBSTITUTIONS = [
         (r"\ban\b(?!\w)", ""),  # Remove "an" if not part of a word

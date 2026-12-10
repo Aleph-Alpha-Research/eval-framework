@@ -8,6 +8,9 @@ from eval_framework.shared.types import Loglikelihood
 class ProbabilityMass(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     NAME = "Probability Mass"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
 
@@ -25,6 +28,9 @@ class ProbabilityMass(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
 
 class ProbabilityMassNorm(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     NAME = "Probability Mass Normalized"
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self

@@ -7,6 +7,9 @@ from eval_framework.shared.types import Loglikelihood
 class ConfidenceWeightedAccuracy(BaseLoglikelihoodMetric):
     NAME = "Confidence-weighted Accuracy"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def __init__(self, *, len_normalised: bool = True) -> None:
         super().__init__(len_normalised=len_normalised)
 

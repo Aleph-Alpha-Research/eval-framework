@@ -22,6 +22,9 @@ class DropF1ExactMatch(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "Drop F1"
     KEYS = ["f1", "exact_match"]
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, "f1"), (self.NAME, "exact_match")]
+
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 
