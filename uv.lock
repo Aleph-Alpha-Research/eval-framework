@@ -476,7 +476,7 @@ dev = [
     { name = "pytest-xdist", specifier = ">=3.8.0,<4" },
     { name = "ruff", specifier = ">=0.17.6" },
     { name = "types-python-dateutil", specifier = ">=2.9.0.20261122,<3" },
-    { name = "types-pyyaml", specifier = ">=6.0.12.20261122,<7" },
+    { name = "types-pyyaml", specifier = ">=6.0.12.20261206,<7" },
     { name = "types-requests", specifier = ">=2.33.0.20261030,<3" },
 ]
 docs = [
