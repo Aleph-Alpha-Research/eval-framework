@@ -70,9 +70,18 @@ class _ExpectedPrompt:
 
 
 # --- Zero-shot ---
+# MC shows the options as lettered choices and scores the letters; MC_OLMES space-prefixes the labels.
 _MC = _ExpectedPrompt(
     messages=[
         Message(role=Role.USER, content=f"{_EVAL_Q}\nA. Ohm\nB. Volt\nC. Watt\nD. Ampere\n"),
+        Message(role=Role.ASSISTANT, content="Antwort:"),
+    ],
+    ground_truth=" A",
+    possible_completions=[" A", " B", " C", " D"],
+)
+_MC_OLMES = _ExpectedPrompt(
+    messages=[
+        Message(role=Role.USER, content=f"{_EVAL_Q}\n A. Ohm\n B. Volt\n C. Watt\n D. Ampere\n"),
         Message(role=Role.ASSISTANT, content="Antwort:"),
     ],
     ground_truth=" A",
@@ -93,7 +102,12 @@ _BPB = _ExpectedPrompt(
     ground_truth=" Ohm",
     possible_completions=[" Ohm"],  # BPB scores only the gold continuation
 )
-_ZERO_SHOT: dict[LoglikelihoodStyle, _ExpectedPrompt] = {"MC": _MC, "Cloze": _CLOZE, "BPB": _BPB}
+_ZERO_SHOT: dict[LoglikelihoodStyle, _ExpectedPrompt] = {
+    "MC": _MC,
+    "MC_OLMES": _MC_OLMES,
+    "Cloze": _CLOZE,
+    "BPB": _BPB,
+}
 
 
 @pytest.mark.parametrize("diamond", [False, True], ids=["full", "diamond"])
@@ -111,6 +125,10 @@ def test_gpqa_zeroshot_prompt(style: LoglikelihoodStyle, diamond: bool) -> None:
 _DEMONSTRATION: dict[LoglikelihoodStyle, list[Message]] = {
     "MC": [
         Message(role=Role.USER, content=f"{_FEWSHOT_Q}\nA. Celsius\nB. Fahrenheit\nC. Joule\nD. Kelvin\n"),
+        Message(role=Role.ASSISTANT, content="Antwort: D"),
+    ],
+    "MC_OLMES": [
+        Message(role=Role.USER, content=f"{_FEWSHOT_Q}\n A. Celsius\n B. Fahrenheit\n C. Joule\n D. Kelvin\n"),
         Message(role=Role.ASSISTANT, content="Antwort: D"),
     ],
     "Cloze": [
