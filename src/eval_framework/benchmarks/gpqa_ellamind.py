@@ -1,24 +1,25 @@
-"""German GPQA (Graduate-level Professional QA, EllaMind) tasks.
+"""German GPQA (Graduate-level Google-Proof Q&A, translated by ellamind).
 
 https://huggingface.co/datasets/ellamind/gpqa-multilingual
 
-GPQA uses a single distractor set (``incorrect_answers``). The diamond variants restrict evaluation to
-the diamond subset — the hardest questions (``is_diamond``) from the original GPQA-Diamond benchmark.
-The translators flagged 51 of the 448 rows (19 of the 198 diamond ones) for review; like ellamind's own
-evaluation, every task drops them, leaving 397 questions, 179 of them in the diamond subset.
-The COT variant has the model reason in German and conclude with the answer letter, which is
-leniently regex-extracted from the generation (free-form completion, 0-shot).
+ellamind's translation of GPQA's main set (448 questions), with ``is_diamond`` marking the 198 GPQA Diamond ones.
+The translators flagged 51 rows (19 of them in Diamond), like ellamind's own evaluation, we drop them.
+
+- Loglikelihood, ``GPQA_Ellamind_DE_{MC,Cloze,BPB}[_Diamond]``: formatted like ``GPQA_EN_*``, with German cue words.
+- Chain-of-thought, ``GPQA_ELLAMIND_DIAMOND_COT_DE``.
 """
 
 import re
 from typing import Any, final, override
 
-from eval_framework.answer import ExtractFromCompletion, last_match
+from eval_framework.answer import ExtractFromCompletion, PickFromCandidates, last_match
 from eval_framework.benchmarks.cot import Cot
+from eval_framework.benchmarks.gpqa import LoglikelihoodStyle
 from eval_framework.choices import ChoiceFields, ChoiceReader
 from eval_framework.composed import ComposedBenchmark
 from eval_framework.contract import Benchmark
-from eval_framework.fewshot import NoFewShot
+from eval_framework.eval_kind import Choice
+from eval_framework.fewshot import ChoiceRenderer, FewShot, NoFewShot, SampleSplit
 from eval_framework.metrics.completion.accuracy_completion import AccuracyCompletion
 from eval_framework.metrics.completion.language_checker import GermanCompletionChecker
 from eval_framework.subjects import ListOfSubjects
@@ -61,23 +62,37 @@ def _dataset_policy(dataset: DatasetPolicy | None, *, diamond: bool) -> DatasetP
     return policy
 
 
-def _gpqa_ellamind_benchmark(
-    id: str, styler: TaskStyler, dataset: DatasetPolicy | None = None, *, diamond: bool = False
+# ---------------------------------------------------------------------------
+# Loglikelihood tasks
+# ---------------------------------------------------------------------------
+
+_STYLERS: dict[LoglikelihoodStyle, TaskStyler] = {
+    "MC": MCStyle.for_language(Language.DEU),
+    "Cloze": ClozeStyle.for_language(Language.DEU),
+    "BPB": BPBStyle.for_language(Language.DEU),
+}
+
+
+def gpqa_ellamind_loglikelihood(
+    style: LoglikelihoodStyle, *, diamond: bool = False, dataset: DatasetPolicy | None = None
 ) -> Benchmark:
-    return ComposedBenchmark.choice(
-        id=id,
-        reader=GpqaReader(),
-        styler=styler,
-        sample_split="train",
-        fewshot_split="train",
+    """``GPQA_Ellamind_DE_{MC,Cloze,BPB}``, or with ``diamond`` ``GPQA_Ellamind_DE_{MC,Cloze,BPB}_Diamond``."""
+    reader = GpqaReader()
+    styler = _STYLERS[style]
+    return ComposedBenchmark.compose(
+        id=f"GPQA_Ellamind_DE_{style}{'_Diamond' if diamond else ''}",
+        kind=Choice(reader, styler),
+        answer=PickFromCandidates(),
+        sample_split="train",  # the dataset's only split
+        fewshot=FewShot(SampleSplit(), ChoiceRenderer(reader, styler)),
         subjects=ListOfSubjects(["deu"]),
         dataset_policy=_dataset_policy(dataset, diamond=diamond),
     )
 
 
-def _gpqa_ellamind_diamond_benchmark(id: str, styler: TaskStyler, dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _gpqa_ellamind_benchmark(id, styler, dataset, diamond=True)
-
+# ---------------------------------------------------------------------------
+# Chain-of-thought task
+# ---------------------------------------------------------------------------
 
 _ANSWER_PHRASE = '"Daher ist die Antwort (ANTWORTBUCHSTABE)"'
 _LETTER_CLAUSE = "wobei (ANTWORTBUCHSTABE) einer von (A), (B), (C), (D), (E) usw. ist."
@@ -112,34 +127,6 @@ def tulu_answer_de() -> ExtractFromCompletion:
     )
 
 
-def gpqa_ellamind_mc_de(dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _gpqa_ellamind_benchmark("GPQA_ELLAMIND_MC_DE", MCStyle.for_language(Language.DEU), dataset)
-
-
-def gpqa_ellamind_cloze_de(dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _gpqa_ellamind_benchmark("GPQA_ELLAMIND_CLOZE_DE", ClozeStyle.for_language(Language.DEU), dataset)
-
-
-def gpqa_ellamind_bpb_de(dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _gpqa_ellamind_benchmark("GPQA_ELLAMIND_BPB_DE", BPBStyle.for_language(Language.DEU), dataset)
-
-
-def gpqa_ellamind_diamond_mc_de(dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _gpqa_ellamind_diamond_benchmark("GPQA_ELLAMIND_DIAMOND_MC_DE", MCStyle.for_language(Language.DEU), dataset)
-
-
-def gpqa_ellamind_diamond_cloze_de(dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _gpqa_ellamind_diamond_benchmark(
-        "GPQA_ELLAMIND_DIAMOND_CLOZE_DE", ClozeStyle.for_language(Language.DEU), dataset
-    )
-
-
-def gpqa_ellamind_diamond_bpb_de(dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _gpqa_ellamind_diamond_benchmark(
-        "GPQA_ELLAMIND_DIAMOND_BPB_DE", BPBStyle.for_language(Language.DEU), dataset
-    )
-
-
 def gpqa_ellamind_diamond_cot_de(dataset: DatasetPolicy | None = None) -> Benchmark:
     return ComposedBenchmark.compose(
         id="GPQA_ELLAMIND_DIAMOND_COT_DE",
@@ -157,11 +144,6 @@ def gpqa_ellamind_diamond_cot_de(dataset: DatasetPolicy | None = None) -> Benchm
 
 
 GPQA_ELLAMIND_BENCHMARKS: list[Benchmark] = [
-    gpqa_ellamind_mc_de(),
-    gpqa_ellamind_cloze_de(),
-    gpqa_ellamind_diamond_mc_de(),
-    gpqa_ellamind_diamond_cloze_de(),
-    gpqa_ellamind_bpb_de(),
-    gpqa_ellamind_diamond_bpb_de(),
+    *(gpqa_ellamind_loglikelihood(style, diamond=diamond) for diamond in (False, True) for style in _STYLERS),
     gpqa_ellamind_diamond_cot_de(),
 ]

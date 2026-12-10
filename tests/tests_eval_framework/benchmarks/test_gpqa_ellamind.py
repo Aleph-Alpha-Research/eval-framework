@@ -1,26 +1,23 @@
 """Specification of the German GPQA (EllaMind) tasks.
 
-Each spec test builds the real benchmark (via its ``gpqa_ellamind_*_de`` constructor) over a fictional
-dataset and asserts the assembled messages, ground truth, and scored completions. This is an Open
+Each spec test builds the real benchmark over a fictional dataset and asserts the assembled messages, ground
+truth, and scored completions. This is an Open
 Source codebase, and the actual dataset should not leak in order to prevent it to become part of the
 training data itself. Therfore it is important for the data to be fictional.
 """
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from typing import Any
 
 import pytest
 
+from eval_framework.benchmarks.gpqa import LoglikelihoodStyle
 from eval_framework.benchmarks.gpqa_ellamind import (
     GPQA_ELLAMIND_BENCHMARKS,
-    gpqa_ellamind_bpb_de,
-    gpqa_ellamind_cloze_de,
-    gpqa_ellamind_diamond_bpb_de,
-    gpqa_ellamind_diamond_cloze_de,
     gpqa_ellamind_diamond_cot_de,
-    gpqa_ellamind_diamond_mc_de,
-    gpqa_ellamind_mc_de,
+    gpqa_ellamind_loglikelihood,
     tulu_answer_de,
 )
 from eval_framework.contract import Benchmark
@@ -45,8 +42,7 @@ def test_formatter_hash(benchmark: Benchmark, formatter_cls: type[BaseFormatter]
 # ---------------------------------------------------------------------------
 
 # Fictional rows in the GPQA format (NOT real dataset examples). Choices are shuffled deterministically
-# (seed: question + correct_answer). Both are unflagged diamond rows, so every variant keeps them and the
-# diamond variants render identically to the full ones.
+# (seed: question + correct_answer). Both are unflagged diamond rows, so every variant keeps them.
 _EVAL_ROW: dict[str, Any] = {
     "question": "Was ist die SI-Einheit des elektrischen Widerstands?",
     "correct_answer": "Ohm",
@@ -97,61 +93,43 @@ _BPB = _ExpectedPrompt(
     ground_truth=" Ohm",
     possible_completions=[" Ohm"],  # BPB scores only the gold continuation
 )
+_ZERO_SHOT: dict[LoglikelihoodStyle, _ExpectedPrompt] = {"MC": _MC, "Cloze": _CLOZE, "BPB": _BPB}
 
 
-@pytest.mark.parametrize(
-    "make_benchmark, expected",
-    [
-        pytest.param(gpqa_ellamind_mc_de, _MC, id="mc"),
-        pytest.param(gpqa_ellamind_diamond_mc_de, _MC, id="diamond_mc"),
-        pytest.param(gpqa_ellamind_cloze_de, _CLOZE, id="cloze"),
-        pytest.param(gpqa_ellamind_diamond_cloze_de, _CLOZE, id="diamond_cloze"),
-        pytest.param(gpqa_ellamind_bpb_de, _BPB, id="bpb"),
-        pytest.param(gpqa_ellamind_diamond_bpb_de, _BPB, id="diamond_bpb"),
-    ],
-)
-def test_gpqa_zeroshot_prompt(make_benchmark: Callable[..., Benchmark], expected: _ExpectedPrompt) -> None:
-    benchmark = make_benchmark(dataset=DatasetStub({"train": [_EVAL_ROW]}))
+@pytest.mark.parametrize("diamond", [False, True], ids=["full", "diamond"])
+@pytest.mark.parametrize("style", _ZERO_SHOT)
+def test_gpqa_zeroshot_prompt(style: LoglikelihoodStyle, diamond: bool) -> None:
+    benchmark = gpqa_ellamind_loglikelihood(style, diamond=diamond, dataset=DatasetStub({"train": [_EVAL_ROW]}))
     sample = first_sample(benchmark, num_fewshot=0)
+    expected = _ZERO_SHOT[style]
     assert sample.messages == expected.messages
     assert sample.ground_truth == expected.ground_truth
     assert sample.possible_completions == expected.possible_completions
 
 
 # --- One-shot: fewshot row rendered with its answer, then the eval row's own zero-shot prompt ---
-_MC_FEWSHOT_MESSAGES = [
-    Message(role=Role.USER, content=f"{_FEWSHOT_Q}\nA. Celsius\nB. Fahrenheit\nC. Joule\nD. Kelvin\n"),
-    Message(role=Role.ASSISTANT, content="Antwort: D"),
-]
-_CLOZE_FEWSHOT_MESSAGES = [
-    Message(role=Role.USER, content=f"{_FEWSHOT_Q}\n"),
-    Message(role=Role.ASSISTANT, content="Antwort: Kelvin"),
-]
-
-
-def _oneshot(fewshot_messages: list[Message], eval_expected: _ExpectedPrompt) -> _ExpectedPrompt:
-    return _ExpectedPrompt(
-        messages=[*fewshot_messages, *eval_expected.messages],
-        ground_truth=eval_expected.ground_truth,
-        possible_completions=eval_expected.possible_completions,
-    )
-
-
-@pytest.mark.parametrize(
-    "make_benchmark, expected",
-    [
-        pytest.param(gpqa_ellamind_mc_de, _oneshot(_MC_FEWSHOT_MESSAGES, _MC), id="mc"),
-        pytest.param(gpqa_ellamind_diamond_mc_de, _oneshot(_MC_FEWSHOT_MESSAGES, _MC), id="diamond_mc"),
-        pytest.param(gpqa_ellamind_cloze_de, _oneshot(_CLOZE_FEWSHOT_MESSAGES, _CLOZE), id="cloze"),
-        pytest.param(gpqa_ellamind_diamond_cloze_de, _oneshot(_CLOZE_FEWSHOT_MESSAGES, _CLOZE), id="diamond_cloze"),
-        pytest.param(gpqa_ellamind_bpb_de, _oneshot(_CLOZE_FEWSHOT_MESSAGES, _BPB), id="bpb"),
-        pytest.param(gpqa_ellamind_diamond_bpb_de, _oneshot(_CLOZE_FEWSHOT_MESSAGES, _BPB), id="diamond_bpb"),
+_DEMONSTRATION: dict[LoglikelihoodStyle, list[Message]] = {
+    "MC": [
+        Message(role=Role.USER, content=f"{_FEWSHOT_Q}\nA. Celsius\nB. Fahrenheit\nC. Joule\nD. Kelvin\n"),
+        Message(role=Role.ASSISTANT, content="Antwort: D"),
     ],
-)
-def test_gpqa_oneshot_prompt(make_benchmark: Callable[..., Benchmark], expected: _ExpectedPrompt) -> None:
-    benchmark = make_benchmark(dataset=DatasetStub({"train": [_FEWSHOT_ROW, _EVAL_ROW]}))
+    "Cloze": [
+        Message(role=Role.USER, content=f"{_FEWSHOT_Q}\n"),
+        Message(role=Role.ASSISTANT, content="Antwort: Kelvin"),
+    ],
+}
+_DEMONSTRATION["BPB"] = _DEMONSTRATION["Cloze"]
+
+
+@pytest.mark.parametrize("diamond", [False, True], ids=["full", "diamond"])
+@pytest.mark.parametrize("style", _ZERO_SHOT)
+def test_gpqa_oneshot_prompt(style: LoglikelihoodStyle, diamond: bool) -> None:
+    benchmark = gpqa_ellamind_loglikelihood(
+        style, diamond=diamond, dataset=DatasetStub({"train": [_FEWSHOT_ROW, _EVAL_ROW]})
+    )
     sample = first_sample(benchmark, num_fewshot=1)
-    assert sample.messages == expected.messages
+    expected = _ZERO_SHOT[style]
+    assert sample.messages == [*_DEMONSTRATION[style], *expected.messages]
     assert sample.ground_truth == expected.ground_truth
     assert sample.possible_completions == expected.possible_completions
 
@@ -160,7 +138,7 @@ def test_gpqa_strips_the_question() -> None:
     # Given a row whose question carries surrounding whitespace
     row = {**_EVAL_ROW, "question": f"  {_EVAL_ROW['question']}\n"}
     # When we assemble its zero-shot MC prompt
-    sample = first_sample(gpqa_ellamind_mc_de(dataset=DatasetStub({"train": [row]})), num_fewshot=0)
+    sample = first_sample(gpqa_ellamind_loglikelihood("MC", dataset=DatasetStub({"train": [row]})), num_fewshot=0)
     # Then the question is shown without it, directly followed by the options
     assert sample.messages[0].content.startswith(f"{_EVAL_Q}\nA. ")
 
@@ -182,8 +160,8 @@ def _asked_questions(make_benchmark: Callable[..., Benchmark], rows: list[dict[s
 @pytest.mark.parametrize(
     "make_benchmark",
     [
-        pytest.param(gpqa_ellamind_mc_de, id="mc"),
-        pytest.param(gpqa_ellamind_diamond_mc_de, id="diamond_mc"),
+        pytest.param(partial(gpqa_ellamind_loglikelihood, "MC"), id="mc"),
+        pytest.param(partial(gpqa_ellamind_loglikelihood, "MC", diamond=True), id="diamond_mc"),
         pytest.param(gpqa_ellamind_diamond_cot_de, id="diamond_cot"),
     ],
 )
@@ -199,8 +177,8 @@ def test_gpqa_drops_the_rows_flagged_for_review(make_benchmark: Callable[..., Be
 @pytest.mark.parametrize(
     "make_benchmark, expected",
     [
-        pytest.param(gpqa_ellamind_mc_de, [_EVAL_Q, _FEWSHOT_Q], id="mc"),
-        pytest.param(gpqa_ellamind_diamond_mc_de, [_EVAL_Q], id="diamond_mc"),
+        pytest.param(partial(gpqa_ellamind_loglikelihood, "MC"), [_EVAL_Q, _FEWSHOT_Q], id="mc"),
+        pytest.param(partial(gpqa_ellamind_loglikelihood, "MC", diamond=True), [_EVAL_Q], id="diamond_mc"),
         pytest.param(gpqa_ellamind_diamond_cot_de, [_EVAL_Q], id="diamond_cot"),
     ],
 )
