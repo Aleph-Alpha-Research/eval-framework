@@ -5,7 +5,8 @@ https://huggingface.co/datasets/ellamind/gpqa-multilingual
 ellamind's translation of GPQA's main set (448 questions), with ``is_diamond`` marking the 198 GPQA Diamond ones.
 The translators flagged 51 rows (19 of them in Diamond), like ellamind's own evaluation, we drop them.
 
-- Loglikelihood, ``GPQA_Ellamind_DE_{MC,Cloze,BPB}[_Diamond]``: formatted like ``GPQA_EN_*``, with German cue words.
+- Loglikelihood, ``GPQA_Ellamind_DE_{MC,MC_OLMES,Cloze,BPB}[_Diamond]``: formatted like ``GPQA_EN_*``, with
+  German cue words.
 - Chain-of-thought, ``GPQA_ELLAMIND_DIAMOND_COT_DE``.
 """
 
@@ -68,6 +69,7 @@ def _dataset_policy(dataset: DatasetPolicy | None, *, diamond: bool) -> DatasetP
 
 _STYLERS: dict[LoglikelihoodStyle, TaskStyler] = {
     "MC": MCStyle.for_language(Language.DEU),
+    "MC_OLMES": MCStyle.for_language(Language.DEU, space_prefixed_labels=True),
     "Cloze": ClozeStyle.for_language(Language.DEU),
     "BPB": BPBStyle.for_language(Language.DEU),
 }
@@ -76,7 +78,8 @@ _STYLERS: dict[LoglikelihoodStyle, TaskStyler] = {
 def gpqa_ellamind_loglikelihood(
     style: LoglikelihoodStyle, *, diamond: bool = False, dataset: DatasetPolicy | None = None
 ) -> Benchmark:
-    """``GPQA_Ellamind_DE_{MC,Cloze,BPB}``, or with ``diamond`` ``GPQA_Ellamind_DE_{MC,Cloze,BPB}_Diamond``."""
+    """``GPQA_Ellamind_DE_{MC,MC_OLMES,Cloze,BPB}``, or with ``diamond``
+    ``GPQA_Ellamind_DE_{MC,MC_OLMES,Cloze,BPB}_Diamond``."""
     reader = GpqaReader()
     styler = _STYLERS[style]
     return ComposedBenchmark.compose(
