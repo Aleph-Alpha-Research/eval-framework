@@ -16,6 +16,14 @@ class IFEvalMetricContext(BaseMetricContext):
 class IFEvalMetric(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "IFEval"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [
+            (self.NAME, "prompt_level_strict_acc"),
+            (self.NAME, "prompt_level_loose_acc"),
+            (self.NAME, "inst_level_strict_acc"),
+            (self.NAME, "inst_level_loose_acc"),
+        ]
+
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 

@@ -12,6 +12,9 @@ class CodeCompletionAssertion(Metric[Completion], MetricsAccumulator[Completion]
     RUNTIME_CONFIGS: dict[str, str] | None = {"mem_limit": "512m"}
     PACKAGES: list[str] | None = None
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 

@@ -9,6 +9,9 @@ class TernaryScore(BaseLoglikelihoodMetric):
 
     NAME = "Ternary Score"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def __init__(
         self,
         *,

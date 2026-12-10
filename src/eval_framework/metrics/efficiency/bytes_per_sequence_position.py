@@ -6,6 +6,9 @@ from eval_framework.shared.types import Completion, Loglikelihood
 class BytesLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     NAME = "Bytes"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
 
@@ -21,6 +24,9 @@ class BytesLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood
 class SequencePositionsLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     NAME = "SequencePositions"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
 
@@ -34,6 +40,9 @@ class SequencePositionsLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[L
 
 class BytesCompletion(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "Bytes"
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -49,6 +58,9 @@ class BytesCompletion(Metric[Completion], MetricsAccumulator[Completion]):
 
 class SequencePositionsCompletion(Metric[Completion], MetricsAccumulator[Completion]):
     NAME = "SequencePositions"
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self

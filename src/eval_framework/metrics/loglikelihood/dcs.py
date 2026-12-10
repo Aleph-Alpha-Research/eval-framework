@@ -12,6 +12,9 @@ class DistributionalCorrectnessScore(BaseLoglikelihoodMetric):
 
     NAME = "Distributional Correctness Score"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def __init__(
         self,
         *,

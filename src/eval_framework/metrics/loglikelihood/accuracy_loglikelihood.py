@@ -9,6 +9,9 @@ from eval_framework.utils.helpers import count_bytes
 class AccuracyLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     NAME = "Accuracy Loglikelihood"
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
 
@@ -27,6 +30,9 @@ class AccuracyLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelih
 
 class AccuracyNormLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     NAME = "Accuracy Normalized Loglikelihood"
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
@@ -59,6 +65,9 @@ class AccuracyBayesianLoglikelihood(Metric[Loglikelihood]):
     """
 
     NAME = "Accuracy Bayesian Loglikelihood"
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return _LengthDecayAccumulator()
@@ -125,6 +134,9 @@ class PartialEvalAccuracy(Metric[Loglikelihood]):
     """
 
     NAME = "Partial Evaluation Accuracy"
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return _PairingAccumulator()

@@ -35,6 +35,9 @@ class MathMinervaCompletion(Metric[Completion], MetricsAccumulator[Completion]):
     COT_STYLE: str = "minerva"
     RELAXED: bool = False
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, "Exact"), (self.NAME, "Exact Flex")]
+
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 

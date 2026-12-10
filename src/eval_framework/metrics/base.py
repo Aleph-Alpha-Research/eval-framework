@@ -64,6 +64,16 @@ class Metric[Response](ABC):
             return [cls.NAME]
         return [f"{cls.NAME}/{k}" for k in cls.KEYS]
 
+    def names(self) -> list[tuple[str, str | None]]:
+        """The ``(metric_name, key)`` pairs ``calculate`` can emit, as persisted in result rows —
+        for consumers that must predict a metric's emissions without running it.
+        """
+        pairs: list[tuple[str, str | None]] = []
+        for name in self.NAMES:
+            metric_name, _, key = name.partition("/")
+            pairs.append((metric_name, key or None))
+        return pairs
+
     def id(self) -> str:
         """Identifies this metric in persisted results: resume deduplication, aggregator dispatch,
         and the aggregated report keys. Stable across runs and unique within a benchmark."""
