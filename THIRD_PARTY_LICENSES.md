@@ -35,7 +35,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache 2.0 License
 
-- **transformers** 5.26.0 - https://github.com/huggingface/transformers
+- **transformers** 5.27.0 - https://github.com/huggingface/transformers
 
 ## Apache 2.0; Apache Software License
 
@@ -63,10 +63,10 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 ## Apache-2.0
 
 - **google-crc32c** 1.9.1 - https://github.com/googleapis/google-cloud-python/tree/main/packages/google-crc32c
-- **hf-xet** 1.8.0 - https://github.com/huggingface/xet-core
+- **hf-xet** 1.8.2 - https://github.com/huggingface/xet-core
 - **kernels** 0.19.1 - https://github.com/huggingface/kernels
 - **lingua-language-detector** 2.2.0 - https://github.com/pemistahl/lingua-py
-- **openai** 3.65.0 - https://github.com/openai/openai-python
+- **openai** 3.66.0 - https://github.com/openai/openai-python
 - **opentelemetry-api** 1.46.1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
 - **opentelemetry-exporter-otlp-proto-common** 1.46.1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
 - **opentelemetry-proto** 1.46.1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
@@ -79,7 +79,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache-2.0 AND CNRI-Python
 
-- **regex** 2026.12.6 - https://github.com/mrabarnett/mrab-regex
+- **regex** 2026.12.8 - https://github.com/mrabarnett/mrab-regex
 
 ## Apache-2.0 OR BSD-2-Clause
 
@@ -106,9 +106,9 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **cloudpickle** 3.1.3 - https://github.com/cloudpipe/cloudpickle
 - **fsspec** 2026.9.0 - https://github.com/fsspec/filesystem_spec
 - **httpcore** 1.0.9 - https://www.encode.io/httpcore/
-- **httpcore2** 2.18.0 - https://github.com/pydantic/httpx2
+- **httpcore2** 2.18.1 - https://github.com/pydantic/httpx2
 - **httpx** 0.29.0 - https://github.com/encode/httpx
-- **httpx2** 2.18.0 - https://github.com/pydantic/httpx2
+- **httpx2** 2.18.1 - https://github.com/pydantic/httpx2
 - **idna** 3.21 - https://github.com/kjd/idna
 - **joblib** 1.6.0 - https://joblib.readthedocs.io
 - **lxml** 6.2.1 - https://lxml.de/
@@ -146,7 +146,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **jiter** 0.19.0 - https://github.com/pydantic/jiter/
 - **markdown-it-py** 4.3.0 - https://github.com/executablebooks/markdown-it-py
 - **mdurl** 0.1.2 - https://github.com/executablebooks/mdurl
-- **platformdirs** 4.14.9 - https://github.com/tox-dev/platformdirs
+- **platformdirs** 4.14.10 - https://github.com/tox-dev/platformdirs
 - **pydantic** 2.14.4 - https://github.com/pydantic/pydantic
 - **pydantic_core** 2.50.5 - https://github.com/pydantic
 - **tiktoken** 0.14.0 - https://github.com/openai/tiktoken
