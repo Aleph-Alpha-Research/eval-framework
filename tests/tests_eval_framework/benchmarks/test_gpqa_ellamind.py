@@ -154,6 +154,15 @@ def test_gpqa_oneshot_prompt(make_benchmark: Callable[..., Benchmark], expected:
     assert sample.possible_completions == expected.possible_completions
 
 
+def test_gpqa_strips_the_question() -> None:
+    # Given a row whose question carries surrounding whitespace
+    row = {**_EVAL_ROW, "question": f"  {_EVAL_ROW['question']}\n"}
+    # When we assemble its zero-shot MC prompt
+    sample = first_sample(gpqa_ellamind_mc_de(dataset=DatasetStub({"train": [row]})), num_fewshot=0)
+    # Then the question is shown without it, directly followed by the options
+    assert sample.messages[0].content.startswith(f"{_EVAL_Q}\nA. ")
+
+
 def test_gpqa_diamond_cot_prompt() -> None:
     # COT: free-form generation, the reasoning instruction is stated twice, no assistant cue,
     # no scored candidates.

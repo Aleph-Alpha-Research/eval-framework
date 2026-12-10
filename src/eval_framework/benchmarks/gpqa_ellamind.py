@@ -46,7 +46,7 @@ class GpqaReader(ChoiceReader):
             distractors=item["incorrect_answers"],
             seed_text=item["question"] + item["correct_answer"],
         )
-        return ChoiceFields(raw_question=item["question"], choices=choices, correct_index=correct_index)
+        return ChoiceFields(raw_question=item["question"].strip(), choices=choices, correct_index=correct_index)
 
 
 def _gpqa_ellamind_benchmark(id: str, styler: TaskStyler, dataset: DatasetPolicy | None = None) -> Benchmark:
