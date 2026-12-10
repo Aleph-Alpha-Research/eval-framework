@@ -13,7 +13,6 @@ One question carries a raw sequence far too long for the prompt budget and is dr
 
 import hashlib
 import random
-import re
 from typing import Any, final, override
 
 from eval_framework.answer import AnswerPolicy
@@ -46,12 +45,12 @@ def _gpqa_preamble(subject_label: str) -> str:
 
 
 def _preprocess(text: str | None) -> str:
-    """Clean an answer option: GPQA options carry stray ``[title]`` / ``[...]`` markup and doubled spaces."""
+    """Clean an answer option: strip it, replace ``[title]`` markers and collapse doubled spaces. Other square
+    brackets are content (formulas, units, expressions) and are kept."""
     if text is None:
         return " "
     text = text.strip()
     text = text.replace(" [title]", ". ")
-    text = re.sub(r"\[.*?\]", "", text)
     text = text.replace("  ", " ")
     return text
 

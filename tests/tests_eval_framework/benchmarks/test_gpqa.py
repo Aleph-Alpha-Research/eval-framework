@@ -106,11 +106,14 @@ def test_reader_places_correct_answer_at_correct_index() -> None:
     assert fields.choices[fields.correct_index] == "4"  # the (preprocessed) correct answer
 
 
-def test_reader_strips_bracketed_markup() -> None:
-    # GPQA options carry stray "[...]" markup; the reader removes it before shuffling.
-    row = {**_EVAL_ROW, "Correct Answer": "sodium [element] chloride"}
+def test_reader_keeps_bracketed_text() -> None:
+    # Square brackets in GPQA options are content, not markup. Stripping them would turn these four options
+    # into "E = / 2" (three times) and "E = / 4".
+    options = ["E = [a + b] / 2", "E = [a - b] / 2", "E = [a + b] / 4", "E = [a * b] / 2"]
+    row = {**_EVAL_ROW, "Correct Answer": options[0], **{f"Incorrect Answer {i}": options[i] for i in (1, 2, 3)}}
     fields = GpqaReader().read(row)
-    assert fields.choices[fields.correct_index] == "sodium chloride"
+    assert sorted(fields.choices) == sorted(options)
+    assert fields.choices[fields.correct_index] == options[0]
 
 
 # ---------------------------------------------------------------------------
