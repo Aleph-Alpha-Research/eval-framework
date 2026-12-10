@@ -3,7 +3,9 @@
 https://huggingface.co/datasets/ellamind/gpqa-multilingual
 
 GPQA uses a single distractor set (``incorrect_answers``). The diamond variants restrict evaluation to
-the diamond subset — the 198 hardest questions (``is_diamond``) from the original GPQA-Diamond benchmark.
+the diamond subset — the hardest questions (``is_diamond``) from the original GPQA-Diamond benchmark.
+The translators flagged 51 of the 448 rows (19 of the 198 diamond ones) for review; like ellamind's own
+evaluation, every task drops them, leaving 397 questions, 179 of them in the diamond subset.
 The COT variant has the model reason in German and conclude with the answer letter, which is
 leniently regex-extracted from the generation (free-form completion, 0-shot).
 """
@@ -49,8 +51,19 @@ class GpqaReader(ChoiceReader):
         return ChoiceFields(raw_question=item["question"].strip(), choices=choices, correct_index=correct_index)
 
 
-def _gpqa_ellamind_benchmark(id: str, styler: TaskStyler, dataset: DatasetPolicy | None = None) -> Benchmark:
-    dataset_policy = dataset if dataset is not None else pinned_by_framework(GPQA_ELLAMIND_DATASET_PATH)
+def _dataset_policy(dataset: DatasetPolicy | None, *, diamond: bool) -> DatasetPolicy:
+    """The rows not flagged for review, or with ``diamond`` only the diamond ones among them. An injected
+    ``dataset`` replaces the pinned one and is filtered the same way."""
+    policy = dataset if dataset is not None else pinned_by_framework(GPQA_ELLAMIND_DATASET_PATH)
+    policy = policy.subset(lambda row: not row["flag_for_review"], description="the rows not flagged for review")
+    if diamond:
+        return policy.subset(lambda row: row["is_diamond"], description="the diamond subset")
+    return policy
+
+
+def _gpqa_ellamind_benchmark(
+    id: str, styler: TaskStyler, dataset: DatasetPolicy | None = None, *, diamond: bool = False
+) -> Benchmark:
     return ComposedBenchmark.choice(
         id=id,
         reader=GpqaReader(),
@@ -58,21 +71,12 @@ def _gpqa_ellamind_benchmark(id: str, styler: TaskStyler, dataset: DatasetPolicy
         sample_split="train",
         fewshot_split="train",
         subjects=ListOfSubjects(["deu"]),
-        dataset_policy=dataset_policy,
-    )
-
-
-def _diamond_dataset(dataset: DatasetPolicy | None) -> DatasetPolicy:
-    # The diamond variants keep only the ``is_diamond`` rows of the full dataset.
-    if dataset is not None:
-        return dataset
-    return pinned_by_framework(GPQA_ELLAMIND_DATASET_PATH).subset(
-        lambda row: row["is_diamond"], description="the diamond subset"
+        dataset_policy=_dataset_policy(dataset, diamond=diamond),
     )
 
 
 def _gpqa_ellamind_diamond_benchmark(id: str, styler: TaskStyler, dataset: DatasetPolicy | None = None) -> Benchmark:
-    return _gpqa_ellamind_benchmark(id, styler, _diamond_dataset(dataset))
+    return _gpqa_ellamind_benchmark(id, styler, dataset, diamond=True)
 
 
 _ANSWER_PHRASE = '"Daher ist die Antwort (ANTWORTBUCHSTABE)"'
@@ -148,7 +152,7 @@ def gpqa_ellamind_diamond_cot_de(dataset: DatasetPolicy | None = None) -> Benchm
         sample_split="train",
         fewshot=NoFewShot(),
         subjects=ListOfSubjects(["deu"]),
-        dataset_policy=_diamond_dataset(dataset),
+        dataset_policy=_dataset_policy(dataset, diamond=True),
     )
 
 
