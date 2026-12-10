@@ -45,19 +45,21 @@ def test_formatter_hash(benchmark: Benchmark, formatter_cls: type[BaseFormatter]
 # ---------------------------------------------------------------------------
 
 # Fictional rows in the GPQA format (NOT real dataset examples). Choices are shuffled deterministically
-# (seed: question + correct_answer). Both are diamond rows, so they survive the diamond variants' filter
-# and render identically to the full variants.
+# (seed: question + correct_answer). Both are unflagged diamond rows, so every variant keeps them and the
+# diamond variants render identically to the full ones.
 _EVAL_ROW: dict[str, Any] = {
     "question": "Was ist die SI-Einheit des elektrischen Widerstands?",
     "correct_answer": "Ohm",
     "incorrect_answers": ["Volt", "Ampere", "Watt"],
     "is_diamond": True,
+    "flag_for_review": False,
 }
 _FEWSHOT_ROW: dict[str, Any] = {
     "question": "Was ist die SI-Einheit der Temperatur?",
     "correct_answer": "Kelvin",
     "incorrect_answers": ["Celsius", "Fahrenheit", "Joule"],
     "is_diamond": True,
+    "flag_for_review": False,
 }
 
 _EVAL_Q = "Frage: Was ist die SI-Einheit des elektrischen Widerstands?"
@@ -161,6 +163,56 @@ def test_gpqa_strips_the_question() -> None:
     sample = first_sample(gpqa_ellamind_mc_de(dataset=DatasetStub({"train": [row]})), num_fewshot=0)
     # Then the question is shown without it, directly followed by the options
     assert sample.messages[0].content.startswith(f"{_EVAL_Q}\nA. ")
+
+
+# --- Rows: every task drops the flagged translations, and the diamond tasks keep only the diamond rows ---
+# Cloze and BPB build their rows like MC, so MC, diamond MC and the CoT cover every path.
+_FLAGGED_ROW: dict[str, Any] = {**_FEWSHOT_ROW, "flag_for_review": True}
+_NON_DIAMOND_ROW: dict[str, Any] = {**_FEWSHOT_ROW, "is_diamond": False}
+
+
+def _asked_questions(make_benchmark: Callable[..., Benchmark], rows: list[dict[str, Any]]) -> list[str]:
+    """Which of ``_EVAL_Q`` and ``_FEWSHOT_Q`` the benchmark built over ``rows`` asks."""
+    benchmark = make_benchmark(dataset=DatasetStub({"train": rows}))
+    evaluation = benchmark.create(num_fewshot=0, custom_subjects=None, custom_hf_revision=None, seed=42)
+    prompts = [sample.messages[0].content for sample in evaluation.iterate_result_candidates(None, repeats=1)]
+    return [question for question in (_EVAL_Q, _FEWSHOT_Q) if any(question in prompt for prompt in prompts)]
+
+
+@pytest.mark.parametrize(
+    "make_benchmark",
+    [
+        pytest.param(gpqa_ellamind_mc_de, id="mc"),
+        pytest.param(gpqa_ellamind_diamond_mc_de, id="diamond_mc"),
+        pytest.param(gpqa_ellamind_diamond_cot_de, id="diamond_cot"),
+    ],
+)
+def test_gpqa_drops_the_rows_flagged_for_review(make_benchmark: Callable[..., Benchmark]) -> None:
+    # Given a flagged row next to an unflagged one
+    rows = [_FLAGGED_ROW, _EVAL_ROW]
+    # When we list the questions the benchmark asks
+    questions = _asked_questions(make_benchmark, rows)
+    # Then only the unflagged row is asked
+    assert questions == [_EVAL_Q]
+
+
+@pytest.mark.parametrize(
+    "make_benchmark, expected",
+    [
+        pytest.param(gpqa_ellamind_mc_de, [_EVAL_Q, _FEWSHOT_Q], id="mc"),
+        pytest.param(gpqa_ellamind_diamond_mc_de, [_EVAL_Q], id="diamond_mc"),
+        pytest.param(gpqa_ellamind_diamond_cot_de, [_EVAL_Q], id="diamond_cot"),
+    ],
+)
+def test_gpqa_diamond_keeps_only_the_diamond_rows(
+    make_benchmark: Callable[..., Benchmark], expected: list[str]
+) -> None:
+    # Given a diamond row next to a non-diamond row
+    rows = [_EVAL_ROW, _NON_DIAMOND_ROW]
+    # When we list the questions the benchmark asks
+    questions = _asked_questions(make_benchmark, rows)
+    # Then the full task asks both, and the diamond tasks only the diamond row
+    assert questions == expected
 
 
 def test_gpqa_diamond_cot_prompt() -> None:
