@@ -49,7 +49,6 @@ class BaseLLM(ABC):
 
         Returns: List[RawCompletion]
         """
-        raise NotImplementedError
 
     def generate_from_samples(
         self,
@@ -86,7 +85,6 @@ class BaseLLM(ABC):
         Please also make sure to raise an error in case of sequence length issues. We expect to always
         raise an error if something prevents the expected completion of a task.
         """
-        raise NotImplementedError
 
     def generate(
         self,

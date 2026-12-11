@@ -27,7 +27,6 @@ class MetricsAccumulator[Response](ABC):
     def calculate(self, response: Response, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         """Score one response. ``judge`` is the run's LLM judge, or ``None`` in a run configured
         without one. Metrics that score without a judge ignore it."""
-        raise NotImplementedError
 
     def prepare(self, responses: list[Response]) -> None:
         """Prepare before calculating per-response results.
@@ -53,7 +52,6 @@ class Metric[Response](ABC):
         """The ``(metric_name, key)`` pairs ``calculate`` can emit, as persisted in result rows —
         for consumers that must predict a metric's emissions without running it.
         """
-        raise NotImplementedError
 
     def id(self) -> str:
         """Identifies this metric in persisted results: resume deduplication, aggregator dispatch,
@@ -63,7 +61,6 @@ class Metric[Response](ABC):
     @abstractmethod
     def accumulator(self) -> MetricsAccumulator[Response]:
         """The accumulator scoring this metric for one run."""
-        raise NotImplementedError
 
     def is_judge_metric(self) -> bool:
         """Whether ``calculate`` scores with the run's LLM judge. We use this to decide wether to
