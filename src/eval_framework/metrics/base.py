@@ -53,6 +53,10 @@ class Metric[Response](ABC):
         for consumers that must predict a metric's emissions without running it.
         """
 
+    def display_name(self) -> str:
+        """Display name used for logging in the progressbar and mentioned in the result metadata."""
+        return self.NAME
+
     def id(self) -> str:
         """Identifies this metric in persisted results: resume deduplication, aggregator dispatch,
         and the aggregated report keys. Stable across runs and unique within a benchmark."""

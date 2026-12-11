@@ -117,7 +117,7 @@ class EvaluationGenerator:
         for metric in metrics:
             accumulator = metric.accumulator()
             accumulator.prepare(responses)
-            logger.info(f"Starting calculation of {metric.NAME}")
+            logger.info(f"Starting calculation of {metric.display_name()}")
 
             pending = [
                 response
@@ -125,7 +125,7 @@ class EvaluationGenerator:
                 if f"{response.subject}_{response.result_id}_{metric.id()}" not in subject_result_id_existing
             ]
             compute = partial(self._results_for, metric, accumulator, llm_name=llm_name, judge=llm_judge)
-            desc = f"Calculating {metric.NAME}"
+            desc = f"Calculating {metric.display_name()}"
 
             if metric.MAX_WORKERS > 1:
                 with ThreadPoolExecutor(max_workers=metric.MAX_WORKERS) as executor:
@@ -137,7 +137,7 @@ class EvaluationGenerator:
                 for response in tqdm(pending, desc=desc, disable=get_disable_bar_flag()):
                     self._collect(compute(response), results)
 
-            logger.info(f"Completed calculation of {metric.NAME}")
+            logger.info(f"Completed calculation of {metric.display_name()}")
 
         if not self.save_intermediate_results:
             self.result_processor.save_metrics_results(results)
