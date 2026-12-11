@@ -219,7 +219,7 @@ class ResponseGenerator:
         metadata = self.config.model_dump(mode="json")
         metadata["llm_name"] = self.llm.name
         metadata["task_name"] = self.task_name
-        metadata["metrics"] = [m.NAME for m in all_metrics] if all_metrics is not None else []
+        metadata["metrics"] = [m.display_name() for m in all_metrics] if all_metrics is not None else []
         metadata["primary_metrics"] = getattr(self.task, "PRIMARY_METRICS", None)
         metadata["eval_framework_version"] = eval_framework_version
         metadata["task_output_dir"] = str(self.result_processor.output_dir)

@@ -96,7 +96,7 @@ class ComposedEval(Eval):
         meta: dict[str, str | list[str]] = {
             "sample_split": self.sample_split,
             "response_type": self.get_response_type().value,
-            "metrics": [m.NAME for m in self._kind.metrics()],
+            "metrics": [m.display_name() for m in self._kind.metrics()],
             "subjects": [s.label for s in self._subjects],
         }
         meta.update(self._fewshot.metadata(self.sample_split))
