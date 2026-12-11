@@ -17,7 +17,6 @@ class TokenCounts(Metric[Completion], MetricsAccumulator[Completion]):
     """
 
     NAME = "TokenCounts"
-    KEYS = ["Completion", "Reasoning"]
 
     def names(self) -> list[tuple[str, str | None]]:
         return [(self.NAME, "Completion"), (self.NAME, "Reasoning")]

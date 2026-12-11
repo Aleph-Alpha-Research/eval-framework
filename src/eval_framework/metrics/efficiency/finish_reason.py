@@ -20,7 +20,6 @@ class FinishReason(Metric[Completion], MetricsAccumulator[Completion]):
 
     NAME = "FinishReason"
     _REASONS = {"Stop": "stop", "Length": "length", "Repetition": "repetition"}
-    KEYS = list(_REASONS)
 
     def names(self) -> list[tuple[str, str | None]]:
         return [(self.NAME, key) for key in self._REASONS]

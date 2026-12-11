@@ -29,6 +29,9 @@ class MockPassAtKMetric(Metric, MetricsAccumulator):
     NAME = "ExactMatch"
     AGGREGATORS = [PassAtK(k=1), PassAtK(k=2)]
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def accumulator(self) -> MetricsAccumulator:
         return self
 
@@ -39,6 +42,9 @@ class MockPassAtKMetric(Metric, MetricsAccumulator):
 class MockIdentifierMeanMetric(Metric, MetricsAccumulator):
     NAME = "ExactMatch"
     AGGREGATORS = [IdentifierMean()]
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def accumulator(self) -> MetricsAccumulator:
         return self
@@ -57,6 +63,9 @@ class SerialProbeMetric(Metric, MetricsAccumulator):
     lock = threading.Lock()
     in_flight = 0
     max_in_flight = 0
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def accumulator(self) -> MetricsAccumulator:
         return self
@@ -78,6 +87,9 @@ class JudgeProbeMetric(BaseLLMJudgeMetric):
     MAX_WORKERS = PROBE_CONCURRENCY
     barrier = threading.Barrier(PROBE_CONCURRENCY, timeout=10)
 
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         # Breaks on timeout rather than hanging if the calls are not truly concurrent.
         JudgeProbeMetric.barrier.wait()
@@ -96,6 +108,9 @@ class FlakyJudge(MockLLM):
 
 class JudgeAnswerMetric(BaseLLMJudgeMetric):
     NAME = "JudgeAnswer"
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         assert judge is not None
