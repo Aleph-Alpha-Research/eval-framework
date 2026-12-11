@@ -14,6 +14,24 @@
 
 ### Bug Fixes
 
+## [0.33.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.32.5...v0.33.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* drop the German GPQA rows flagged for review
+* strip the German GPQA questions
+* keep bracketed text in GPQA answer options
+
+### Bug Fixes
+
+* **deps:** update dependency openai to &gt;=3.66.0,&lt;4 ([0aa9e8f](https://github.com/Aleph-Alpha-Research/eval-framework/commit/0aa9e8fc3587c24089f847e5824ad62266bf80cd))
+* **deps:** update dependency transformers to &gt;=5.27.0,&lt;6 ([7147805](https://github.com/Aleph-Alpha-Research/eval-framework/commit/71478054f87bcbcb273a7833c82eab03ab67d2c6))
+* **deps:** update dependency xmltodict to &gt;=1.1.0,&lt;1.2 ([067988f](https://github.com/Aleph-Alpha-Research/eval-framework/commit/067988f343dedfcbe39a0792e7b524b8828f5ee3))
+* drop the German GPQA rows flagged for review ([a4c644b](https://github.com/Aleph-Alpha-Research/eval-framework/commit/a4c644bed068b7cd51c09a48acfdb596525cb6fd))
+* keep bracketed text in GPQA answer options ([e69b196](https://github.com/Aleph-Alpha-Research/eval-framework/commit/e69b19696fbd9fd08f4fcd3522c2b0aaaaf7c481))
+* strip the German GPQA questions ([a27781e](https://github.com/Aleph-Alpha-Research/eval-framework/commit/a27781ed5cf9875ed5c9c81245f6f5e281b9c7cf))
+
 ## [0.32.5](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.32.4...v0.32.5) (2026-12-10)
 
 
