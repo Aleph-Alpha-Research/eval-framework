@@ -21,7 +21,7 @@ classifiers = [
 ]
 dependencies = [
   "pyyaml>=6.0.4,<7",
-  "xmltodict>=1.0.6,<1.1",
+  "xmltodict>=1.1.0,<1.2",
   "pydantic>=2.14.4,<3",
   "datasets>=5.2.0,<6",
   "pycountry>=26.2.16,<27",
