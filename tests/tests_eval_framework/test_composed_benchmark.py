@@ -104,6 +104,10 @@ class _FakeMetric(Metric[Any], MetricsAccumulator[Any]):
     NAME = "FakeMetric"
 
     @override
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
+    @override
     def accumulator(self) -> MetricsAccumulator[Any]:
         return self
 

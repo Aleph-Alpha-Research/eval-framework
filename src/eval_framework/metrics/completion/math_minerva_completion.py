@@ -28,7 +28,6 @@ class MathMinervaCompletion(Metric[Completion], MetricsAccumulator[Completion]):
     """
 
     NAME = "Math Minerva Completion"
-    KEYS = ["Exact", "Exact Flex"]
     AGGREGATORS = [PassAtK()]
 
     # Defaults; subclasses override these class attributes to define variants.
@@ -80,8 +79,8 @@ class MathMinervaCompletion(Metric[Completion], MetricsAccumulator[Completion]):
         )
 
         return [
-            MetricResult(metric_name=name, value=value, higher_is_better=True)
-            for name, value in zip(self.NAMES, [exact_match, exact_match_flex])
+            MetricResult(metric_name=f"{self.NAME}/Exact", value=exact_match, higher_is_better=True),
+            MetricResult(metric_name=f"{self.NAME}/Exact Flex", value=exact_match_flex, higher_is_better=True),
         ]
 
 

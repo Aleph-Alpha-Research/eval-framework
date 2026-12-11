@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
@@ -17,14 +16,6 @@ class MetricResult(BaseModel):
     llm_judge_response: str | None = None
     code_execution_trace: str | None = None
     error: Error | None = None
-
-
-class classproperty:
-    def __init__(self, method: Any) -> None:
-        self.method = method
-
-    def __get__(self, instance: Any, cls: Any) -> Any:
-        return self.method(cls)
 
 
 class MetricsAccumulator[Response](ABC):
@@ -49,7 +40,6 @@ class Metric[Response](ABC):
     state may subclass both and return itself."""
 
     NAME: str
-    KEYS: list[str] | None = None
     # The aggregator determines how to aggregate the results of a metric for a single
     # sample over multiple runs (LLM calls). We default to averaging and thus making
     # macro averaging the overall computation default.
@@ -58,21 +48,12 @@ class Metric[Response](ABC):
     # which is main-thread-only and a single process-wide timer.
     MAX_WORKERS: int = 1
 
-    @classproperty
-    def NAMES(cls) -> list[str]:
-        if cls.KEYS is None:
-            return [cls.NAME]
-        return [f"{cls.NAME}/{k}" for k in cls.KEYS]
-
+    @abstractmethod
     def names(self) -> list[tuple[str, str | None]]:
         """The ``(metric_name, key)`` pairs ``calculate`` can emit, as persisted in result rows —
         for consumers that must predict a metric's emissions without running it.
         """
-        pairs: list[tuple[str, str | None]] = []
-        for name in self.NAMES:
-            metric_name, _, key = name.partition("/")
-            pairs.append((metric_name, key or None))
-        return pairs
+        raise NotImplementedError
 
     def id(self) -> str:
         """Identifies this metric in persisted results: resume deduplication, aggregator dispatch,

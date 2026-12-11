@@ -20,7 +20,6 @@ class DropF1ExactMatch(Metric[Completion], MetricsAccumulator[Completion]):
     """DROP F1 and exact match. Requires DropMetricContext with answer_tuples."""
 
     NAME = "Drop F1"
-    KEYS = ["f1", "exact_match"]
 
     def names(self) -> list[tuple[str, str | None]]:
         return [(self.NAME, "f1"), (self.NAME, "exact_match")]
@@ -43,9 +42,9 @@ class DropF1ExactMatch(Metric[Completion], MetricsAccumulator[Completion]):
 
         return [
             MetricResult(
-                metric_name=name,
+                metric_name=f"{self.NAME}/{key}",
                 value=out[key],
                 higher_is_better=True,
             )
-            for name, key in zip(self.NAMES, self.KEYS)
+            for key in ("f1", "exact_match")
         ]
