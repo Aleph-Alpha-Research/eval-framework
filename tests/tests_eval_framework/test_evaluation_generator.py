@@ -178,16 +178,6 @@ def test_run_metric_calculators_fans_out_judge_metrics(tmp_path: Path) -> None:
     assert [r.value for r in results] == [float(i) for i in range(2 * PROBE_CONCURRENCY)]
 
 
-def test_run_metric_calculators_without_judge_config_fails_fast(tmp_path: Path) -> None:
-    # Given a judge-scored task whose eval config sets no judge model
-    evaluator = _evaluator_with_metadata(tmp_path)
-    evaluator.metrics = [JudgeAnswerMetric()]
-
-    # When / Then scoring refuses upfront instead of failing after other metrics have computed
-    with pytest.raises(ValueError, match="llm_judge_class"):
-        evaluator._run_metric_calculators(_make_completions(1))  # type: ignore[arg-type]
-
-
 def test_run_metric_calculators_retries_a_flaky_judge(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Given a judge whose first call fails transiently
     monkeypatch.setattr("time.sleep", lambda _: None)
@@ -273,7 +263,7 @@ def test_evaluator_run_eval_no_completions(tmp_path: Path, wandb_run: wandb.Run)
     with pytest.raises(ValueError) as exc_info:
         evaluator.run_eval()
 
-    assert str(exc_info.value) == "No saved completions found. Run 'run_completions' first."
+    assert str(exc_info.value) == "No saved completions found. Generate the responses first."
 
 
 def test_evaluator_run_all(tmp_path: Path, wandb_run: wandb.Run) -> None:

@@ -15,6 +15,7 @@ import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, field_validator, model_validator
 
 from eval_framework.llm.openai import OpenAIModel
+from eval_framework.main import Stage
 from eval_framework.result_processors.result_processor import generate_output_dir
 from eval_framework.run import _run_single_task
 from eval_framework.tasks.eval_config import EvalConfig
@@ -290,7 +291,7 @@ def run_suite(
         return SuiteResult(
             name=suite_name,
             task_results={},
-            aggregates=_load_aggregated_results(resolved),
+            aggregates={} if _generates_only(resolved) else _load_aggregated_results(resolved),
         )
 
     # else keep going down the tree depth first.
@@ -303,6 +304,9 @@ def run_suite(
             child, cli_kwargs, parent_defaults=current_defaults, root_suite_name=root_suite_name
         )
 
+    if _generates_only(cli_kwargs):
+        return SuiteResult(name=suite_name, task_results=child_results)
+
     # we can only compute the aggregates after all the children are run.
     suite_aggregates = compute_aggregates(suite.aggregates, child_results)
 
@@ -312,6 +316,11 @@ def run_suite(
     _log_suite_aggregates_to_wandb(suite_name, root_suite_name, suite_aggregates, cli_kwargs)
 
     return SuiteResult(name=suite_name, task_results=child_results, aggregates=suite_aggregates)
+
+
+def _generates_only(kwargs: dict[str, Any]) -> bool:
+    """Whether the run stops after generation, leaving no scores to aggregate."""
+    return Stage(kwargs.get("stage", Stage.ALL)) is Stage.GENERATE
 
 
 # I don't like this way of loading the results. But this is how it was done in the original

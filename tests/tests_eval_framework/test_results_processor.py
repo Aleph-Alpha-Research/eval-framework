@@ -4,8 +4,10 @@ import importlib.metadata
 from pathlib import Path
 from unittest.mock import patch
 
+from eval_framework.llm.openai import OpenAIModel
 from eval_framework.result_processors.base import Result
 from eval_framework.result_processors.result_processor import ResultsFileProcessor, generate_output_dir
+from eval_framework.result_processors.wandb_uploader import WandbUploader
 from eval_framework.shared.types import BaseMetricContext, Completion, Loglikelihood
 from eval_framework.tasks.eval_config import EvalConfig
 from template_formatting.formatter import Message, Role
@@ -42,6 +44,30 @@ def test_generate_output_dir_with_valid_values() -> None:
 
     expected_path = Path(config.output_dir) / llm_name / f"{version_str}_{task_name}" / dir_name
     assert output_dir == expected_path
+
+
+def test_output_dir_and_artifact_names_are_pinned() -> None:
+    # Given a config that sets every field the names hash, judge included
+    config = EvalConfig(
+        output_dir=Path("/out"),
+        task_name="ARC",
+        task_subjects=["ARC-Easy"],
+        num_fewshot=3,
+        num_samples=10,
+        repeats=2,
+        llm_class=OpenAIModel,
+        llm_args={"model_name": "m", "temperature": "0.5"},
+        llm_judge_class=OpenAIModel,
+        judge_model_args={"model_name": "judge", "temperature": "0.5", "api_key": "secret", "base_url": "http://j/v1"},
+    )
+
+    # When
+    dir_name = generate_output_dir("m", config).name
+    artifact_name = WandbUploader.__new__(WandbUploader)._get_artifact_name("m", config)
+
+    # Then the names are those earlier runs got: a different one strands their responses and scores
+    assert dir_name == "fewshot_3__samples_10_a06bc"
+    assert artifact_name == "m__ARC__fs3s10_a06bc"
 
 
 def test_generate_output_dir_with_none_values() -> None:
