@@ -35,7 +35,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache 2.0 License
 
-- **transformers** 5.27.0 - https://github.com/huggingface/transformers
+- **transformers** 5.27.1 - https://github.com/huggingface/transformers
 
 ## Apache 2.0; Apache Software License
 
@@ -49,7 +49,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 ## Apache Software License; Apache-2.0
 
 - **cwevals** 0.0.1b3 - https://github.com/wandb/core
-- **huggingface_hub** 2.6.0 - https://github.com/huggingface/huggingface_hub
+- **huggingface_hub** 2.7.0 - https://github.com/huggingface/huggingface_hub
 - **requests** 2.34.2 - https://github.com/psf/requests
 
 ## Apache Software License; MIT
@@ -66,7 +66,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **hf-xet** 1.8.2 - https://github.com/huggingface/xet-core
 - **kernels** 0.19.1 - https://github.com/huggingface/kernels
 - **lingua-language-detector** 2.2.0 - https://github.com/pemistahl/lingua-py
-- **openai** 3.66.0 - https://github.com/openai/openai-python
+- **openai** 3.67.0 - https://github.com/openai/openai-python
 - **opentelemetry-api** 1.46.1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
 - **opentelemetry-exporter-otlp-proto-common** 1.46.1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
 - **opentelemetry-proto** 1.46.1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
@@ -79,7 +79,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache-2.0 AND CNRI-Python
 
-- **regex** 2026.12.8 - https://github.com/mrabarnett/mrab-regex
+- **regex** 2026.12.10 - https://github.com/mrabarnett/mrab-regex
 
 ## Apache-2.0 OR BSD-2-Clause
 
@@ -109,7 +109,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **httpcore2** 2.18.1 - https://github.com/pydantic/httpx2
 - **httpx** 0.29.0 - https://github.com/encode/httpx
 - **httpx2** 2.18.1 - https://github.com/pydantic/httpx2
-- **idna** 3.21 - https://github.com/kjd/idna
+- **idna** 3.22 - https://github.com/kjd/idna
 - **joblib** 1.6.0 - https://joblib.readthedocs.io
 - **lxml** 6.2.1 - https://lxml.de/
 - **pandas** 3.1.2 - https://pandas.pydata.org
@@ -142,7 +142,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **anyio** 4.16.0 - https://anyio.readthedocs.io/en/stable/versionhistory.html
 - **attrs** 26.1.0 - https://www.attrs.org/en/stable/changelog.html
 - **charset-normalizer** 3.5.3 - https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md
-- **filelock** 4.4.2 - https://github.com/tox-dev/filelock
+- **filelock** 4.5.1 - https://github.com/tox-dev/filelock
 - **jiter** 0.19.0 - https://github.com/pydantic/jiter/
 - **markdown-it-py** 4.3.0 - https://github.com/executablebooks/markdown-it-py
 - **mdurl** 0.1.2 - https://github.com/executablebooks/mdurl
@@ -155,7 +155,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **typer** 0.29.3 - https://github.com/fastapi/typer
 - **typing-inspection** 0.4.5 - https://github.com/pydantic/typing-inspection
 - **urllib3** 2.8.0 - https://github.com/urllib3/urllib3/blob/main/CHANGES.rst
-- **xmltodict** 1.0.6 - https://github.com/martinblech/xmltodict
+- **xmltodict** 1.1.1 - https://github.com/martinblech/xmltodict
 
 ## MIT License; MIT License
 

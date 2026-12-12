@@ -29,7 +29,7 @@ and first-party/internal packages are excluded.
 | `tiktoken` | `>=0.14.0,<1` |
 | `transformers` | `>=5.27.0,<6` |
 | `wandb` | `>=0.31.3,<1` |
-| `xmltodict` | `>=1.0.6,<1.1` |
+| `xmltodict` | `>=1.1.1,<1.2` |
 
 ## Transitive
 
@@ -48,7 +48,7 @@ and first-party/internal packages are excluded.
 | `defusedxml` | `0.7.1` |
 | `dill` | `0.4.1` |
 | `distro` | `1.9.0` |
-| `filelock` | `4.4.2` |
+| `filelock` | `4.5.1` |
 | `fsspec` | `2026.9.0` |
 | `h11` | `0.16.0` |
 | `hf-xet` | `1.8.2` |
@@ -57,8 +57,8 @@ and first-party/internal packages are excluded.
 | `httpx` | `0.29.0` |
 | `httpx2` | `2.18.1` |
 | `httpx2-jsfetch` | `1.0` |
-| `huggingface-hub` | `2.6.0` |
-| `idna` | `3.21` |
+| `huggingface-hub` | `2.7.0` |
+| `idna` | `3.22` |
 | `jiter` | `0.19.0` |
 | `joblib` | `1.6.0` |
 | `kernels` | `0.19.1` |
@@ -79,7 +79,7 @@ and first-party/internal packages are excluded.
 | `pydantic-core` | `2.50.5` |
 | `pygments` | `2.21.0` |
 | `python-dateutil` | `4.0.0` |
-| `regex` | `2026.12.8` |
+| `regex` | `2026.12.10` |
 | `requests` | `2.34.2` |
 | `rich` | `15.0.0` |
 | `safetensors` | `0.8.0` |
