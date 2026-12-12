@@ -14,6 +14,32 @@
 
 ### Bug Fixes
 
+## [0.34.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.33.0...v0.34.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* Metric.KEYS, Metric.NAMES removed
+* rename the German GPQA likelihood tasks to follow the naming convention
+* replace GPQA_OLMES with GPQA_EN_{MC,MC_OLMES,Cloze,BPB}[_Diamond]
+
+### Features
+
+* add GPQA_Ellamind_DE_MC_OLMES[_Diamond] ([114abd1](https://github.com/Aleph-Alpha-Research/eval-framework/commit/114abd1e7dbcbd6c9ef096879bc72d65c093ce07))
+* add LEXam benchmark for CoT MC and likelihood ([35c9af7](https://github.com/Aleph-Alpha-Research/eval-framework/commit/35c9af7c527b38281fc589a011d7e7873eae78a5))
+* replace GPQA_OLMES with GPQA_EN_{MC,MC_OLMES,Cloze,BPB}[_Diamond] ([aff732b](https://github.com/Aleph-Alpha-Research/eval-framework/commit/aff732b85eed4375c76d8687476ac7f3905d5d1a))
+
+
+### Bug Fixes
+
+* **deps:** update dependency xmltodict to &gt;=1.1.1,&lt;1.2 ([ccbf389](https://github.com/Aleph-Alpha-Research/eval-framework/commit/ccbf389f063ecd765c5d76575044774afd4f005f))
+
+
+### Code Refactoring
+
+* Metric.KEYS, Metric.NAMES removed ([7ffa9ab](https://github.com/Aleph-Alpha-Research/eval-framework/commit/7ffa9abdd7c5c232dc7848a70b4e4540939c4898))
+* rename the German GPQA likelihood tasks to follow the naming convention ([baaac98](https://github.com/Aleph-Alpha-Research/eval-framework/commit/baaac986b845d1fb831dc6d94fcc8701d6d73969))
+
 ## [0.33.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.32.5...v0.33.0) (2026-12-11)
 
 
