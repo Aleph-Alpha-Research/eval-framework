@@ -8,23 +8,26 @@ from eval_framework.shared.types import Completion
 class ROUGE_1(Metric[Completion], MetricsAccumulator[Completion]):
     """ROUGE-1"""
 
-    NAME = "ROUGE-1"
+    _NAME = "ROUGE-1"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         if response.completion == "":
-            return [MetricResult(metric_name=self.NAME, value=0.0, higher_is_better=True)]
+            return [MetricResult(metric_name=self._NAME, value=0.0, higher_is_better=True)]
         if None in response.ground_truth_list:
             raise LogicError("When calculating ROUGE-1 ground_truth cannot be None.")
 
         # ROUGE-1 captures word sequence similarity by focusing on unigrams
         rouge = max([_calculate_rouge_1(response.completion, gt) for gt in response.ground_truth_list])  # type: ignore[arg-type]
-        return [MetricResult(metric_name=self.NAME, value=float(rouge), higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=float(rouge), higher_is_better=True)]
 
 
 def _calculate_rouge_1(candidate: str, reference: str) -> float:

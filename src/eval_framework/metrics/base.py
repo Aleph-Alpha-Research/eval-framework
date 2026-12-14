@@ -38,7 +38,6 @@ class Metric[Response](ABC):
     Scoring happens on the accumulator it creates; a metric whose ``calculate`` keeps no running
     state may subclass both and return itself."""
 
-    NAME: str
     # The aggregator determines how to aggregate the results of a metric for a single
     # sample over multiple runs (LLM calls). We default to averaging and thus making
     # macro averaging the overall computation default.
@@ -53,9 +52,9 @@ class Metric[Response](ABC):
         for consumers that must predict a metric's emissions without running it.
         """
 
+    @abstractmethod
     def display_name(self) -> str:
         """Display name used for logging in the progressbar and mentioned in the result metadata."""
-        return self.NAME
 
     def id(self) -> str:
         """Identifies this metric in persisted results: resume deduplication, aggregator dispatch,

@@ -7,24 +7,27 @@ from eval_framework.shared.types import Completion
 class ROUGE_L(Metric[Completion], MetricsAccumulator[Completion]):
     """ROUGE-L"""
 
-    NAME = "ROUGE-L"
+    _NAME = "ROUGE-L"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         if response.completion == "":
-            return [MetricResult(metric_name=self.NAME, value=0.0, higher_is_better=True)]
+            return [MetricResult(metric_name=self._NAME, value=0.0, higher_is_better=True)]
         if None in response.ground_truth_list:
             raise LogicError("When calculating ROUGE-L ground_truth cannot be None.")
 
         # ROUGE-L is essentially an F1 score, but it’s a specific F1 score based on
         # the Longest Common Subsequence (LCS) between a candidate summary and a reference summary.
         rouge = max([_calculate_rouge_l(response.completion, gt) for gt in response.ground_truth_list])  # type: ignore[arg-type]
-        return [MetricResult(metric_name=self.NAME, value=float(rouge), higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=float(rouge), higher_is_better=True)]
 
 
 def _longest_common_subsequence_length(candidate_tokens: list[str], reference_tokens: list[str]) -> int:

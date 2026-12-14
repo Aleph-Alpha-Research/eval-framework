@@ -18,11 +18,14 @@ class FinishReason(Metric[Completion], MetricsAccumulator[Completion]):
     sample errored, so such samples do not dilute the rates.
     """
 
-    NAME = "FinishReason"
+    _NAME = "FinishReason"
     _REASONS = {"Stop": "stop", "Length": "length", "Repetition": "repetition"}
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, key) for key in self._REASONS]
+        return [(self._NAME, key) for key in self._REASONS]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -36,7 +39,7 @@ class FinishReason(Metric[Completion], MetricsAccumulator[Completion]):
 
         return [
             MetricResult(
-                metric_name=f"{self.NAME}/{key}",
+                metric_name=f"{self._NAME}/{key}",
                 value=value,
                 higher_is_better=key == "Stop",
             )

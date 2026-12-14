@@ -21,11 +21,14 @@ class WordRepetition(Metric[Completion], MetricsAccumulator[Completion]):
     would trigger with a window size of 2 and min_repetitions set to 1.
     """
 
-    NAME = "WordRepetition"
+    _NAME = "WordRepetition"
     HIGHER_IS_BETTER: Final[bool] = False
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -60,7 +63,7 @@ class WordRepetition(Metric[Completion], MetricsAccumulator[Completion]):
 
         return [
             MetricResult(
-                metric_name=self.NAME,
+                metric_name=self._NAME,
                 value=float(has_repetition),
                 higher_is_better=self.HIGHER_IS_BETTER,
             )

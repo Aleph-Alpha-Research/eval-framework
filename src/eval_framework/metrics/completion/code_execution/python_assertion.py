@@ -7,13 +7,16 @@ from eval_framework.shared.types import Completion
 
 
 class CodeCompletionAssertion(Metric[Completion], MetricsAccumulator[Completion]):
-    NAME = "Code Completion Accuracy"
+    _NAME = "Code Completion Accuracy"
     IMAGE = "python:3.12-slim"
     RUNTIME_CONFIGS: dict[str, str] | None = {"mem_limit": "512m"}
     PACKAGES: list[str] | None = None
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -32,7 +35,7 @@ class CodeCompletionAssertion(Metric[Completion], MetricsAccumulator[Completion]
 
             return [
                 MetricResult(
-                    metric_name=self.NAME,
+                    metric_name=self._NAME,
                     value=0.0,
                     higher_is_better=True,
                     code_execution_trace=traceback.format_exc(),
@@ -50,7 +53,7 @@ class CodeCompletionAssertion(Metric[Completion], MetricsAccumulator[Completion]
         success = last_output == "True"
         return [
             MetricResult(
-                metric_name=self.NAME,
+                metric_name=self._NAME,
                 value=1.0 if success else 0.0,
                 higher_is_better=True,
                 code_execution_trace=output,

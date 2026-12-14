@@ -10,17 +10,20 @@ from eval_framework.shared.types import Completion
 class ROUGE_GEOMETRIC_MEAN(Metric[Completion], MetricsAccumulator[Completion]):
     """ROUGE Geometric Mean"""
 
-    NAME = "ROUGE-Geometric-Mean"
+    _NAME = "ROUGE-Geometric-Mean"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         if response.completion == "":
-            return [MetricResult(metric_name=self.NAME, value=0.0, higher_is_better=True)]
+            return [MetricResult(metric_name=self._NAME, value=0.0, higher_is_better=True)]
         if any(gt is None for gt in response.ground_truth_list):
             raise LogicError("When calculating ROUGE Geometric Mean ground_truth cannot be None.")
 
@@ -31,7 +34,7 @@ class ROUGE_GEOMETRIC_MEAN(Metric[Completion], MetricsAccumulator[Completion]):
 
         # Calculate the geometric mean of ROUGE-1, ROUGE-2, and ROUGE-L
         if rouge_1 is None or rouge_2 is None or rouge_l is None:
-            return [MetricResult(metric_name=self.NAME, value=None, higher_is_better=True)]
+            return [MetricResult(metric_name=self._NAME, value=None, higher_is_better=True)]
 
         geometric_mean = (rouge_1 * rouge_2 * rouge_l) ** (1 / 3)
-        return [MetricResult(metric_name=self.NAME, value=float(geometric_mean), higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=float(geometric_mean), higher_is_better=True)]

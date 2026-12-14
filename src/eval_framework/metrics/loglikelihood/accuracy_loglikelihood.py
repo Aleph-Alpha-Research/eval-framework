@@ -7,10 +7,13 @@ from eval_framework.utils.helpers import count_bytes
 
 
 class AccuracyLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
-    NAME = "Accuracy Loglikelihood"
+    _NAME = "Accuracy Loglikelihood"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
@@ -21,7 +24,7 @@ class AccuracyLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelih
 
         return [
             MetricResult(
-                metric_name=self.NAME,
+                metric_name=self._NAME,
                 value=float(completion_text in ground_truth_list),
                 higher_is_better=True,
             )
@@ -29,10 +32,13 @@ class AccuracyLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelih
 
 
 class AccuracyNormLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
-    NAME = "Accuracy Normalized Loglikelihood"
+    _NAME = "Accuracy Normalized Loglikelihood"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
@@ -52,7 +58,7 @@ class AccuracyNormLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglik
         model_output_len_normalized = max(output_len_normalized, key=output_len_normalized.get)  # type:ignore
         return [
             MetricResult(
-                metric_name=self.NAME,
+                metric_name=self._NAME,
                 value=float(model_output_len_normalized in ground_truth_list),
                 higher_is_better=True,
             )
@@ -64,10 +70,13 @@ class AccuracyBayesianLoglikelihood(Metric[Loglikelihood]):
     See https://arxiv.org/html/2607.12767v1 for more details.
     """
 
-    NAME = "Accuracy Bayesian Loglikelihood"
+    _NAME = "Accuracy Bayesian Loglikelihood"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return _LengthDecayAccumulator()
@@ -113,7 +122,7 @@ class _LengthDecayAccumulator(MetricsAccumulator[Loglikelihood]):
 
         return [
             MetricResult(
-                metric_name=AccuracyBayesianLoglikelihood.NAME,
+                metric_name=AccuracyBayesianLoglikelihood._NAME,
                 value=float(completion_text in response.ground_truth_list),
                 higher_is_better=True,
             )
@@ -133,10 +142,13 @@ class PartialEvalAccuracy(Metric[Loglikelihood]):
     require a more general implementation (e.g. storing `item_id` in the `ResultCandidate.context`).
     """
 
-    NAME = "Partial Evaluation Accuracy"
+    _NAME = "Partial Evaluation Accuracy"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return _PairingAccumulator()
@@ -165,7 +177,7 @@ class _PairingAccumulator(MetricsAccumulator[Loglikelihood]):
 
             return [
                 MetricResult(
-                    metric_name=PartialEvalAccuracy.NAME,
+                    metric_name=PartialEvalAccuracy._NAME,
                     value=float(accuracy),
                     higher_is_better=True,
                 )

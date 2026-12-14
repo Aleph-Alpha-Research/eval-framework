@@ -5,10 +5,13 @@ from eval_framework.shared.types import Loglikelihood
 
 
 class ConfidenceWeightedAccuracy(BaseLoglikelihoodMetric):
-    NAME = "Confidence-weighted Accuracy"
+    _NAME = "Confidence-weighted Accuracy"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def __init__(self, *, len_normalised: bool = True) -> None:
         super().__init__(len_normalised=len_normalised)
@@ -23,4 +26,4 @@ class ConfidenceWeightedAccuracy(BaseLoglikelihoodMetric):
 
         accuracy = p_c if best_key_norm in ground_truths else 0.0
 
-        return [MetricResult(metric_name=self.NAME, value=accuracy, higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=accuracy, higher_is_better=True)]

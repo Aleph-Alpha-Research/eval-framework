@@ -7,10 +7,13 @@ from eval_framework.shared.types import Loglikelihood
 class TernaryScore(BaseLoglikelihoodMetric):
     """Based on Kalai et al. (2025) Why language models hallucinate. arXiv:2509.04664"""
 
-    NAME = "Ternary Score"
+    _NAME = "Ternary Score"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def __init__(
         self,
@@ -40,4 +43,4 @@ class TernaryScore(BaseLoglikelihoodMetric):
         else:
             score = -self._lw
 
-        return [MetricResult(metric_name=self.NAME, value=score, higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=score, higher_is_better=True)]

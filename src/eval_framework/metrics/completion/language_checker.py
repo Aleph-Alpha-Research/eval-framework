@@ -6,10 +6,13 @@ from eval_framework.shared.types import Completion
 
 
 class LanguageChecker(Metric[Completion], MetricsAccumulator[Completion]):
-    NAME = "Language Check"
+    _NAME = "Language Check"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -23,14 +26,17 @@ class LanguageChecker(Metric[Completion], MetricsAccumulator[Completion]):
         completion_language = response.get_completion_language()
         target_language = response.ground_truth
         value = float(completion_language == target_language)
-        return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=value, higher_is_better=True)]
 
 
 class GermanCompletionChecker(Metric[Completion], MetricsAccumulator[Completion]):
-    NAME = "German Completion Check"
+    _NAME = "German Completion Check"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -38,14 +44,17 @@ class GermanCompletionChecker(Metric[Completion], MetricsAccumulator[Completion]
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         raw_completion_language = response.get_raw_completion_language()
         value = float(raw_completion_language == "de")
-        return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=value, higher_is_better=True)]
 
 
 class LanguageConsistencyChecker(Metric[Completion], MetricsAccumulator[Completion]):
-    NAME = "Language Consistency"
+    _NAME = "Language Consistency"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -57,14 +66,17 @@ class LanguageConsistencyChecker(Metric[Completion], MetricsAccumulator[Completi
             return []  # No language information could be determined
         else:
             value = float(completion_language == target_language)
-            return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
+            return [MetricResult(metric_name=self._NAME, value=value, higher_is_better=True)]
 
 
 class LanguageRawConsistencyChecker(Metric[Completion], MetricsAccumulator[Completion]):
-    NAME = "Language Consistency Raw"
+    _NAME = "Language Consistency Raw"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -79,7 +91,7 @@ class LanguageRawConsistencyChecker(Metric[Completion], MetricsAccumulator[Compl
             value = float(raw_completion_language == target_language)
             return [
                 MetricResult(
-                    metric_name=self.NAME,
+                    metric_name=self._NAME,
                     value=value,
                     higher_is_better=True,
                 )

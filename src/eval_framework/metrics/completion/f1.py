@@ -16,10 +16,13 @@ class F1(Metric[Completion], MetricsAccumulator[Completion]):
     lowercase + whitespace tokenization.
     """
 
-    NAME = "F1"
+    _NAME = "F1"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -35,14 +38,14 @@ class F1(Metric[Completion], MetricsAccumulator[Completion]):
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         ground_truths = [gt for gt in response.ground_truth_list if gt is not None]
         if not ground_truths:
-            return [MetricResult(metric_name=self.NAME, value=0.0, higher_is_better=True)]
+            return [MetricResult(metric_name=self._NAME, value=0.0, higher_is_better=True)]
 
         prediction_tokens = self.tokenize(response.completion)
         ground_truths_tokens = [self.tokenize(gt) for gt in ground_truths]
         f1_scores = [calculate_f1(gt_tokens, prediction_tokens) for gt_tokens in ground_truths_tokens]
         max_f1 = max(f1_scores)
 
-        return [MetricResult(metric_name=self.NAME, value=max_f1, higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=max_f1, higher_is_better=True)]
 
 
 class F1SquadNormalized(F1):
@@ -54,7 +57,7 @@ class F1SquadNormalized(F1):
     - collapse extra whitespace
     """
 
-    NAME = "F1 SQuAD Normalized"
+    _NAME = "F1 SQuAD Normalized"
     _ARTICLES_RE = re.compile(r"\b(a|an|the)\b")
     _PUNCTUATION = set(string.punctuation)
 

@@ -26,10 +26,13 @@ __all__ = [
 class InstrumentedBitsPerByte(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     """Use ``BitsPerByteVariantsLoglikelihood`` instead."""
 
-    NAME = "BitsPerByteVariants"
+    _NAME = "BitsPerByteVariants"
 
     def names(self) -> list[tuple[str, str | None]]:
         return [(name, None) for name in STANDARD_METRIC_NAMES]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self

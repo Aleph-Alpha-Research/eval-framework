@@ -69,10 +69,13 @@ class RealtimeCodeExectionContext(CodeExecutionBaseContext):
 
 
 class CodeExecutionPassAtOne(Metric[Completion], MetricsAccumulator[Completion]):
-    NAME = "code-execution-pass@1"
+    _NAME = "code-execution-pass@1"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -97,7 +100,7 @@ class CodeExecutionPassAtOne(Metric[Completion], MetricsAccumulator[Completion])
         pass_at_k_value = estimate_pass_at_k(n, c, self.k)
         return [
             MetricResult(
-                metric_name=self.NAME,
+                metric_name=self._NAME,
                 value=pass_at_k_value,
                 higher_is_better=True,
                 code_execution_trace=output,
@@ -123,7 +126,7 @@ class CodeExecutionPassAtOne(Metric[Completion], MetricsAccumulator[Completion])
 
 
 class CodeExecutionPassAtOneWithCodebench(CodeExecutionPassAtOne):
-    NAME = "code-execution-pass@1-codebench"
+    _NAME = "code-execution-pass@1-codebench"
 
     def __init__(self) -> None:
         super().__init__()

@@ -25,18 +25,21 @@ __all__ = [
 class PrefixBitsPerByte(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
     """Use ``BitsPerByteVariantsLoglikelihood`` instead."""
 
-    NAME = "PrefixBPB"
+    _NAME = "PrefixBPB"
     _SIDECARS = ("PrefixBPB_rate", "PrefixBPB_entryCost", "PrefixBPB_contentBytes")
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(name, None) for name in (self.NAME, *self._SIDECARS)]
+        return [(name, None) for name in (self._NAME, *self._SIDECARS)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
 
     def _all_error(self, message: str, response: Loglikelihood) -> list[MetricResult]:
         err = Error(error_class="ValueError", message=message, traceback="")
-        names = (self.NAME, *self._SIDECARS)
+        names = (self._NAME, *self._SIDECARS)
         return [MetricResult(metric_name=n, value=None, higher_is_better=False, error=err) for n in names]
 
     def calculate(self, response: Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:

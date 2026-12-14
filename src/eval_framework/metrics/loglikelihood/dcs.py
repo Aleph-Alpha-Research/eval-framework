@@ -10,10 +10,13 @@ class DistributionalCorrectnessScore(BaseLoglikelihoodMetric):
     Uncertainty Scoring. NeurIPS 2026 Evaluations and Datasets Track. https://openreview.net/forum?id=0R23YXfZQM
     """
 
-    NAME = "Distributional Correctness Score"
+    _NAME = "Distributional Correctness Score"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def __init__(
         self,
@@ -44,4 +47,4 @@ class DistributionalCorrectnessScore(BaseLoglikelihoodMetric):
 
         dcs = (self._lc * p_c - self._lw * p_w) * (1.0 - p_idk)
 
-        return [MetricResult(metric_name=self.NAME, value=float(dcs), higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=float(dcs), higher_is_better=True)]
