@@ -10,10 +10,13 @@ from eval_framework.shared.types import Completion
 
 
 class AccuracyCompletion(Metric[Completion], MetricsAccumulator[Completion]):
-    NAME = "Accuracy Completion"
+    _NAME = "Accuracy Completion"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -21,7 +24,7 @@ class AccuracyCompletion(Metric[Completion], MetricsAccumulator[Completion]):
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         ground_truths = response.ground_truth_list
         is_correct = any(response.completion == gt for gt in ground_truths)
-        return [MetricResult(metric_name=self.NAME, value=float(is_correct), higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=float(is_correct), higher_is_better=True)]
 
 
 class AccuracyCompletionWithEvaluate(AccuracyCompletion):
@@ -41,7 +44,7 @@ class AccuracyCompletionWithEvaluate(AccuracyCompletion):
             ignore_case=self.ignore_case,
             ignore_punctuation=self.ignore_punctuation,
         )["exact_match"]
-        return [MetricResult(metric_name=self.NAME, value=float(is_correct), higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=float(is_correct), higher_is_better=True)]
 
 
 class AccuracyCompletionOLMES(AccuracyCompletionWithEvaluate):

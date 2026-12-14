@@ -13,10 +13,13 @@ class BitsPerByteLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglike
     answer divided by the number of UTF-8 bytes in the answer string.
     """
 
-    NAME = "BitsPerByte"
+    _NAME = "BitsPerByte"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
@@ -38,7 +41,7 @@ class BitsPerByteLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglike
         if log_p_x is None or answer_text is None:
             return [
                 MetricResult(
-                    metric_name=self.NAME,
+                    metric_name=self._NAME,
                     value=None,
                     higher_is_better=False,
                     error=Error(
@@ -53,7 +56,7 @@ class BitsPerByteLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglike
         if num_bytes == 0:
             return [
                 MetricResult(
-                    metric_name=self.NAME,
+                    metric_name=self._NAME,
                     value=None,
                     higher_is_better=False,
                     error=Error(
@@ -68,7 +71,7 @@ class BitsPerByteLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglike
 
         return [
             MetricResult(
-                metric_name=self.NAME,
+                metric_name=self._NAME,
                 value=bits_per_byte,
                 higher_is_better=False,
             )

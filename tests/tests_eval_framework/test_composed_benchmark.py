@@ -101,11 +101,15 @@ class _DummyStyler(TaskStyler):
 
 
 class _FakeMetric(Metric[Any], MetricsAccumulator[Any]):
-    NAME = "FakeMetric"
+    _NAME = "FakeMetric"
 
     @override
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    @override
+    def display_name(self) -> str:
+        return self._NAME
 
     @override
     def accumulator(self) -> MetricsAccumulator[Any]:

@@ -19,18 +19,19 @@ from tests.tests_eval_framework.conftest import MockLLM
 
 
 class MockMetric:
-    NAME = "MockMetric"
-
     def calculate(self, response: Completion | Loglikelihood, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         return [MetricResult(metric_name="MockMetric", value=1.0, higher_is_better=True)]
 
 
 class MockPassAtKMetric(Metric, MetricsAccumulator):
-    NAME = "ExactMatch"
+    _NAME = "ExactMatch"
     AGGREGATORS = [PassAtK(k=1), PassAtK(k=2)]
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator:
         return self
@@ -40,11 +41,14 @@ class MockPassAtKMetric(Metric, MetricsAccumulator):
 
 
 class MockIdentifierMeanMetric(Metric, MetricsAccumulator):
-    NAME = "ExactMatch"
+    _NAME = "ExactMatch"
     AGGREGATORS = [IdentifierMean()]
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator:
         return self
@@ -59,13 +63,16 @@ PROBE_CONCURRENCY = 4
 class SerialProbeMetric(Metric, MetricsAccumulator):
     """Records the peak number of overlapping calculate() calls."""
 
-    NAME = "SerialProbe"
+    _NAME = "SerialProbe"
     lock = threading.Lock()
     in_flight = 0
     max_in_flight = 0
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator:
         return self
@@ -77,23 +84,26 @@ class SerialProbeMetric(Metric, MetricsAccumulator):
         time.sleep(0.02)
         with SerialProbeMetric.lock:
             SerialProbeMetric.in_flight -= 1
-        return [MetricResult(metric_name=self.NAME, value=float(response.result_id), higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=float(response.result_id), higher_is_better=True)]
 
 
 class JudgeProbeMetric(BaseLLMJudgeMetric):
     """No __init__, so the generator constructs it exactly like a real judge metric."""
 
-    NAME = "JudgeProbe"
+    _NAME = "JudgeProbe"
     MAX_WORKERS = PROBE_CONCURRENCY
     barrier = threading.Barrier(PROBE_CONCURRENCY, timeout=10)
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         # Breaks on timeout rather than hanging if the calls are not truly concurrent.
         JudgeProbeMetric.barrier.wait()
-        return [MetricResult(metric_name=self.NAME, value=float(response.result_id), higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=float(response.result_id), higher_is_better=True)]
 
 
 class FlakyJudge(MockLLM):
@@ -107,15 +117,18 @@ class FlakyJudge(MockLLM):
 
 
 class JudgeAnswerMetric(BaseLLMJudgeMetric):
-    NAME = "JudgeAnswer"
+    _NAME = "JudgeAnswer"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
         assert judge is not None
         answer = judge.generate_from_messages([[]])[0].completion
-        return [MetricResult(metric_name=self.NAME, value=float("fake" in answer), higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=float("fake" in answer), higher_is_better=True)]
 
 
 def _make_completions(count: int) -> list[Completion]:

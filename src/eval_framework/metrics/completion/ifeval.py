@@ -14,15 +14,18 @@ class IFEvalMetricContext(BaseMetricContext):
 
 
 class IFEvalMetric(Metric[Completion], MetricsAccumulator[Completion]):
-    NAME = "IFEval"
+    _NAME = "IFEval"
 
     def names(self) -> list[tuple[str, str | None]]:
         return [
-            (self.NAME, "prompt_level_strict_acc"),
-            (self.NAME, "prompt_level_loose_acc"),
-            (self.NAME, "inst_level_strict_acc"),
-            (self.NAME, "inst_level_loose_acc"),
+            (self._NAME, "prompt_level_strict_acc"),
+            (self._NAME, "prompt_level_loose_acc"),
+            (self._NAME, "inst_level_strict_acc"),
+            (self._NAME, "inst_level_loose_acc"),
         ]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -34,12 +37,12 @@ class IFEvalMetric(Metric[Completion], MetricsAccumulator[Completion]):
 
         results = [
             MetricResult(
-                metric_name=f"{self.NAME}/prompt_level_strict_acc",
+                metric_name=f"{self._NAME}/prompt_level_strict_acc",
                 value=float(grading["prompt_level_strict_acc"]),
                 higher_is_better=True,
             ),
             MetricResult(
-                metric_name=f"{self.NAME}/prompt_level_loose_acc",
+                metric_name=f"{self._NAME}/prompt_level_loose_acc",
                 value=float(grading["prompt_level_loose_acc"]),
                 higher_is_better=True,
             ),
@@ -48,7 +51,7 @@ class IFEvalMetric(Metric[Completion], MetricsAccumulator[Completion]):
         # by returning the result for each instruction as a separate MetricResult
         results += [
             MetricResult(
-                metric_name=f"{self.NAME}/inst_level_strict_acc",
+                metric_name=f"{self._NAME}/inst_level_strict_acc",
                 value=float(v),
                 higher_is_better=True,
             )
@@ -56,7 +59,7 @@ class IFEvalMetric(Metric[Completion], MetricsAccumulator[Completion]):
         ]
         results += [
             MetricResult(
-                metric_name=f"{self.NAME}/inst_level_loose_acc",
+                metric_name=f"{self._NAME}/inst_level_loose_acc",
                 value=float(v),
                 higher_is_better=True,
             )

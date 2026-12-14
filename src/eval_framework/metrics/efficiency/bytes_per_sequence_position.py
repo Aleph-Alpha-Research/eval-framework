@@ -4,10 +4,13 @@ from eval_framework.shared.types import Completion, Loglikelihood
 
 
 class BytesLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
-    NAME = "Bytes"
+    _NAME = "Bytes"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
@@ -18,14 +21,17 @@ class BytesLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood
         else:
             value = response.concat_compression.num_bytes
 
-        return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=value, higher_is_better=True)]
 
 
 class SequencePositionsLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
-    NAME = "SequencePositions"
+    _NAME = "SequencePositions"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
@@ -35,14 +41,17 @@ class SequencePositionsLoglikelihood(Metric[Loglikelihood], MetricsAccumulator[L
             value = None
         else:
             value = response.concat_compression.num_tokens
-        return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=value, higher_is_better=True)]
 
 
 class BytesCompletion(Metric[Completion], MetricsAccumulator[Completion]):
-    NAME = "Bytes"
+    _NAME = "Bytes"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -53,14 +62,17 @@ class BytesCompletion(Metric[Completion], MetricsAccumulator[Completion]):
         else:
             value = response.concat_compression.num_bytes
 
-        return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=value, higher_is_better=True)]
 
 
 class SequencePositionsCompletion(Metric[Completion], MetricsAccumulator[Completion]):
-    NAME = "SequencePositions"
+    _NAME = "SequencePositions"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -70,4 +82,4 @@ class SequencePositionsCompletion(Metric[Completion], MetricsAccumulator[Complet
             value = None
         else:
             value = response.concat_compression.num_tokens
-        return [MetricResult(metric_name=self.NAME, value=value, higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=value, higher_is_better=True)]

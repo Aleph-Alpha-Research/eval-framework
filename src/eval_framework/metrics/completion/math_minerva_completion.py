@@ -27,7 +27,7 @@ class MathMinervaCompletion(Metric[Completion], MetricsAccumulator[Completion]):
     final-answer styles by overriding ``COT_STYLE`` / ``RELAXED``.
     """
 
-    NAME = "Math Minerva Completion"
+    _NAME = "Math Minerva Completion"
     AGGREGATORS = [PassAtK()]
 
     # Defaults; subclasses override these class attributes to define variants.
@@ -35,7 +35,10 @@ class MathMinervaCompletion(Metric[Completion], MetricsAccumulator[Completion]):
     RELAXED: bool = False
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, "Exact"), (self.NAME, "Exact Flex")]
+        return [(self._NAME, "Exact"), (self._NAME, "Exact Flex")]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -79,41 +82,41 @@ class MathMinervaCompletion(Metric[Completion], MetricsAccumulator[Completion]):
         )
 
         return [
-            MetricResult(metric_name=f"{self.NAME}/Exact", value=exact_match, higher_is_better=True),
-            MetricResult(metric_name=f"{self.NAME}/Exact Flex", value=exact_match_flex, higher_is_better=True),
+            MetricResult(metric_name=f"{self._NAME}/Exact", value=exact_match, higher_is_better=True),
+            MetricResult(metric_name=f"{self._NAME}/Exact Flex", value=exact_match_flex, higher_is_better=True),
         ]
 
 
 class MathMinervaCompletionRelaxed(MathMinervaCompletion):
     """MathMinervaCompletion with relaxed=True by default (flexible final-answer matching)."""
 
-    NAME = "Math Minerva Completion Relaxed"
+    _NAME = "Math Minerva Completion Relaxed"
     RELAXED = True
 
 
 class MathMinervaCompletionDE(MathMinervaCompletion):
     """MathMinervaCompletion with German final-answer extraction (``Finale Antwort: …``)."""
 
-    NAME = "Math Minerva Completion DE"
+    _NAME = "Math Minerva Completion DE"
     COT_STYLE = "minerva_de"
 
 
 class MathMinervaCompletionRelaxedDE(MathMinervaCompletionDE):
     """MathMinervaCompletionDE with relaxed=True by default."""
 
-    NAME = "Math Minerva Completion Relaxed DE"
+    _NAME = "Math Minerva Completion Relaxed DE"
     RELAXED = True
 
 
 class MathMinervaCompletionFR(MathMinervaCompletion):
     """MathMinervaCompletion with French final-answer extraction (``Réponse finale : …``)."""
 
-    NAME = "Math Minerva Completion FR"
+    _NAME = "Math Minerva Completion FR"
     COT_STYLE = "minerva_fr"
 
 
 class MathMinervaCompletionRelaxedFR(MathMinervaCompletionFR):
     """MathMinervaCompletionFR with relaxed=True by default."""
 
-    NAME = "Math Minerva Completion Relaxed FR"
+    _NAME = "Math Minerva Completion Relaxed FR"
     RELAXED = True

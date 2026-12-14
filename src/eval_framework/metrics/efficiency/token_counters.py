@@ -16,10 +16,13 @@ class TokenCounts(Metric[Completion], MetricsAccumulator[Completion]):
     do not surface a per-response count return None for that key.
     """
 
-    NAME = "TokenCounts"
+    _NAME = "TokenCounts"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, "Completion"), (self.NAME, "Reasoning")]
+        return [(self._NAME, "Completion"), (self._NAME, "Reasoning")]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -32,7 +35,7 @@ class TokenCounts(Metric[Completion], MetricsAccumulator[Completion]):
 
         return [
             MetricResult(
-                metric_name=f"{self.NAME}/{key}",
+                metric_name=f"{self._NAME}/{key}",
                 value=value,
                 higher_is_better=False,
             )

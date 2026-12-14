@@ -101,10 +101,13 @@ class MultiPLEMetricContext(BaseMetricContext):
 class MultiPLECodeAssertion(Metric[Completion], MetricsAccumulator[Completion]):
     """Execute MultiPL-E completions in a language-specific sandbox and return pass/fail."""
 
-    NAME = "MultiPL-E Code Assertion"
+    _NAME = "MultiPL-E Code Assertion"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Completion]:
         return self
@@ -122,11 +125,11 @@ class MultiPLECodeAssertion(Metric[Completion], MetricsAccumulator[Completion]):
                 message=str(exc),
                 traceback=traceback.format_exc(),
             )
-            return [MetricResult(metric_name=self.NAME, value=None, higher_is_better=True, error=error)]
+            return [MetricResult(metric_name=self._NAME, value=None, higher_is_better=True, error=error)]
 
         return [
             MetricResult(
-                metric_name=self.NAME,
+                metric_name=self._NAME,
                 value=1.0 if success else 0.0,
                 higher_is_better=True,
                 code_execution_trace=output,

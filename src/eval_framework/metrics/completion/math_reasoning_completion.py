@@ -29,10 +29,13 @@ class MathReasoningCompletion(Metric[Completion], MetricsAccumulator[Completion]
     # without correcting LaTeX expressions.
     #
 
-    NAME = "Math Reasoning Completion (symbolic)"
+    _NAME = "Math Reasoning Completion (symbolic)"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     # Substitutions to apply to the final answer
     SUBSTITUTIONS = [
@@ -229,13 +232,13 @@ class MathReasoningCompletion(Metric[Completion], MetricsAccumulator[Completion]
 
         # check if already correct symbolically
         if symb_is_correct:
-            return [MetricResult(metric_name=self.NAME, value=float(symb_is_correct), higher_is_better=True)]
+            return [MetricResult(metric_name=self._NAME, value=float(symb_is_correct), higher_is_better=True)]
         else:
             normalized_ground_truths = [
                 self.normalize_expression(gt) for gt in response.ground_truth_list if gt is not None
             ]
             res = self._any_str_correct([normalized_response], normalized_ground_truths)
-            return [MetricResult(metric_name=self.NAME, value=float(res), higher_is_better=True)]
+            return [MetricResult(metric_name=self._NAME, value=float(res), higher_is_better=True)]
 
     def _any_str_correct(self, response_list: list, ground_truths: list) -> bool:
         """

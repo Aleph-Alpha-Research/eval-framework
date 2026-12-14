@@ -6,10 +6,13 @@ from eval_framework.shared.types import Loglikelihood
 
 
 class ProbabilityMass(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
-    NAME = "Probability Mass"
+    _NAME = "Probability Mass"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
@@ -23,14 +26,17 @@ class ProbabilityMass(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
         probs = np.exp(log_probs) / np.sum(np.exp(log_probs))
         prob_mass = np.sum(probs[in_ground_truths])
 
-        return [MetricResult(metric_name=self.NAME, value=float(prob_mass), higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=float(prob_mass), higher_is_better=True)]
 
 
 class ProbabilityMassNorm(Metric[Loglikelihood], MetricsAccumulator[Loglikelihood]):
-    NAME = "Probability Mass Normalized"
+    _NAME = "Probability Mass Normalized"
 
     def names(self) -> list[tuple[str, str | None]]:
-        return [(self.NAME, None)]
+        return [(self._NAME, None)]
+
+    def display_name(self) -> str:
+        return self._NAME
 
     def accumulator(self) -> MetricsAccumulator[Loglikelihood]:
         return self
@@ -55,4 +61,4 @@ class ProbabilityMassNorm(Metric[Loglikelihood], MetricsAccumulator[Loglikelihoo
         probs = np.exp(log_probs) / np.sum(np.exp(log_probs))
         prob_mass_norm = np.sum(probs[in_ground_truths])
 
-        return [MetricResult(metric_name=self.NAME, value=prob_mass_norm, higher_is_better=True)]
+        return [MetricResult(metric_name=self._NAME, value=prob_mass_norm, higher_is_better=True)]
