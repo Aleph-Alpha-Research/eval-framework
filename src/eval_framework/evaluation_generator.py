@@ -90,10 +90,12 @@ class EvaluationGenerator:
 
     def _collect(self, batch: list[Result], results: list[Result]) -> None:
         """Accumulate and persist one response's results. Main thread only, so no locking needed."""
-        for result in batch:
-            results.append(result)
-            if self.save_intermediate_results:
-                self.result_processor.save_metrics_result(result)
+        results.extend(batch)
+        self._save(batch)
+
+    def _save(self, batch: list[Result]) -> None:
+        if self.save_intermediate_results:
+            self.result_processor.append_metrics_results(batch)
 
     def _run_metric_calculators(self, responses: list[Completion | Loglikelihood]) -> list[Result]:
         results: list[Result] = self.result_processor.load_metrics_results()

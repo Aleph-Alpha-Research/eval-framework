@@ -460,3 +460,14 @@ def test_file_result_processor_loads_loglikelihood_written_without_context(tmp_p
 
     assert isinstance(loaded, Loglikelihood)
     assert loaded.context is None
+
+
+def test_appending_no_results_creates_no_results_file(tmp_path: Path) -> None:
+    # Given
+    processor = ResultsFileProcessor(tmp_path)
+
+    # When
+    processor.append_metrics_results([])
+
+    # Then no folder looks scored when nothing was
+    assert not (tmp_path / "results.jsonl").exists()

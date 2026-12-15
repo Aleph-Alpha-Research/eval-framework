@@ -1,10 +1,13 @@
 import hashlib
 import importlib.metadata
+import io
 import json
 import logging
 import os
+from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 import jsonlines
 from pydantic import RootModel
@@ -41,8 +44,7 @@ class ResultsFileProcessor(ResultProcessor):
                 f.write(response.model_dump(mode="json", serialize_as_any=True))
 
     def save_response(self, response: Completion | Loglikelihood) -> None:
-        with jsonlines.open(self.output_dir / "output.jsonl", "a") as f:
-            f.write(response.model_dump(mode="json", serialize_as_any=True))
+        _append_lines(self.output_dir / "output.jsonl", [response.model_dump(mode="json", serialize_as_any=True)])
 
     def load_responses(self) -> list[Completion | Loglikelihood]:
         output_file = self.output_dir / "output.jsonl"
@@ -77,8 +79,10 @@ class ResultsFileProcessor(ResultProcessor):
                 f.write(result.model_dump(mode="json"))
 
     def save_metrics_result(self, result: Result) -> None:
-        with jsonlines.open(self.output_dir / "results.jsonl", "a") as f:
-            f.write(result.model_dump(mode="json"))
+        _append_lines(self.output_dir / "results.jsonl", [result.model_dump(mode="json")])
+
+    def append_metrics_results(self, results: list[Result]) -> None:
+        _append_lines(self.output_dir / "results.jsonl", [result.model_dump(mode="json") for result in results])
 
     def save_aggregated_results(self, results: dict[str, float | None]) -> None:
         with open(self.output_dir / "aggregated_results.json", "w") as f:
@@ -93,6 +97,21 @@ class ResultsFileProcessor(ResultProcessor):
         except FileNotFoundError:
             logger.info("No saved metrics found.")
             return []
+
+
+def _append_lines(path: Path, objects: Iterable[Any]) -> None:
+    """Append `objects` to the JSON lines file `path` in one write.
+
+    Lines appended one by one could be cut apart by a stop: a line from its newline, which breaks the file, or a
+    response's results for a metric from each other, which resuming would take as complete. A stop does not cut
+    a single write apart.
+    """
+    buffer = io.StringIO()
+    with jsonlines.Writer(buffer) as writer:
+        writer.write_all(objects)
+    if text := buffer.getvalue():
+        with open(path, "ab") as f:
+            f.write(text.encode("utf-8"))
 
 
 def generate_output_dir(llm_name: str, config: EvalConfig) -> Path:

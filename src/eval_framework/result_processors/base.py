@@ -75,6 +75,15 @@ class ResultProcessor(ABC):
     def save_metrics_result(self, result: Result) -> None:
         """Save a single metric result (append into a file)."""
 
+    def append_metrics_results(self, results: list[Result]) -> None:
+        """Save the results of one response for one metric (append into a file).
+
+        Resuming a scoring skips a response that has any result for the metric, so an implementation that can
+        should save them in one step: a stop between them would leave the response's results incomplete for good.
+        """
+        for result in results:
+            self.save_metrics_result(result)
+
     @abstractmethod
     def save_aggregated_results(self, result: dict[str, float | None]) -> None:
         """Save the aggregated results."""
