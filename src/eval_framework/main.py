@@ -59,6 +59,7 @@ def main(
     stage: Stage = Stage.ALL,
     *,
     generation_dir: Path | None = None,
+    resumable: bool = False,
 ) -> list[Result]:
     """Runs the entire evaluation process: responses generation and evaluation.
 
@@ -67,6 +68,9 @@ def main(
 
     `generation_dir` makes `score` score the responses saved in that folder instead of the one `config` names,
     so the judge or the model's server address may differ from the generation's. The scores are saved there too.
+
+    `resumable` is for runs that may be stopped at any time and run again to continue: scoring then loses less
+    to a stop, see `EvaluationGenerator`'s `save_as_completed`.
     """
     if generation_dir is not None and stage is not Stage.SCORE:
         raise ValueError("generation_dir names the responses to score, so it needs stage=Stage.SCORE.")
@@ -99,7 +103,7 @@ def main(
     # Scoring alone never calls the model, so it needs no response generator.
     response_generator = ResponseGenerator(llm, config, file_processor) if stage is Stage.ALL else None
     # Built before generating, so that a task missing its judge fails before any response is generated.
-    evaluator = EvaluationGenerator(config, file_processor)
+    evaluator = EvaluationGenerator(config, file_processor, save_as_completed=resumable)
 
     if response_generator is not None:
         wandb_config = response_generator._get_metadata()
@@ -166,6 +170,7 @@ def score(
     verbosity: int = 1,
     *,
     rescore: bool = False,
+    resumable: bool = False,
 ) -> list[Result]:
     """Scores the responses a generation saved in `output_dir`, and saves the scores next to them.
 
@@ -175,6 +180,8 @@ def score(
 
     `rescore` deletes the scores the folder already holds, e.g. another judge's, and scores all of it anew. They
     are deleted only once the judge is known to suit the task, so a scoring refused for its judge keeps them.
+
+    `resumable` is as `main`'s.
     """
     _require_finished_generation(output_dir)
     file_processor = ResultsFileProcessor(output_dir)
@@ -187,7 +194,7 @@ def score(
     )
     # Built first, so that a task missing its judge fails before the folder changes: before its scores are
     # deleted, its log started or its judge recorded.
-    evaluator = EvaluationGenerator(config, file_processor)
+    evaluator = EvaluationGenerator(config, file_processor, save_as_completed=resumable)
     if rescore:
         _delete_scores(output_dir)
     else:

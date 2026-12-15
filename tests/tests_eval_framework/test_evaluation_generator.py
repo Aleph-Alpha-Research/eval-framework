@@ -192,6 +192,83 @@ def test_run_metric_calculators_retries_a_flaky_judge(tmp_path: Path, monkeypatc
     assert results[0].value == 1.0
 
 
+class _SignalsSecondResponseSaved(ResultsFileProcessor):
+    saved = threading.Event()
+
+    def append_metrics_results(self, results: list[Result]) -> None:
+        super().append_metrics_results(results)
+        if any(result.result_id == 1 for result in results):
+            _SignalsSecondResponseSaved.saved.set()
+
+
+class SlowFirstJudgeMetric(BaseLLMJudgeMetric):
+    """Judges the first response only once the second's result is saved."""
+
+    NAME = "SlowFirstJudge"
+    MAX_WORKERS = 2
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
+    def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
+        if response.result_id == 0:
+            assert _SignalsSecondResponseSaved.saved.wait(timeout=10), "the second result waited for the first"
+        return [MetricResult(metric_name=self.NAME, value=float(response.result_id), higher_is_better=True)]
+
+
+def test_save_as_completed_saves_a_result_while_an_earlier_one_is_computed(tmp_path: Path) -> None:
+    # Given a judge metric whose first response takes until the second's result is saved
+    _SignalsSecondResponseSaved.saved.clear()
+    config = _evaluator_with_metadata(tmp_path, llm_judge_class=MockLLM).config
+    processor = _SignalsSecondResponseSaved(tmp_path / "evaluator_test_output")
+    evaluator = EvaluationGenerator(config, processor, save_as_completed=True)
+    evaluator.metrics = [SlowFirstJudgeMetric()]
+
+    # When
+    results = evaluator._run_metric_calculators(_make_completions(2))  # type: ignore[arg-type]
+
+    # Then results.jsonl lists them as computed, and the results keep the responses' order
+    assert [result.result_id for result in processor.load_metrics_results()] == [1, 0]
+    assert [result.result_id for result in results] == [0, 1]
+
+
+class FailsFirstJudgeMetric(BaseLLMJudgeMetric):
+    """Fails on the first response, and counts the responses it judges."""
+
+    NAME = "FailsFirstJudge"
+    MAX_WORKERS = 2
+    lock = threading.Lock()
+    judged = 0
+
+    def names(self) -> list[tuple[str, str | None]]:
+        return [(self.NAME, None)]
+
+    def calculate(self, response: Completion, *, judge: BaseLLM | None = None) -> list[MetricResult]:
+        if response.result_id == 0:
+            raise RuntimeError("judge gone")
+        time.sleep(0.05)
+        with FailsFirstJudgeMetric.lock:
+            FailsFirstJudgeMetric.judged += 1
+        return [MetricResult(metric_name=self.NAME, value=1.0, higher_is_better=True)]
+
+
+def test_save_as_completed_stops_judging_once_a_judgment_fails(tmp_path: Path) -> None:
+    # Given a judge metric that fails on the first of many responses
+    FailsFirstJudgeMetric.judged = 0
+    config = _evaluator_with_metadata(tmp_path, llm_judge_class=MockLLM).config
+    evaluator = EvaluationGenerator(
+        config, ResultsFileProcessor(tmp_path / "evaluator_test_output"), save_as_completed=True
+    )
+    evaluator.metrics = [FailsFirstJudgeMetric()]
+
+    # When
+    with pytest.raises(RuntimeError, match="judge gone"):
+        evaluator._run_metric_calculators(_make_completions(40))  # type: ignore[arg-type]
+
+    # Then the responses not yet being judged are left alone
+    assert FailsFirstJudgeMetric.judged < 10
+
+
 def test_evaluator_run_completions(tmp_path: Path) -> None:
     llm = MockLLM()
 

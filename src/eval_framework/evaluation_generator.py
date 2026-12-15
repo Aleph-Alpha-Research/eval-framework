@@ -1,7 +1,7 @@
 import logging
 import math
-from collections.abc import Iterator
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import partial
 from typing import cast
 
@@ -25,8 +25,19 @@ logger = logging.getLogger(__name__)
 
 
 class EvaluationGenerator:
-    def __init__(self, config: EvalConfig | ScoringConfig, result_processor: ResultProcessor) -> None:
+    def __init__(
+        self,
+        config: EvalConfig | ScoringConfig,
+        result_processor: ResultProcessor,
+        *,
+        save_as_completed: bool = False,
+    ) -> None:
+        """`save_as_completed` saves a metric's results computed in parallel, e.g. an LLM judge's, as each
+        response's are computed rather than in the order of the responses, so a stop loses only those still being
+        computed. results.jsonl then lists them in the order they were computed; the scores are the same.
+        """
         logger.info("EvaluationGenerator initialized")
+        self.save_as_completed = save_as_completed
 
         # Kept as given, so an `EvalConfig` keeps its generation fields for callers reading them. Scoring reads
         # only the fields both classes have.
@@ -97,6 +108,32 @@ class EvaluationGenerator:
         if self.save_intermediate_results:
             self.result_processor.append_metrics_results(batch)
 
+    def _collect_as_completed(
+        self,
+        executor: ThreadPoolExecutor,
+        compute: Callable[[Completion | Loglikelihood], list[Result]],
+        pending: list[Completion | Loglikelihood],
+        results: list[Result],
+        desc: str,
+    ) -> None:
+        """Persist each response's results as soon as they are computed, and accumulate them in the responses'
+        order, so that the scores match a serial run. Main thread only, so no locking needed."""
+        futures = {executor.submit(compute, response): index for index, response in enumerate(pending)}
+        batches: dict[int, list[Result]] = {}
+        try:
+            for future in tqdm(as_completed(futures), total=len(futures), desc=desc, disable=get_disable_bar_flag()):
+                batch = future.result()
+                self._save(batch)
+                batches[futures[future]] = batch
+        except BaseException:
+            # Leaving the executor waits for every call submitted to it, so a scoring that fails or is stopped
+            # would wait for all those not yet started, whose results it no longer saves.
+            for future in futures:
+                future.cancel()
+            raise
+        for index in range(len(pending)):
+            results.extend(batches[index])
+
     def _run_metric_calculators(self, responses: list[Completion | Loglikelihood]) -> list[Result]:
         results: list[Result] = self.result_processor.load_metrics_results()
         llm_name = self.result_processor.load_metadata()["llm_name"]
@@ -132,10 +169,13 @@ class EvaluationGenerator:
 
             if metric.MAX_WORKERS > 1:
                 with ThreadPoolExecutor(max_workers=metric.MAX_WORKERS) as executor:
-                    # map yields in submission order, so results match a serial run.
-                    batches: Iterator[list[Result]] = executor.map(compute, pending)
-                    for batch in tqdm(batches, total=len(pending), desc=desc, disable=get_disable_bar_flag()):
-                        self._collect(batch, results)
+                    if self.save_as_completed:
+                        self._collect_as_completed(executor, compute, pending, results, desc)
+                    else:
+                        # map yields in submission order, so results match a serial run.
+                        batches: Iterator[list[Result]] = executor.map(compute, pending)
+                        for batch in tqdm(batches, total=len(pending), desc=desc, disable=get_disable_bar_flag()):
+                            self._collect(batch, results)
             else:
                 for response in tqdm(pending, desc=desc, disable=get_disable_bar_flag()):
                     self._collect(compute(response), results)

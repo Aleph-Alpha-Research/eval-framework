@@ -127,6 +127,10 @@ keeps it in `metadata.json`, as it always has), and a folder keeps the scores it
 another judge, delete its `results.jsonl` and `aggregated_results.json` first, or call `score` with `rescore=True`,
 which deletes them once the judge is known to suit the task.
 
+Running `main` or `score` again continues an interrupted run, and a stop loses only the batch of responses being
+generated. For runs that may be stopped at any time, e.g. on preemptible machines, pass `resumable=True` to both: an
+LLM judge's results are then saved as each comes in, so a stop also loses only the judge calls in flight.
+
 ## Citation
 
 If you use `eval-framework` in your research, please cite:
