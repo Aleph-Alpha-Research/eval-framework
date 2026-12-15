@@ -14,6 +14,13 @@
 
 ### Bug Fixes
 
+## [0.34.1](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.34.0...v0.34.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** update dependency transformers to &gt;=5.27.1,&lt;6 ([83bc15a](https://github.com/Aleph-Alpha-Research/eval-framework/commit/83bc15a8afbeaab329d499dbc9fbedd140514d3d))
+
 ## [0.34.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.33.0...v0.34.0) (2026-12-13)
 
 
