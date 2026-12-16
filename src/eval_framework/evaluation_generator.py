@@ -1,5 +1,4 @@
 import logging
-import math
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
@@ -22,6 +21,18 @@ from eval_framework.utils.constants import RED, RESET
 from eval_framework.utils.tqdm_handler import get_disable_bar_flag
 
 logger = logging.getLogger(__name__)
+
+
+def _standard_error_of_average(values: pd.DataFrame) -> float:
+    """Standard error of `Average`, the unweighted mean of the (key, subject) cell means."""
+    # `Average` skips cells without a value, so they do not count here either.
+    cells = values.dropna(subset="value").groupby(["key", "subject"])["value"].agg(["var", "count"])
+    if cells.empty:
+        return float("nan")
+    # The variance of a sum of independent means is the sum of their variances. Dividing that sum by n, the number
+    # of means, divides its standard error by n as well: sqrt(sum) / n, not sqrt(sum / n).
+    variance_of_means = cells["var"] / cells["count"]
+    return float(np.sqrt(variance_of_means.sum(skipna=False)) / len(cells))
 
 
 class EvaluationGenerator:
@@ -193,9 +204,6 @@ class EvaluationGenerator:
                 key_subject_mean_with_errors = data_subset_with_errors.groupby(["key", "subject"])["value"].mean()
                 aggregated_results[f"Average {metric} (including Errors)"] = float(key_subject_mean_with_errors.mean())
 
-            std_err_mean_sum_of_squares = 0.0
-            std_err_mean_num_subjects = 0
-
             for column in ["key", "subject"]:
                 if len(data_subset[column].unique()) > 1:
                     for name, _group in key_subject_mean.groupby([column]):
@@ -226,44 +234,14 @@ class EvaluationGenerator:
                             aggregated_results[f"Average {metric} (including Errors) - {name[0]}"] = value_with_errors
 
                         if not ("SequencePositions" in metric or "Bytes" in metric):
-                            # calculate standard error for selected  metrics
-                            group_key_subject_std = group_error_free.groupby(["key", "subject"]).std()
-                            std = float(group_key_subject_std[["value"]].mean()["value"])
-                            num_samples = len(group_error_free)
-
-                            if math.isnan(std) or num_samples == 0:
-                                aggregated_results[f"StdErr {metric} - {name[0]}"] = float("nan")
-                            else:
-                                aggregated_results[f"StdErr {metric} - {name[0]}"] = std / np.sqrt(num_samples)
-                            aggregated_results[f"NumSamples {metric} - {name[0]}"] = num_samples
-
-                            std_err_mean_sum_of_squares += std**2 / num_samples
-                            std_err_mean_num_subjects += 1
+                            aggregated_results[f"StdErr {metric} - {name[0]}"] = _standard_error_of_average(
+                                group_error_free
+                            )
+                            aggregated_results[f"NumSamples {metric} - {name[0]}"] = len(group_error_free)
 
             if not ("SequencePositions" in metric or "Bytes" in metric):
-                # calculate standard error for selected  metrics
-                if std_err_mean_num_subjects > 0:
-                    # calculate the standard error of the mean (SEM) for the aggregated results (eg. add in quadrature)
-                    # SEM = sqrt(sum(variance_i * n_i) / i)
-                    # where variance_i is the variance of each group and i is the number of groups
-                    # (the combined mean is also not weighted by the number of samples)
-                    if math.isnan(std):
-                        aggregated_results[f"StdErr {metric}"] = float("nan")
-                    else:
-                        aggregated_results[f"StdErr {metric}"] = np.sqrt(
-                            std_err_mean_sum_of_squares / std_err_mean_num_subjects
-                        )
-                    aggregated_results[f"NumSamples {metric}"] = len(data_subset_error_free)
-                else:
-                    # if there are no sub-groups to combine, calculate the SEM here directly
-                    key_subject_std = data_subset_error_free.groupby(["key", "subject"]).std()
-                    std = float(key_subject_std[["value"]].mean()["value"])
-                    num_samples = len(data_subset_error_free)
-                    if math.isnan(std) or num_samples == 0:
-                        aggregated_results[f"StdErr {metric}"] = float("nan")
-                    else:
-                        aggregated_results[f"StdErr {metric}"] = std / np.sqrt(num_samples)
-                    aggregated_results[f"NumSamples {metric}"] = num_samples
+                aggregated_results[f"StdErr {metric}"] = _standard_error_of_average(data_subset_error_free)
+                aggregated_results[f"NumSamples {metric}"] = len(data_subset_error_free)
 
         if (
             "Average Bytes" in aggregated_results
