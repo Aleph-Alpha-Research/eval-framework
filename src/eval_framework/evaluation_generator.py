@@ -194,7 +194,6 @@ class EvaluationGenerator:
                 aggregated_results[f"Average {metric} (including Errors)"] = float(key_subject_mean_with_errors.mean())
 
             std_err_mean_sum_of_squares = 0.0
-            std_err_mean_total_num_samples = 0.0
             std_err_mean_num_subjects = 0
 
             for column in ["key", "subject"]:
@@ -239,23 +238,22 @@ class EvaluationGenerator:
                             aggregated_results[f"NumSamples {metric} - {name[0]}"] = num_samples
 
                             std_err_mean_sum_of_squares += std**2 / num_samples
-                            std_err_mean_total_num_samples += num_samples
                             std_err_mean_num_subjects += 1
 
             if not ("SequencePositions" in metric or "Bytes" in metric):
                 # calculate standard error for selected  metrics
-                if std_err_mean_total_num_samples > 0:
+                if std_err_mean_num_subjects > 0:
                     # calculate the standard error of the mean (SEM) for the aggregated results (eg. add in quadrature)
                     # SEM = sqrt(sum(variance_i * n_i) / i)
                     # where variance_i is the variance of each group and i is the number of groups
                     # (the combined mean is also not weighted by the number of samples)
-                    if math.isnan(std) or std_err_mean_total_num_samples == 0:
+                    if math.isnan(std):
                         aggregated_results[f"StdErr {metric}"] = float("nan")
                     else:
                         aggregated_results[f"StdErr {metric}"] = np.sqrt(
                             std_err_mean_sum_of_squares / std_err_mean_num_subjects
                         )
-                    aggregated_results[f"NumSamples {metric}"] = std_err_mean_total_num_samples
+                    aggregated_results[f"NumSamples {metric}"] = len(data_subset_error_free)
                 else:
                     # if there are no sub-groups to combine, calculate the SEM here directly
                     key_subject_std = data_subset_error_free.groupby(["key", "subject"]).std()
