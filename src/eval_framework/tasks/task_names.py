@@ -5,7 +5,6 @@ from eval_framework.benchmarks.bigcodebench import BIGCODEBENCH_BENCHMARKS
 from eval_framework.benchmarks.copa import COPA_BENCHMARKS
 from eval_framework.benchmarks.csqa import CSQA_BENCHMARKS
 from eval_framework.benchmarks.csqa_ellamind import CSQA_ELLAMIND_BENCHMARKS
-from eval_framework.benchmarks.drop import DROP_BENCHMARKS
 from eval_framework.benchmarks.global_mmlu import GLOBAL_MMLU_BENCHMARKS
 from eval_framework.benchmarks.goldenswag import GOLDENSWAG_BENCHMARKS
 from eval_framework.benchmarks.gpqa import GPQA_BENCHMARKS
@@ -75,7 +74,6 @@ def register_all_tasks(registry: Registry | None = None) -> None:
     register_squad_tasks(registry=registry)
     register_winogrande_tasks(registry=registry)
     register_csqa_tasks(registry=registry)
-    register_drop_tasks(registry=registry)
     register_naturalqs_open_tasks(registry=registry)
     register_social_iqa_tasks(registry=registry)
     register_arc_ellamind_tasks(registry=registry)
@@ -239,12 +237,6 @@ def register_winogrande_tasks(registry: Registry) -> None:
 def register_csqa_tasks(registry: Registry) -> None:
     """Register csqa benchmark tasks."""
     for benchmark in CSQA_BENCHMARKS:
-        registry.add(benchmark)
-
-
-def register_drop_tasks(registry: Registry) -> None:
-    """Register drop benchmark tasks (composed: DropCompletion_OLMES, DropMC_OLMES)."""
-    for benchmark in DROP_BENCHMARKS:
         registry.add(benchmark)
 
 
