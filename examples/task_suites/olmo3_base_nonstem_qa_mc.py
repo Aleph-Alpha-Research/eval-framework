@@ -70,11 +70,10 @@ _MMLU_OTHER = TaskSuite(
 _CSQA = TaskSuite(name="csqa_mc_xlarge", tasks="CSQA_Tau_EN_MC_OLMES", num_fewshot=5)
 _PIQA = TaskSuite(name="piqa_mc_xlarge", tasks="PIQA_OLMES", num_fewshot=5)
 _SOCIALIQA = TaskSuite(name="socialiqa_mc_xlarge", tasks="SIQA_AllenAI_EN_MC_OLMES", num_fewshot=5)
-_DROP_MC = TaskSuite(name="drop_mc_gen2mc_xlarge", tasks="DropMC_OLMES", num_fewshot=5)
 _NQ_MC = TaskSuite(name="naturalqs_mc_gen2mc_xlarge", tasks="NaturalQsOpenMC_OLMES", num_fewshot=5)
 
 _METRIC = "Average Accuracy Loglikelihood"
-_ALL_TASKS = [_MMLU_HUM, _MMLU_SOC, _MMLU_OTHER, _CSQA, _PIQA, _SOCIALIQA, _DROP_MC, _NQ_MC]
+_ALL_TASKS = [_MMLU_HUM, _MMLU_SOC, _MMLU_OTHER, _CSQA, _PIQA, _SOCIALIQA, _NQ_MC]
 
 suite = TaskSuite(
     name="olmo3_base_nonstem_qa_mc",
