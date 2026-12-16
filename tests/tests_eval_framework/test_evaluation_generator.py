@@ -410,16 +410,17 @@ def test_aggregate_results(tmp_path: Path) -> None:
             "NumSamples metric1 - key1": 4,
             "StdErr metric1 - key2": math.sqrt(0.5 / 2 + 0.5 / 1) / 2,
             "NumSamples metric1 - key2": 4,
-            # The keys of the 3 samples of subject1 average to 2.75, 1.75 and 2: variance 13 / 48. The last sample
-            # has no key2 value, the case that the shortcut in `_standard_error_of_average` weights wrongly.
-            "StdErr metric1 - subject1": math.sqrt(13 / 48 / 3),
+            # subject1 has 3 samples, and the last has no key2 value. Each row counts by its distance from the mean of
+            # its cell (3 for key1, 1 for key2), and the 2 rows of key2 carry the weight of 3 samples, 1.5 each:
+            # 2 - 0.75, -1 + 0.75 and -1 have variance 21 / 16.
+            "StdErr metric1 - subject1": math.sqrt(21 / 16 / 3) / 2,
             "NumSamples metric1 - subject1": 6,
             "StdErr metric1 - subject2": float(
                 "nan"
             ),  # NaN appear, cannot compute the std of only one value (division by N-1)
             "NumSamples metric1 - subject2": 2,
-            # subject2 has one sample and borrows the variance 13 / 48 of subject1
-            "StdErr metric1": math.sqrt(13 / 48 / 3 + 13 / 48 / 1) / 2,
+            # subject2 has one sample and borrows the variance 21 / 16 of subject1
+            "StdErr metric1": math.sqrt(21 / 16 / 3 + 21 / 16 / 1) / 4,
             "NumSamples metric1": 8,
             "StdErr metric2 - subject1": 0,
             "NumSamples metric2 - subject1": 2,
@@ -585,7 +586,6 @@ def test_std_err_of_one_hot_keys_is_zero(tmp_path: Path, subjects: tuple[str, ..
     assert aggregated["StdErr m"] == pytest.approx(0.0, abs=1e-12)
 
 
-@pytest.mark.xfail(strict=True, reason="shortcut in _standard_error_of_average: a sample that lacks a row")
 def test_std_err_when_a_sample_lacks_a_row(tmp_path: Path) -> None:
     """Each key is constant (0 and 10), so `Average` is 5 whatever is sampled: StdErr 0.
 
@@ -598,6 +598,18 @@ def test_std_err_when_a_sample_lacks_a_row(tmp_path: Path) -> None:
 
     assert aggregated["Average m"] == pytest.approx(5.0)
     assert aggregated["StdErr m"] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_std_err_when_a_key_lacks_rows(tmp_path: Path) -> None:
+    """k2 repeats k1 but has only the first two of four samples, so these two weigh three times the others.
+
+    `Average` = ((x0 + x1 + x2 + x3) / 4 + (x0 + x1) / 2) / 2 = 3/8 * (x0 + x1) + 1/8 * (x2 + x3).
+    With the variance 4/3 of the scores (0, 2, 0, 2), its variance is (2 * 9/64 + 2 * 1/64) * 4/3 = 5/12.
+    """
+    rows = [("a", "k1", sample_id, value) for sample_id, value in enumerate([0.0, 2.0, 0.0, 2.0])]
+    rows += [("a", "k2", sample_id, value) for sample_id, value in ZERO_AND_TWO]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(math.sqrt(5 / 12))
 
 
 def test_aggregate_results_with_aggregators(tmp_path: Path) -> None:

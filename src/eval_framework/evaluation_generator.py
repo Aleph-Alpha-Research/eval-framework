@@ -25,11 +25,15 @@ logger = logging.getLogger(__name__)
 
 def _standard_error_of_average(values: pd.DataFrame) -> float:
     """Standard error of `Average`, the unweighted mean of the (key, subject) cell means."""
+    rows = values.dropna(subset="value")
+    cells = rows.groupby(["key", "subject"])["value"]
+    # Each row counts by its distance from the mean of its own cell, so the gap between two cell means is never
+    # counted as noise. The weight is 1 when each sample has one row in the cell; it corrects for repeats and lost rows.
+    weight = rows.groupby("subject")["sample_id"].transform("nunique") / cells.transform("count")
+    deviations = (rows["value"] - cells.transform("mean")) * weight
     # Rows with the same subject and sample_id score one sample: one row per key, per repeat, or per metric class
-    # that emits the same metric name. They move together, so they are averaged first and each sample counts once.
-    # shortcut: exact only when all samples of a subject have the same rows. A sample that lost a key or a repeat
-    # to a scoring error gets the wrong weight; upgrade to a per-row linearization when that matters.
-    samples = values.dropna(subset="value").groupby(["subject", "sample_id"])["value"].mean()
+    # that emits the same metric name. They move together, so they are added first and each sample counts once.
+    samples = deviations.groupby([rows["subject"], rows["sample_id"]]).sum()
     subjects = samples.groupby("subject").agg(["var", "count"])
     measured = subjects[subjects["count"] > 1]
     if measured.empty:
@@ -43,7 +47,7 @@ def _standard_error_of_average(values: pd.DataFrame) -> float:
     # of means, divides its standard error by n as well: sqrt(sum) / n, not sqrt(sum / n).
     variance_of_means = variance / subjects["count"]
     # skipna=False: a subject with an infinite value has no variance, and the StdErr must stay undefined with it.
-    return float(np.sqrt(variance_of_means.sum(skipna=False)) / len(subjects))
+    return float(np.sqrt(variance_of_means.sum(skipna=False)) / cells.ngroups)
 
 
 class EvaluationGenerator:
