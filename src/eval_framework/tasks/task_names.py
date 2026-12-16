@@ -2,6 +2,7 @@ from eval_framework.benchmarks.arc import ARC_BENCHMARKS
 from eval_framework.benchmarks.arc_de import ARC_DE_BENCHMARK
 from eval_framework.benchmarks.arc_ellamind import ARC_ELLAMIND_BENCHMARKS
 from eval_framework.benchmarks.bigcodebench import BIGCODEBENCH_BENCHMARKS
+from eval_framework.benchmarks.category_theory import CATEGORY_THEORY_BENCHMARKS
 from eval_framework.benchmarks.copa import COPA_BENCHMARKS
 from eval_framework.benchmarks.csqa import CSQA_BENCHMARKS
 from eval_framework.benchmarks.csqa_ellamind import CSQA_ELLAMIND_BENCHMARKS
@@ -54,6 +55,7 @@ def register_all_tasks(registry: Registry | None = None) -> None:
     register_arc_tasks(registry=registry)
     register_arc_de_tasks(registry=registry)
     register_bigcodebench_tasks(registry=registry)
+    register_category_theory_tasks(registry=registry)
     register_copa_tasks(registry=registry)
     register_goldenswag_tasks(registry=registry)
     register_gpqa_tasks(registry=registry)
@@ -168,6 +170,12 @@ def register_lexam_tasks(registry: Registry) -> None:
 def register_bigcodebench_tasks(registry: Registry) -> None:
     """Register bigcodebench benchmark tasks."""
     for benchmark in BIGCODEBENCH_BENCHMARKS:
+        registry.add(benchmark)
+
+
+def register_category_theory_tasks(registry: Registry) -> None:
+    """Register category_theory benchmark tasks."""
+    for benchmark in CATEGORY_THEORY_BENCHMARKS:
         registry.add(benchmark)
 
 
