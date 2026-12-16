@@ -74,7 +74,7 @@ docs = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.13.14,<0.13.15"]
+requires = ["uv_build>=0.13.15,<0.13.16"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
