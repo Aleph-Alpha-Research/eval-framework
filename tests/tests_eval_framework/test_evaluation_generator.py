@@ -405,9 +405,10 @@ def test_aggregate_results(tmp_path: Path) -> None:
             "ErrorFreeRatio metric3": 1.0,
             "ErrorFreeRatio metric3 - subject1": 1.0,
             "ErrorFreeRatio metric3 - subject2": 1.0,
-            "StdErr metric1 - key1": float("nan"),  # subject2 has one value per key: no variance
+            # subject2 has one value per key and borrows the variance of subject1: 3 for key1, 0.5 for key2
+            "StdErr metric1 - key1": math.sqrt(3 / 3 + 3 / 1) / 2,
             "NumSamples metric1 - key1": 4,
-            "StdErr metric1 - key2": float("nan"),
+            "StdErr metric1 - key2": math.sqrt(0.5 / 2 + 0.5 / 1) / 2,
             "NumSamples metric1 - key2": 4,
             # The keys of the 3 samples of subject1 average to 2.75, 1.75 and 2: variance 13 / 48. The last sample
             # has no key2 value, the case that the shortcut in `_standard_error_of_average` weights wrongly.
@@ -417,7 +418,8 @@ def test_aggregate_results(tmp_path: Path) -> None:
                 "nan"
             ),  # NaN appear, cannot compute the std of only one value (division by N-1)
             "NumSamples metric1 - subject2": 2,
-            "StdErr metric1": float("nan"),
+            # subject2 has one sample and borrows the variance 13 / 48 of subject1
+            "StdErr metric1": math.sqrt(13 / 48 / 3 + 13 / 48 / 1) / 2,
             "NumSamples metric1": 8,
             "StdErr metric2 - subject1": 0,
             "NumSamples metric2 - subject1": 2,
@@ -493,6 +495,45 @@ def test_num_samples_counts_each_row_once(tmp_path: Path) -> None:
     assert aggregated["NumSamples m"] == 8
     assert aggregated["NumSamples m - k1"] == 4
     assert aggregated["NumSamples m - a"] == 4
+
+
+def test_std_err_survives_a_subject_with_one_sample(tmp_path: Path) -> None:
+    """One value has no variance of its own, so subject b borrows the variance 2 of subject a.
+
+    Variance of the mean: 2 / 2 for a, 2 / 1 for b. StdErr = sqrt(1 + 2) / 2.
+    """
+    rows = [("a", None, sample_id, value) for sample_id, value in ZERO_AND_TWO] + [("b", None, 0, 1.0)]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(math.sqrt(3) / 2)
+
+
+def test_std_err_borrows_the_pooled_variance(tmp_path: Path) -> None:
+    """The borrowed variance weights each subject by its samples minus one: (1 * 2 + 3 * 4/3) / 4 = 1.5.
+
+    Subject a has variance 2 over 2 samples, b has 4/3 over 4, and c has one sample. A plain mean of 2 and 4/3
+    would give 5/3. Variance of the mean: 2 / 2 for a, (4/3) / 4 for b, 1.5 / 1 for c.
+    """
+    rows = [("a", None, sample_id, value) for sample_id, value in ZERO_AND_TWO]
+    rows += [("b", None, sample_id, value) for sample_id, value in enumerate([0.0, 2.0, 0.0, 2.0])]
+    rows += [("c", None, 0, 1.0)]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(math.sqrt(1 + 1 / 3 + 1.5) / 3)
+
+
+def test_std_err_is_nan_when_no_subject_has_two_samples(tmp_path: Path) -> None:
+    """Without two samples in any subject there is no variance to borrow."""
+    rows = [("a", None, 0, 0.0), ("b", None, 0, 2.0)]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(float("nan"), nan_ok=True)
+
+
+def test_std_err_is_nan_when_the_average_is_infinite(tmp_path: Path) -> None:
+    """An infinite value has no finite variance; it must not be replaced by a borrowed one."""
+    rows = [("a", None, 0, 0.0), ("a", None, 1, math.inf)] + [("b", None, i, v) for i, v in ZERO_AND_TWO]
+    aggregated = _aggregate_metric(tmp_path, rows)
+
+    assert aggregated["Average m"] == math.inf
+    assert aggregated["StdErr m"] == pytest.approx(float("nan"), nan_ok=True)
 
 
 # Rows that share a subject and a sample_id come from one sample and move together.

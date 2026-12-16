@@ -31,11 +31,18 @@ def _standard_error_of_average(values: pd.DataFrame) -> float:
     # to a scoring error gets the wrong weight; upgrade to a per-row linearization when that matters.
     samples = values.dropna(subset="value").groupby(["subject", "sample_id"])["value"].mean()
     subjects = samples.groupby("subject").agg(["var", "count"])
-    if subjects.empty:
+    measured = subjects[subjects["count"] > 1]
+    if measured.empty:
         return float("nan")
+    # A subject with one sample has no variance of its own. Leaving it out would count it as certain, and its NaN
+    # would void the StdErr of all other subjects, so it borrows the pooled variance of the subjects that have one.
+    degrees_of_freedom = measured["count"] - 1
+    pooled_variance = (degrees_of_freedom * measured["var"]).sum() / degrees_of_freedom.sum()
+    variance = subjects["var"].where(subjects["count"] > 1, pooled_variance)
     # The variance of a sum of independent means is the sum of their variances. Dividing that sum by n, the number
     # of means, divides its standard error by n as well: sqrt(sum) / n, not sqrt(sum / n).
-    variance_of_means = subjects["var"] / subjects["count"]
+    variance_of_means = variance / subjects["count"]
+    # skipna=False: a subject with an infinite value has no variance, and the StdErr must stay undefined with it.
     return float(np.sqrt(variance_of_means.sum(skipna=False)) / len(subjects))
 
 
