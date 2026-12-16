@@ -1,6 +1,7 @@
 import math
 import threading
 import time
+from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -347,10 +348,14 @@ def test_aggregate_results(tmp_path: Path) -> None:
     ]
 
     results = []
+    rows_of_cell: Counter[tuple[str, str, str | None]] = Counter()
     for subject, metric_name, key, value, error in responses:
+        # As in a real run, the n-th row of a (subject, metric, key) cell scores the n-th sample of the subject.
+        sample_id = rows_of_cell[subject, metric_name, key]
+        rows_of_cell[subject, metric_name, key] += 1
         results.append(
             Result(
-                sample_id=0,
+                sample_id=sample_id,
                 result_id=0,
                 metric_name=metric_name,
                 num_fewshot=0,
@@ -404,8 +409,9 @@ def test_aggregate_results(tmp_path: Path) -> None:
             "NumSamples metric1 - key1": 4,
             "StdErr metric1 - key2": float("nan"),
             "NumSamples metric1 - key2": 4,
-            # key1 (5, 2, 2) has variance 3, key2 (0.5, 1.5) has variance 0.5; mean of these 2 cell means
-            "StdErr metric1 - subject1": math.sqrt(3 / 3 + 0.5 / 2) / 2,
+            # The keys of the 3 samples of subject1 average to 2.75, 1.75 and 2: variance 13 / 48. The last sample
+            # has no key2 value, the case that the shortcut in `_standard_error_of_average` weights wrongly.
+            "StdErr metric1 - subject1": math.sqrt(13 / 48 / 3),
             "NumSamples metric1 - subject1": 6,
             "StdErr metric1 - subject2": float(
                 "nan"
@@ -487,6 +493,70 @@ def test_num_samples_counts_each_row_once(tmp_path: Path) -> None:
     assert aggregated["NumSamples m"] == 8
     assert aggregated["NumSamples m - k1"] == 4
     assert aggregated["NumSamples m - a"] == 4
+
+
+# Rows that share a subject and a sample_id come from one sample and move together.
+
+
+@pytest.mark.parametrize(
+    "copies", [2, 3], ids=["BitsPerByte emitted by two metric classes (#1337)", "three repeats of each sample"]
+)
+def test_std_err_ignores_copies_of_a_sample(tmp_path: Path, copies: int) -> None:
+    """Scoring a sample several times adds rows, not samples: StdErr stays sqrt(2) / 2 as for two subjects."""
+    rows = [
+        (subject, None, sample_id, value)
+        for subject in ("a", "b")
+        for sample_id, value in ZERO_AND_TWO
+        for _ in range(copies)
+    ]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(math.sqrt(2) / 2)
+
+
+def test_std_err_ignores_a_key_that_repeats_another(tmp_path: Path) -> None:
+    """A second key with the same values says nothing new: StdErr stays sqrt(3) / 3 as for three subjects.
+
+    Three subjects, because with two keys and two subjects the old formula is right by accident.
+    """
+    rows = [
+        (subject, key, sample_id, value)
+        for subject in ("a", "b", "c")
+        for key in ("k1", "k2")
+        for sample_id, value in ZERO_AND_TWO
+    ]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(math.sqrt(3) / 3)
+
+
+@pytest.mark.parametrize("subjects", [("a",), ("a", "b")], ids=["one subject", "two subjects"])
+def test_std_err_of_one_hot_keys_is_zero(tmp_path: Path, subjects: tuple[str, ...]) -> None:
+    """Each sample is 1 on exactly one key (like FinishReason), so `Average` is 1/3 whatever the model does."""
+    keys = ("stop", "length", "repetition")
+    rows = [
+        (subject, key, sample_id, float(key == keys[sample_id % 2]))
+        for subject in subjects
+        for sample_id in range(3)
+        for key in keys
+    ]
+    aggregated = _aggregate_metric(tmp_path, rows)
+
+    assert aggregated["Average m"] == pytest.approx(1 / 3)
+    assert aggregated["StdErr m"] == pytest.approx(0.0, abs=1e-12)
+
+
+@pytest.mark.xfail(strict=True, reason="shortcut in _standard_error_of_average: a sample that lacks a row")
+def test_std_err_when_a_sample_lacks_a_row(tmp_path: Path) -> None:
+    """Each key is constant (0 and 10), so `Average` is 5 whatever is sampled: StdErr 0.
+
+    Sample 2 lost its k2 row to a scoring error, so its rows average to 0 and those of the others to 5.
+    That gap is the difference between the keys, not noise between samples.
+    """
+    rows = [("a", "k1", sample_id, 0.0) for sample_id in range(3)]
+    rows += [("a", "k2", sample_id, 10.0) for sample_id in range(2)]
+    aggregated = _aggregate_metric(tmp_path, rows)
+
+    assert aggregated["Average m"] == pytest.approx(5.0)
+    assert aggregated["StdErr m"] == pytest.approx(0.0, abs=1e-12)
 
 
 def test_aggregate_results_with_aggregators(tmp_path: Path) -> None:
