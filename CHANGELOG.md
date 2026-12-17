@@ -14,6 +14,23 @@
 
 ### Bug Fixes
 
+## [0.35.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.34.1...v0.35.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* benchmarks DropCompletion_OLMES and DropMC_OLMES removed
+
+### Features
+
+* benchmarks DropCompletion_OLMES and DropMC_OLMES removed ([a2d3943](https://github.com/Aleph-Alpha-Research/eval-framework/commit/a2d3943b5f609d74b70f6cb54edd3b6f5f02f04d))
+
+
+### Bug Fixes
+
+* **deps:** update dependency openai to &gt;=3.67.0,&lt;4 ([4dc7203](https://github.com/Aleph-Alpha-Research/eval-framework/commit/4dc7203c3fef901bc409531ee07c3eab920fb6ce))
+* **deps:** update dependency openai to &gt;=3.68.0,&lt;4 ([19073e1](https://github.com/Aleph-Alpha-Research/eval-framework/commit/19073e1cad5bcd8d00c2de2bc0c8b4b24240f9a0))
+
 ## [0.34.1](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.34.0...v0.34.1) (2026-12-15)
 
 
