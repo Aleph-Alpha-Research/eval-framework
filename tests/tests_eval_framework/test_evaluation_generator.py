@@ -1,5 +1,7 @@
 import threading
 import time
+from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -358,10 +360,14 @@ def test_aggregate_results(tmp_path: Path) -> None:
     ]
 
     results = []
+    rows_of_cell: Counter[tuple[str, str, str | None]] = Counter()
     for subject, metric_name, key, value, error in responses:
+        # As in a real run, the n-th row of a (subject, metric, key) cell scores the n-th sample of the subject.
+        sample_id = rows_of_cell[subject, metric_name, key]
+        rows_of_cell[subject, metric_name, key] += 1
         results.append(
             Result(
-                sample_id=0,
+                sample_id=sample_id,
                 result_id=0,
                 metric_name=metric_name,
                 num_fewshot=0,
@@ -414,21 +420,21 @@ def test_aggregate_results(tmp_path: Path) -> None:
             "StdErr metric1 - key1": 0.8660254037844386,
             "NumSamples metric1 - key1": 4,
             "StdErr metric1 - key2": 0.3535533905932738,
-            "NumSamples metric1 - key2": 4,
+            "NumSamples metric1 - key2": 3,
             "StdErr metric1 - subject1": 0.4978909578906802,
-            "NumSamples metric1 - subject1": 6,
+            "NumSamples metric1 - subject1": 3,
             "StdErr metric1 - subject2": float(
                 "nan"
             ),  # NaN appear, cannot compute the std of only one value (division by N-1)
-            "NumSamples metric1 - subject2": 2,
+            "NumSamples metric1 - subject2": 1,
             "StdErr metric1": float("nan"),
-            "NumSamples metric1": 16,
+            "NumSamples metric1": 4,
             "StdErr metric2 - subject1": 0,
             "NumSamples metric2 - subject1": 2,
             "StdErr metric2 - subject2": float("nan"),
-            "NumSamples metric2 - subject2": 1,
+            "NumSamples metric2 - subject2": 0,
             "StdErr metric2": float("nan"),
-            "NumSamples metric2": 3,
+            "NumSamples metric2": 2,
             "StdErr metric3 - subject1": float("nan"),
             "NumSamples metric3 - subject1": 1,
             "StdErr metric3 - subject2": float("nan"),
@@ -438,6 +444,49 @@ def test_aggregate_results(tmp_path: Path) -> None:
         },
         nan_ok=True,
     )
+
+
+def _aggregate_metric(tmp_path: Path, rows: Sequence[tuple[str, str | None, int, float]]) -> dict[str, float | None]:
+    """Aggregate rows of (subject, key, sample_id, value) that all belong to one metric named "m"."""
+    config = EvalConfig(output_dir=tmp_path, task_name="HumanEval_OLMES", llm_class=MockLLM)
+    evaluator = EvaluationGenerator(config, ResultsFileProcessor(tmp_path))
+    results = [
+        Result(
+            sample_id=sample_id,
+            result_id=result_id,
+            metric_name="m",
+            num_fewshot=0,
+            key=key,
+            subject=subject,
+            llm_name="llm_name",
+            task_name="task_name",
+            metric_class_name="m",
+            value=value,
+            higher_is_better=True,
+        )
+        for result_id, (subject, key, sample_id, value) in enumerate(rows)
+    ]
+    return evaluator._aggregate_results(results)
+
+
+# The StdErr tests below share one building block, so every expected value can be checked by hand:
+# a subject whose two samples score 0 and 2 has mean 1 and variance 2, so the variance of its mean is 2 / 2 = 1.
+ZERO_AND_TWO = ((0, 0.0), (1, 2.0))
+
+
+def test_num_samples_counts_each_sample_once(tmp_path: Path) -> None:
+    """Two subjects with two samples each are 4 samples, although their two keys make 8 rows."""
+    rows = [
+        (subject, key, sample_id, value)
+        for subject in ("a", "b")
+        for key in ("k1", "k2")
+        for sample_id, value in ZERO_AND_TWO
+    ]
+    aggregated = _aggregate_metric(tmp_path, rows)
+
+    assert aggregated["NumSamples m"] == 4
+    assert aggregated["NumSamples m - k1"] == 4
+    assert aggregated["NumSamples m - a"] == 2
 
 
 def test_aggregate_results_with_aggregators(tmp_path: Path) -> None:
