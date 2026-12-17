@@ -3,11 +3,22 @@ import tempfile
 from collections.abc import Iterator
 from unittest.mock import MagicMock, patch
 
+import docker
 import llm_sandbox
 import pytest
+from docker.errors import NotFound
+from llm_sandbox.data import ConsoleOutput
 
 import eval_framework.metrics.completion.code_execution.sandbox as sandbox_module
-from eval_framework.metrics.completion.code_execution.sandbox import get_or_create_pool, run_python_code
+from eval_framework.metrics.completion.code_execution.sandbox import (
+    CustomLangConfig,
+    SandboxSetupError,
+    execute_in_custom_image,
+    get_or_create_pool,
+    run_python_code,
+)
+
+SHELL = CustomLangConfig(image="bash:5.2", file_ext="sh", commands=["bash {code_file}"])
 
 
 class TestGetOrCreatePool:
@@ -142,3 +153,77 @@ def test_run_python_code_with_packages() -> None:
     output = run_python_code("import pytest\nprint(pytest.__name__)", image="python:3.13-slim", packages=["pytest"])
     assert "ModuleNotFoundError" not in output
     assert "pytest" in output
+
+
+def test_container_is_reused_after_a_clean_run() -> None:
+    # GIVEN a run that ended normally (a container's hostname is its id)
+    _, first = execute_in_custom_image("hostname", SHELL, timeout=30)
+    # WHEN running again
+    _, second = execute_in_custom_image("hostname", SHELL, timeout=30)
+    # THEN it runs in the same container
+    assert first == second
+
+
+def test_shell_timeout_does_not_leak_into_the_next_run() -> None:
+    # GIVEN code that hangs in a command substitution, which outlives the shell that started it
+    _, container_id = execute_in_custom_image("hostname", SHELL, timeout=30)
+    success, output = execute_in_custom_image("x=$(while :; do :; done)", SHELL, timeout=2)
+    assert not success
+    assert "timed out" in output
+    # WHEN running the next code
+    success, next_container_id = execute_in_custom_image("hostname", SHELL, timeout=30)
+    # THEN it gets a new container, and the old one is gone with everything that was running in it
+    assert success
+    assert next_container_id != container_id
+    with pytest.raises(NotFound):
+        docker.from_env().containers.get(container_id.strip())
+
+
+def test_python_timeout_does_not_leak_into_the_next_run() -> None:
+    # GIVEN code that hangs
+    hostname = "import socket; print(socket.gethostname())"
+    container_id = run_python_code(hostname, image="python:3.13-slim")
+    with pytest.raises(llm_sandbox.exceptions.SandboxTimeoutError):
+        run_python_code("while True: pass", image="python:3.13-slim", timeout=2)
+    # WHEN running the next code
+    next_container_id = run_python_code(hostname, image="python:3.13-slim")
+    # THEN it gets a new container, and the old one is gone with everything that was running in it
+    assert next_container_id != container_id
+    with pytest.raises(NotFound):
+        docker.from_env().containers.get(container_id)
+
+
+def test_code_left_running_without_a_timeout_does_not_leak_into_the_next_run() -> None:
+    # GIVEN code that ends normally but leaves a process running
+    success, container_id = execute_in_custom_image("sleep 300 >/dev/null 2>&1 & hostname", SHELL, timeout=30)
+    assert success
+    # WHEN running the next code
+    _, next_container_id = execute_in_custom_image("hostname", SHELL, timeout=30)
+    # THEN it gets a new container
+    assert next_container_id != container_id
+
+
+def test_container_is_reused_when_its_main_process_starts_another_one() -> None:
+    # GIVEN a container whose main process (jshell) starts a second one shortly after the container
+    java = CustomLangConfig(image="ghcr.io/vndee/sandbox-java-11-bullseye", file_ext="sh", commands=["sh {code_file}"])
+    _, container_id = execute_in_custom_image("sleep 4; hostname", java, timeout=30)
+    # WHEN running the next code
+    _, next_container_id = execute_in_custom_image("hostname", java, timeout=30)
+    # THEN it runs in the same container
+    assert next_container_id == container_id
+
+
+def test_run_fails_with_the_reason_when_the_container_is_broken() -> None:
+    # GIVEN a sandbox in which creating a directory fails
+    session = MagicMock()
+    session.__enter__.return_value = session
+    session.__exit__.return_value = False
+    session.execute_command.return_value = ConsoleOutput(exit_code=137, stderr="Killed")
+    with (
+        patch.object(sandbox_module, "get_or_create_pool"),
+        patch.object(sandbox_module, "SandboxSession", return_value=session),
+        # WHEN running code
+        # THEN it fails with the reason
+        pytest.raises(SandboxSetupError, match="137.*Killed"),
+    ):
+        execute_in_custom_image("echo ok", SHELL, timeout=30)
