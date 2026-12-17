@@ -422,8 +422,10 @@ def test_aggregate_results(tmp_path: Path) -> None:
             "NumSamples metric1 - key1": 4,
             "StdErr metric1 - key2": float("nan"),
             "NumSamples metric1 - key2": 3,
-            # key1 (5, 2, 2) has variance 3, key2 (0.5, 1.5) has variance 0.5; mean of these 2 cell means
-            "StdErr metric1 - subject1": math.sqrt(3 / 3 + 0.5 / 2) / 2,
+            # subject1 has 3 samples, and the last has no key2 value. Each row counts by its distance from the mean of
+            # its cell (3 for key1, 1 for key2), and the 2 rows of key2 carry the weight of 3 samples, 1.5 each:
+            # 2 - 0.75, -1 + 0.75 and -1 have variance 21 / 16.
+            "StdErr metric1 - subject1": math.sqrt(21 / 16 / 3) / 2,
             "NumSamples metric1 - subject1": 3,
             "StdErr metric1 - subject2": float(
                 "nan"
@@ -505,6 +507,81 @@ def test_num_samples_counts_each_sample_once(tmp_path: Path) -> None:
     assert aggregated["NumSamples m"] == 4
     assert aggregated["NumSamples m - k1"] == 4
     assert aggregated["NumSamples m - a"] == 2
+
+
+# Rows that share a subject and a sample_id come from one sample and move together.
+
+
+@pytest.mark.parametrize(
+    "copies", [2, 3], ids=["BitsPerByte emitted by two metric classes (#1337)", "three repeats of each sample"]
+)
+def test_std_err_ignores_copies_of_a_sample(tmp_path: Path, copies: int) -> None:
+    """Scoring a sample several times adds rows, not samples: StdErr stays sqrt(2) / 2 as for two subjects."""
+    rows = [
+        (subject, None, sample_id, value)
+        for subject in ("a", "b")
+        for sample_id, value in ZERO_AND_TWO
+        for _ in range(copies)
+    ]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(math.sqrt(2) / 2)
+
+
+def test_std_err_ignores_a_key_that_repeats_another(tmp_path: Path) -> None:
+    """A second key with the same values says nothing new: StdErr stays sqrt(3) / 3 as for three subjects.
+
+    Three subjects, because with two keys and two subjects the old formula is right by accident.
+    """
+    rows = [
+        (subject, key, sample_id, value)
+        for subject in ("a", "b", "c")
+        for key in ("k1", "k2")
+        for sample_id, value in ZERO_AND_TWO
+    ]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(math.sqrt(3) / 3)
+
+
+@pytest.mark.parametrize("subjects", [("a",), ("a", "b")], ids=["one subject", "two subjects"])
+def test_std_err_of_one_hot_keys_is_zero(tmp_path: Path, subjects: tuple[str, ...]) -> None:
+    """Each sample is 1 on exactly one key (like FinishReason), so `Average` is 1/3 whatever the model does."""
+    keys = ("stop", "length", "repetition")
+    rows = [
+        (subject, key, sample_id, float(key == keys[sample_id % 2]))
+        for subject in subjects
+        for sample_id in range(3)
+        for key in keys
+    ]
+    aggregated = _aggregate_metric(tmp_path, rows)
+
+    assert aggregated["Average m"] == pytest.approx(1 / 3)
+    assert aggregated["StdErr m"] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_std_err_when_a_sample_lacks_a_row(tmp_path: Path) -> None:
+    """Each key is constant (0 and 10), so `Average` is 5 whatever is sampled: StdErr 0.
+
+    Sample 2 lost its k2 row to a scoring error, so its rows average to 0 and those of the others to 5.
+    That gap is the difference between the keys, not noise between samples.
+    """
+    rows = [("a", "k1", sample_id, 0.0) for sample_id in range(3)]
+    rows += [("a", "k2", sample_id, 10.0) for sample_id in range(2)]
+    aggregated = _aggregate_metric(tmp_path, rows)
+
+    assert aggregated["Average m"] == pytest.approx(5.0)
+    assert aggregated["StdErr m"] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_std_err_when_a_key_lacks_rows(tmp_path: Path) -> None:
+    """k2 repeats k1 but has only the first two of four samples, so these two weigh three times the others.
+
+    `Average` = ((x0 + x1 + x2 + x3) / 4 + (x0 + x1) / 2) / 2 = 3/8 * (x0 + x1) + 1/8 * (x2 + x3).
+    With the variance 4/3 of the scores (0, 2, 0, 2), its variance is (2 * 9/64 + 2 * 1/64) * 4/3 = 5/12.
+    """
+    rows = [("a", "k1", sample_id, value) for sample_id, value in enumerate([0.0, 2.0, 0.0, 2.0])]
+    rows += [("a", "k2", sample_id, value) for sample_id, value in ZERO_AND_TWO]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(math.sqrt(5 / 12))
 
 
 def test_aggregate_results_with_aggregators(tmp_path: Path) -> None:

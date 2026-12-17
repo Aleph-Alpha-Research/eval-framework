@@ -35,9 +35,17 @@ def _standard_error_of_average(values: pd.DataFrame) -> float:
     if rows.empty:
         return float("nan")
     cells = rows.groupby(["key", "subject"])["value"]
+    # Each row counts by its distance from the mean of its own cell, so the gap between two cell means is never
+    # counted as noise. The weight is 1 when each sample has one row in the cell; it corrects for repeats and lost rows.
+    weight = rows.groupby("subject")["sample_id"].transform("nunique") / cells.transform("count")
+    deviations = (rows["value"] - cells.transform("mean")) * weight
+    # Rows with the same subject and sample_id score one sample: one row per key, per repeat, or per metric class
+    # that emits the same metric name. They move together, so they are added first and each sample counts once.
+    samples = deviations.groupby([rows["subject"], rows["sample_id"]]).sum()
+    subjects = samples.groupby("subject").agg(["var", "count"])
     # The variance of a sum of independent means is the sum of their variances. Dividing that sum by n, the number
     # of means, divides its standard error by n as well: sqrt(sum) / n, not sqrt(sum / n).
-    variance_of_means = cells.var() / cells.count()
+    variance_of_means = subjects["var"] / subjects["count"]
     return float(np.sqrt(variance_of_means.sum(skipna=False)) / cells.ngroups)
 
 
