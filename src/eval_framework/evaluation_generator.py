@@ -32,8 +32,6 @@ def _standard_error_of_average(values: pd.DataFrame) -> float:
     """Standard error of `Average`, the unweighted mean of the (key, subject) cell means."""
     # `Average` skips cells without a value, so they do not count here either.
     rows = values.dropna(subset="value")
-    if rows.empty:
-        return float("nan")
     cells = rows.groupby(["key", "subject"])["value"]
     # Each row counts by its distance from the mean of its own cell, so the gap between two cell means is never
     # counted as noise. The weight is 1 when each sample has one row in the cell; it corrects for repeats and lost rows.
@@ -43,9 +41,24 @@ def _standard_error_of_average(values: pd.DataFrame) -> float:
     # that emits the same metric name. They move together, so they are added first and each sample counts once.
     samples = deviations.groupby([rows["subject"], rows["sample_id"]]).sum()
     subjects = samples.groupby("subject").agg(["var", "count"])
+    measured = subjects[subjects["count"] > 1]
+    if measured.empty:
+        return float("nan")
+    # A subject with one sample has no variance of its own. Leaving it out would count it as certain, and its NaN
+    # would void the StdErr of all other subjects, so it borrows the pooled variance of the subjects that have one.
+    # The result does not show that this happened, so a warning does.
+    if len(measured) < len(subjects):
+        logger.warning(
+            f"StdErr: {len(subjects) - len(measured)} of {len(subjects)} subjects have a single sample and borrow "
+            "the pooled variance of the others."
+        )
+    degrees_of_freedom = measured["count"] - 1
+    pooled_variance = (degrees_of_freedom * measured["var"]).sum() / degrees_of_freedom.sum()
+    variance = subjects["var"].where(subjects["count"] > 1, pooled_variance)
     # The variance of a sum of independent means is the sum of their variances. Dividing that sum by n, the number
     # of means, divides its standard error by n as well: sqrt(sum) / n, not sqrt(sum / n).
-    variance_of_means = subjects["var"] / subjects["count"]
+    variance_of_means = variance / subjects["count"]
+    # skipna=False: a subject with an infinite value has no variance, and the StdErr must stay undefined with it.
     return float(np.sqrt(variance_of_means.sum(skipna=False)) / cells.ngroups)
 
 
