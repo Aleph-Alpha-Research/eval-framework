@@ -26,6 +26,53 @@ KEYS_UNRELATED_TO_RESULTS = {
 }
 
 
+class ScoringConfig(BaseConfig):
+    """What scoring saved responses depends on, besides the responses themselves.
+
+    Scoring a generation on its own builds one from the generation's metadata and the judge to score with.
+    A run that also generates scores with its `EvalConfig`, which has these fields too;
+    `EvalConfig.scoring_config()` derives one from it.
+    """
+
+    # Every field here, with its validation and serialization, is `EvalConfig`'s too, and scoring takes
+    # either class: keep them in sync. test_eval_config_validation.py checks that they are.
+    task_name: str
+    num_fewshot: Annotated[int, Field(ge=0)] = 0
+    save_intermediate_results: Annotated[bool, BeforeValidator(lambda v: True if v is None else v)] = True
+    llm_judge_class: type[BaseLLM] | None = None
+    judge_model_args: dict[str, Any] = Field(default_factory=dict)
+
+    def llm_judge(self) -> BaseLLM:
+        assert self.llm_judge_class is not None, "The llm_judge_class must be defined in the config."
+        return self.llm_judge_class(**self.judge_model_args)
+
+    @field_validator("judge_model_args", mode="before")
+    @classmethod
+    def validate_judge_model_args(cls, value: dict[str, Any]) -> dict[str, Any]:
+        typed_value = {}
+        for k, v in value.items():
+            try:  # maybe this llm argument is actually a number?
+                if "." in str(v):
+                    v = float(v)
+                else:
+                    v = int(v)
+            except (ValueError, TypeError):  # not a number, or None
+                pass
+            typed_value[k] = v
+        return typed_value
+
+    @field_serializer("llm_judge_class")
+    def serialize_llm_judge_class(self, value: type[BaseLLM] | None) -> str | None:
+        """Serialize the class into its fully qualified name."""
+        if value:
+            return value.__name__
+        return None
+
+    @field_serializer("judge_model_args")
+    def serialize_judge_model_args(self, value: dict[str, Any]) -> dict[str, Any]:
+        return {k: v for k, v in value.items() if k not in ("api_key", "base_url")}
+
+
 class EvalConfig(BaseConfig):
     output_dir: Path = ROOT_DIR
     wandb_project: str | None = None
@@ -58,6 +105,15 @@ class EvalConfig(BaseConfig):
     def llm_judge(self) -> BaseLLM:
         assert self.llm_judge_class is not None, "The llm_judge_class must be defined in the config."
         return self.llm_judge_class(**self.judge_model_args)
+
+    def scoring_config(self) -> ScoringConfig:
+        return ScoringConfig(
+            task_name=self.task_name,
+            num_fewshot=self.num_fewshot,
+            save_intermediate_results=self.save_intermediate_results,
+            llm_judge_class=self.llm_judge_class,
+            judge_model_args=self.judge_model_args,
+        )
 
     @field_serializer("output_dir")
     def serialize_output_dir(self, value: Path) -> str:

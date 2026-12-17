@@ -116,6 +116,17 @@ config = EvalConfig(
 results = main(llm=config.llm_class(**config.llm_args), config=config)
 ```
 
+`main` generates the model's responses and scores them in one go. To run the two separately, e.g. to shut the
+model's server down before an LLM judge scores, call it with `stage=Stage.GENERATE` and later with
+`stage=Stage.SCORE` and the same config (`Stage` is in `eval_framework.main`). The judge is part of the folder the
+config names, so to score with a judge the generation did not have, also pass the generation's folder as
+`generation_dir`. To score a generation from its directory alone, without logging to W&B or uploading, call
+`eval_framework.main.score(directory, llm_judge_class, judge_model_args)`. Scoring refuses a generation that was
+interrupted or is still running. Scoring on its own saves its judge in the folder's `scoring.json` (a run in one go
+keeps it in `metadata.json`, as it always has), and a folder keeps the scores it already has: to score it again with
+another judge, delete its `results.jsonl` and `aggregated_results.json` first, or call `score` with `rescore=True`,
+which deletes them once the judge is known to suit the task.
+
 ## Citation
 
 If you use `eval-framework` in your research, please cite:

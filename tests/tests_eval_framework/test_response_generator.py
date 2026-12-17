@@ -395,6 +395,26 @@ def test_response_generator_metadata_handling(tmp_path: Path) -> None:
     assert total
 
 
+def test_an_interrupted_generation_saves_metadata_without_end_time(tmp_path: Path) -> None:
+    # Given a model that fails on its second call
+    class FailsOnSecondCall(MockLLM):
+        def generate_from_messages(self, messages: Any, *args: Any, **kwargs: Any) -> Any:
+            if self.generate_counter == 1:
+                raise RuntimeError("server gone")
+            return super().generate_from_messages(messages, *args, **kwargs)
+
+    config = EvalConfig(task_name="AIME2024", num_fewshot=0, num_samples=2, llm_class=MockLLM)
+    result_processor = ResultsFileProcessor(tmp_path)
+
+    # When generation stops after the first response
+    with pytest.raises(RuntimeError, match="server gone"):
+        ResponseGenerator(FailsOnSecondCall(), config, result_processor).generate()
+
+    # Then the metadata has no end_time: scoring on its own takes that to mean responses are missing
+    assert len(result_processor.load_responses()) == 1
+    assert "end_time" not in result_processor.load_metadata()
+
+
 def test_response_generator_repeats_generates_multiple_outputs(tmp_path: Path) -> None:
     llm = MockLLM()
     config = EvalConfig(

@@ -16,7 +16,7 @@ from eval_framework.metrics.loglikelihood.bpb_variants_common import aggregate_p
 from eval_framework.metrics.loglikelihood.bpb_variants_estimators import summarize_all
 from eval_framework.result_processors.base import Result, ResultProcessor
 from eval_framework.shared.types import Completion, Loglikelihood
-from eval_framework.tasks.eval_config import EvalConfig
+from eval_framework.tasks.eval_config import EvalConfig, ScoringConfig
 from eval_framework.tasks.registry import registry
 from eval_framework.utils.constants import RED, RESET
 from eval_framework.utils.tqdm_handler import get_disable_bar_flag
@@ -25,21 +25,29 @@ logger = logging.getLogger(__name__)
 
 
 class EvaluationGenerator:
-    def __init__(self, config: EvalConfig, result_processor: ResultProcessor) -> None:
+    def __init__(self, config: EvalConfig | ScoringConfig, result_processor: ResultProcessor) -> None:
         logger.info("EvaluationGenerator initialized")
 
-        self.few_shot = config.num_fewshot
+        # Kept as given, so an `EvalConfig` keeps its generation fields for callers reading them. Scoring reads
+        # only the fields both classes have.
         self.config = config
-        self.num_samples = config.num_samples
-        self.max_tokens = config.max_tokens
+        self.few_shot = self.config.num_fewshot
+        # Scoring uses neither; kept for callers outside this repo, which may read them.
+        self.num_samples = config.num_samples if isinstance(config, EvalConfig) else None
+        self.max_tokens = config.max_tokens if isinstance(config, EvalConfig) else None
         self.result_processor = result_processor
-        self.save_intermediate_results = config.save_intermediate_results
+        self.save_intermediate_results = self.config.save_intermediate_results
 
-        eval_ = registry()[config.task_name]
+        eval_ = registry()[self.config.task_name]
         self.metrics = eval_.metrics()
         metric_ids = [metric.id() for metric in self.metrics]
         # Metric ids key resume deduplication and aggregation, so they must be unique within a benchmark.
         assert len(set(metric_ids)) == len(metric_ids), f"duplicate metric ids in {metric_ids}"
+        if self.config.llm_judge_class is None and any(metric.is_judge_metric() for metric in self.metrics):
+            raise ValueError(
+                f"Task '{self.config.task_name}' is scored with an LLM-judge metric, so the eval config "
+                "must set llm_judge_class."
+            )
         self.task_name = eval_.display_name()
 
     def _results_for(
@@ -105,13 +113,6 @@ class EvaluationGenerator:
 
         llm_judge: BaseLLM | None = None
         if any(metric.is_judge_metric() for metric in metrics):
-            if self.config.llm_judge_class is None:
-                # Mirrors the response generator's fail-fast; needed again here because scoring
-                # can run as its own invocation from saved completions.
-                raise ValueError(
-                    f"Task '{self.config.task_name}' is scored with an LLM-judge metric, so the eval config "
-                    "must set llm_judge_class."
-                )
             llm_judge = self.config.llm_judge().with_retry()
 
         for metric in metrics:
@@ -472,7 +473,7 @@ class EvaluationGenerator:
         logger.info("Running evaluation...")
         responses = self.result_processor.load_responses()
         if not responses:
-            raise ValueError("No saved completions found. Run 'run_completions' first.")
+            raise ValueError("No saved completions found. Generate the responses first.")
 
         metrics_results = self._run_metric_calculators(responses)
         loglikelihood_responses = [r for r in responses if isinstance(r, Loglikelihood)]
@@ -490,7 +491,9 @@ class EvaluationGenerator:
         aggregated_results.update(self._aggregate_corpus_bpb_metrics(metrics_results, leading_space_by_item))
         aggregated_results.update(aggregate_prior_bpb_metrics(loglikelihood_responses))
 
-        wandb.log(aggregated_results)
+        # Scoring on its own runs without a W&B run.
+        if wandb.run is not None:
+            wandb.log(aggregated_results)
         self.result_processor.save_aggregated_results(aggregated_results)
         logger.info(aggregated_results)
         logger.info(f"{RED}[ Evaluation completed and results saved! ]{RESET}")

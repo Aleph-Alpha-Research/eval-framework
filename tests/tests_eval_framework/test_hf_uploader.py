@@ -71,6 +71,22 @@ def test_upload_success(
     assert f"Results uploaded to HuggingFace: [{expected_url}]({expected_url})" in wandb.run.notes
 
 
+def test_upload_includes_the_judge_of_the_scores(
+    mocker: MockerFixture, sample_config: EvalConfig, wandb_run: wandb.Run, sample_output_dir: Path
+) -> None:
+    """scoring.json names the judge of the results, so it is uploaded with them."""
+    (sample_output_dir / "scoring.json").write_text('{"judge_model_args": {}, "llm_judge_class": null}')
+    mocker.patch("eval_framework.result_processors.hf_uploader.login")
+    mock_hf_api_instance = mocker.patch("eval_framework.result_processors.hf_uploader.HfApi").return_value
+
+    HFUploader(sample_config).upload("test-model", sample_config, sample_output_dir)
+
+    uploaded = sorted(
+        Path(call.kwargs["path_in_repo"]).name for call in mock_hf_api_instance.upload_file.call_args_list
+    )
+    assert uploaded == ["aggregated_results.json", "metadata.json", "scoring.json"]
+
+
 def test_init_login_failure(mocker: MockerFixture, sample_config: EvalConfig) -> None:
     """Test initialization when HF login fails."""
     mocker.patch("eval_framework.result_processors.hf_uploader.login", side_effect=Exception("Login failed"))
