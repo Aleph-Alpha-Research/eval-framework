@@ -24,6 +24,11 @@ from eval_framework.utils.tqdm_handler import get_disable_bar_flag
 logger = logging.getLogger(__name__)
 
 
+def _number_of_samples(values: pd.DataFrame) -> int:
+    """Samples that have a value. Rows with the same subject and sample_id belong to one sample."""
+    return len(values.dropna(subset="value").drop_duplicates(["subject", "sample_id"]))
+
+
 class EvaluationGenerator:
     def __init__(self, config: EvalConfig, result_processor: ResultProcessor) -> None:
         logger.info("EvaluationGenerator initialized")
@@ -150,6 +155,7 @@ class EvaluationGenerator:
                     "metric_name": r.metric_name,
                     "subject": r.subject,
                     "key": r.key,
+                    "sample_id": r.sample_id,
                     "value": r.value,
                     "error": r.error,
                 }
@@ -164,13 +170,13 @@ class EvaluationGenerator:
 
         for metric in metrics:
             # filter for metric
-            data_subset = data[data["metric_name"] == metric][["subject", "key", "value", "error"]]
+            data_subset = data[data["metric_name"] == metric][["subject", "key", "sample_id", "value", "error"]]
 
             # filter and count errors
             total_count = len(data_subset)
 
             mask = data_subset["error"].isnull()
-            data_subset_error_free = data_subset.loc[mask, ["subject", "key", "value"]]
+            data_subset_error_free = data_subset.loc[mask, ["subject", "key", "sample_id", "value"]]
 
             error_free_ratio = float(len(data_subset_error_free) / total_count)
             aggregated_results[f"ErrorFreeRatio {metric}"] = error_free_ratio
@@ -201,10 +207,10 @@ class EvaluationGenerator:
                 if len(data_subset[column].unique()) > 1:
                     for name, _group in key_subject_mean.groupby([column]):
                         mask = data_subset[column] == name[0]
-                        group = data_subset.loc[mask, ["subject", "key", "value", "error"]]
+                        group = data_subset.loc[mask, ["subject", "key", "sample_id", "value", "error"]]
                         # group = data_subset[data[column] == name][["subject", "key", "value", "error"]]
                         group_total_count = len(group)
-                        group_error_free = group[group["error"].isnull()][["subject", "key", "value"]]
+                        group_error_free = group[group["error"].isnull()][["subject", "key", "sample_id", "value"]]
                         group_error_free_ratio = float(len(group_error_free) / group_total_count)
                         aggregated_results[f"ErrorFreeRatio {metric} - {name[0]}"] = group_error_free_ratio
 
@@ -236,7 +242,9 @@ class EvaluationGenerator:
                                 aggregated_results[f"StdErr {metric} - {name[0]}"] = float("nan")
                             else:
                                 aggregated_results[f"StdErr {metric} - {name[0]}"] = std / np.sqrt(num_samples)
-                            aggregated_results[f"NumSamples {metric} - {name[0]}"] = num_samples
+                            aggregated_results[f"NumSamples {metric} - {name[0]}"] = _number_of_samples(
+                                group_error_free
+                            )
 
                             std_err_mean_sum_of_squares += std**2 / num_samples
                             std_err_mean_total_num_samples += num_samples
@@ -255,7 +263,7 @@ class EvaluationGenerator:
                         aggregated_results[f"StdErr {metric}"] = np.sqrt(
                             std_err_mean_sum_of_squares / std_err_mean_num_subjects
                         )
-                    aggregated_results[f"NumSamples {metric}"] = std_err_mean_total_num_samples
+                    aggregated_results[f"NumSamples {metric}"] = _number_of_samples(data_subset_error_free)
                 else:
                     # if there are no sub-groups to combine, calculate the SEM here directly
                     key_subject_std = data_subset_error_free.groupby(["key", "subject"]).std()
@@ -265,7 +273,7 @@ class EvaluationGenerator:
                         aggregated_results[f"StdErr {metric}"] = float("nan")
                     else:
                         aggregated_results[f"StdErr {metric}"] = std / np.sqrt(num_samples)
-                    aggregated_results[f"NumSamples {metric}"] = num_samples
+                    aggregated_results[f"NumSamples {metric}"] = _number_of_samples(data_subset_error_free)
 
         if (
             "Average Bytes" in aggregated_results
