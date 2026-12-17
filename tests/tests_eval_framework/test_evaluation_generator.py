@@ -1,3 +1,4 @@
+import math
 import threading
 import time
 from collections import Counter
@@ -417,11 +418,12 @@ def test_aggregate_results(tmp_path: Path) -> None:
             "ErrorFreeRatio metric3": 1.0,
             "ErrorFreeRatio metric3 - subject1": 1.0,
             "ErrorFreeRatio metric3 - subject2": 1.0,
-            "StdErr metric1 - key1": 0.8660254037844386,
+            "StdErr metric1 - key1": float("nan"),  # subject2 has one value per key: no variance
             "NumSamples metric1 - key1": 4,
-            "StdErr metric1 - key2": 0.3535533905932738,
+            "StdErr metric1 - key2": float("nan"),
             "NumSamples metric1 - key2": 3,
-            "StdErr metric1 - subject1": 0.4978909578906802,
+            # key1 (5, 2, 2) has variance 3, key2 (0.5, 1.5) has variance 0.5; mean of these 2 cell means
+            "StdErr metric1 - subject1": math.sqrt(3 / 3 + 0.5 / 2) / 2,
             "NumSamples metric1 - subject1": 3,
             "StdErr metric1 - subject2": float(
                 "nan"
@@ -433,7 +435,7 @@ def test_aggregate_results(tmp_path: Path) -> None:
             "NumSamples metric2 - subject1": 2,
             "StdErr metric2 - subject2": float("nan"),
             "NumSamples metric2 - subject2": 0,
-            "StdErr metric2": float("nan"),
+            "StdErr metric2": 0,  # subject2 has no value: `Average metric2` is the mean of subject1 alone
             "NumSamples metric2": 2,
             "StdErr metric3 - subject1": float("nan"),
             "NumSamples metric3 - subject1": 1,
@@ -472,6 +474,22 @@ def _aggregate_metric(tmp_path: Path, rows: Sequence[tuple[str, str | None, int,
 # The StdErr tests below share one building block, so every expected value can be checked by hand:
 # a subject whose two samples score 0 and 2 has mean 1 and variance 2, so the variance of its mean is 2 / 2 = 1.
 ZERO_AND_TWO = ((0, 0.0), (1, 2.0))
+
+
+@pytest.mark.parametrize("num_subjects", [1, 2, 4])
+def test_std_err_shrinks_with_the_number_of_subjects(tmp_path: Path, num_subjects: int) -> None:
+    """`Average` is the mean of S subject means, each with variance 1: StdErr = sqrt(S) / S."""
+    rows = [(f"subject{s}", None, sample_id, value) for s in range(num_subjects) for sample_id, value in ZERO_AND_TWO]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(1 / math.sqrt(num_subjects))
+
+
+def test_std_err_with_subjects_of_different_size(tmp_path: Path) -> None:
+    """Subject b scores (0, 2, 0, 2): variance 4/3 over 4 samples, so the variance of its mean is 1/3."""
+    rows = [("a", None, sample_id, value) for sample_id, value in ZERO_AND_TWO]
+    rows += [("b", None, sample_id, value) for sample_id, value in enumerate([0.0, 2.0, 0.0, 2.0])]
+
+    assert _aggregate_metric(tmp_path, rows)["StdErr m"] == pytest.approx(math.sqrt(1 + 1 / 3) / 2)
 
 
 def test_num_samples_counts_each_sample_once(tmp_path: Path) -> None:
