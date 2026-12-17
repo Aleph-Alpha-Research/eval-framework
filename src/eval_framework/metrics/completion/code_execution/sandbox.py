@@ -9,13 +9,19 @@
 import atexit
 import logging
 import os
+import sys
 import tempfile
 import threading
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any, NamedTuple
 
+from docker.errors import DockerException
+from docker.models.containers import Container
 from llm_sandbox import SandboxSession
 from llm_sandbox.const import DefaultImage, SupportedLanguage
+from llm_sandbox.exceptions import SandboxTimeoutError
 from llm_sandbox.pool import PoolConfig, create_pool_manager
 from llm_sandbox.pool.base import ContainerPoolManager
 
@@ -56,7 +62,8 @@ def get_or_create_pool(
                 dockerfile=dockerfile,
                 keep_template=True,
                 libraries=packages,
-                runtime_configs=runtime_configs,
+                # The containers' main process ignores the default stop signal, so every stop would take 10s.
+                runtime_configs={"stop_signal": "SIGKILL", **(runtime_configs or {})},
             )
             _pools[key] = pool
         return _pools[key]
@@ -78,6 +85,37 @@ atexit.register(close_pools)
 
 class DockerReturnedEmptyOutput(Exception):
     """Raised when the docker returns an empty output."""
+
+
+class SandboxSetupError(Exception):
+    """Raised when a container cannot be prepared for running the code."""
+
+
+@contextmanager
+def _pooled_session(pool: ContainerPoolManager, lang: str) -> Iterator[Any]:
+    """A session on a pooled container, which is only reused if the code left nothing running in it.
+
+    Otherwise the leftovers would take memory and CPU from whatever runs there next. They are certain after a
+    timeout, which only ends the wait, but code that ends by itself can leave processes behind too.
+    """
+    session: Any = SandboxSession(pool=pool, lang=lang, encoding_errors="replace")
+    with session:
+        try:
+            yield session
+        finally:
+            if not _is_idle(session._pooled_container.container):
+                # The pool removes a container that is used up instead of handing it out again.
+                session._pooled_container.use_count = sys.maxsize
+
+
+def _is_idle(container: Container) -> bool:
+    """Whether nothing is running in the container apart from what it started itself."""
+    try:
+        processes = container.top(ps_args="-eo pid,sid")["Processes"]
+    except DockerException:
+        return False
+    # The container's own processes share one session. Every command run in it gets another one.
+    return len({session_id for _, session_id in processes}) == 1
 
 
 def run_python_code(
@@ -109,7 +147,7 @@ def run_python_code(
         dockerfile=dockerfile,
         runtime_configs=runtime_configs,
     )
-    with SandboxSession(pool=pool, lang="python", encoding_errors="replace") as session:
+    with _pooled_session(pool, "python") as session:
         for host_file, docker_file in input_files or []:
             session.copy_to_runtime(host_file, docker_file)
 
@@ -132,7 +170,7 @@ def execute_in_default_image(
     """
     image = getattr(DefaultImage, sandbox_lang.upper())
     pool = get_or_create_pool(image=image, lang=sandbox_lang, runtime_configs=runtime_configs)
-    with SandboxSession(pool=pool, lang=sandbox_lang, encoding_errors="replace") as session:
+    with _pooled_session(pool, sandbox_lang) as session:
         result: Any = session.run(full_code, timeout=timeout)
     return result.success(), result.stdout + result.stderr
 
@@ -163,6 +201,8 @@ def execute_in_custom_image(
     extra_host_files maps container filename -> host path for any additional files that
     should be copied into container_dir before the commands run (e.g. dependency jars).
 
+    timeout applies to each command; one that exceeds it counts as failed.
+
     runtime_configs is passed to the container pool (e.g. ``{"mem_limit": "1g"}``).
     """
     run_id = uuid.uuid4().hex
@@ -186,19 +226,27 @@ def execute_in_custom_image(
         with open(tmp_path, "w") as f:
             f.write(full_code)
 
-        with SandboxSession(pool=pool, lang=SupportedLanguage.PYTHON, encoding_errors="replace") as session:
-            session.execute_command(f"mkdir -p {container_dir}")
-            session.copy_to_runtime(tmp_path, code_file)
-            for filename, host_path in (extra_host_files or {}).items():
-                session.copy_to_runtime(host_path, f"{container_dir}/{filename}")
-            if timeout > 0:  # hack-add timeout from coreutils to the command executed
-                session.orig_execute_command = session.execute_command
-                session.execute_command = lambda command: session.orig_execute_command(f"timeout {timeout} {command}")
-            for cmd_template in cfg.commands:
-                cmd = cmd_template.format(code_file=code_file, container_dir=container_dir)
-                result: Any = session.execute_command(cmd)
-                output = result.stdout + result.stderr
-                if not result.success():
-                    break
+        try:
+            with _pooled_session(pool, SupportedLanguage.PYTHON) as session:
+                mkdir = session.execute_command(f"mkdir -p {container_dir}")
+                if not mkdir.success():
+                    raise SandboxSetupError(
+                        f"Could not create {container_dir} (exit code {mkdir.exit_code}): "
+                        f"{mkdir.stderr or mkdir.stdout}"
+                    )
+                session.copy_to_runtime(tmp_path, code_file)
+                for filename, host_path in (extra_host_files or {}).items():
+                    session.copy_to_runtime(host_path, f"{container_dir}/{filename}")
+                for cmd_template in cfg.commands:
+                    cmd = cmd_template.format(code_file=code_file, container_dir=container_dir)
+                    # Not `timeout` in the container: BusyBox's leaves the command's child processes running.
+                    result = session.backend_session._execute_with_timeout(
+                        session.execute_command, cmd, timeout=timeout if timeout > 0 else None
+                    )
+                    output = result.stdout + result.stderr
+                    if not result.success():
+                        break
+        except SandboxTimeoutError as exc:
+            return False, str(exc)
 
     return result.success(), output
