@@ -14,6 +14,24 @@
 
 ### Bug Fixes
 
+## [0.36.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.35.0...v0.36.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* Metrics.NAME removed from Metrics pubilc api surface
+
+### Bug Fixes
+
+* **deps:** update dependency openai to &gt;=3.69.1,&lt;4 ([5c4aa58](https://github.com/Aleph-Alpha-Research/eval-framework/commit/5c4aa589a3cc733fd9114828cb25ca66a2bc8394))
+* **deps:** update dependency pyyaml to &gt;=6.0.5,&lt;7 ([7da059d](https://github.com/Aleph-Alpha-Research/eval-framework/commit/7da059df52e22b57075b34b6ce43f85d37665b1e))
+* replace sandbox containers that still run leftover code ([131d431](https://github.com/Aleph-Alpha-Research/eval-framework/commit/131d4313494cb9f0fcfb1a81ef8158a3bb5410ed))
+
+
+### Code Refactoring
+
+* Metrics.NAME removed from Metrics pubilc api surface ([a201898](https://github.com/Aleph-Alpha-Research/eval-framework/commit/a2018985c65b6d5fc490d2c44795fe7883e1737f))
+
 ## [0.35.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.34.1...v0.35.0) (2026-12-17)
 
 
