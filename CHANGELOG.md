@@ -14,6 +14,23 @@
 
 ### Bug Fixes
 
+## [0.37.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.36.0...v0.37.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* keep the StdErr when a subject has a single sample
+* count each sample once in the StdErr
+* divide the StdErr of the average by the number of cells
+* count each sample once in NumSamples
+
+### Bug Fixes
+
+* count each sample once in NumSamples ([366423c](https://github.com/Aleph-Alpha-Research/eval-framework/commit/366423ca2818169e8cf7114898aa6d471c3dfa45))
+* count each sample once in the StdErr ([2af18ca](https://github.com/Aleph-Alpha-Research/eval-framework/commit/2af18ca67ba95a7ba9aac31ea0a2b21aa20dbaca))
+* divide the StdErr of the average by the number of cells ([0bd7f0e](https://github.com/Aleph-Alpha-Research/eval-framework/commit/0bd7f0e68d0a38725950a32f82ea7ce1e1b4cd2f))
+* keep the StdErr when a subject has a single sample ([32a1101](https://github.com/Aleph-Alpha-Research/eval-framework/commit/32a11014daeedf8830ed6076307617f987d626c9))
+
 ## [0.36.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.35.0...v0.36.0) (2026-12-18)
 
 
