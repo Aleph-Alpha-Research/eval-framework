@@ -3,7 +3,8 @@
 Corresponds to the OLMES suites ``multipl_e_{humaneval,mbpp}:{cpp,java,js,php,rs,sh}::olmo3:n32:v2``. Each of
 the 12 variants loads one language config (``<humaneval|mbpp>-<lang>``), is 0-shot only (there are no gold
 examples to draw from), and prompts with the target-language function stub verbatim. Grading is entirely
-test-based via ``MultiPLECodeAssertion``; the generation is trimmed at language-specific stop tokens.
+test-based via ``MultiPLECodeAssertion``; the generation is trimmed at language-specific stop tokens, and a
+Java answer also loses closing braces that the tests supply themselves.
 
 Recommended run settings for OLMES parity: 0-shot, temperature=0.6, top_p=0.6, repeats=32, max_tokens=1024.
 Paper: https://ieeexplore.ieee.org/abstract/document/10103177
@@ -53,6 +54,58 @@ def _trim_at_stops(stop_sequences: list[str]) -> Extractor:
     return extract
 
 
+def _trim_surplus_closing_braces(code: str) -> str:
+    """Cut ``code`` so that it leaves exactly one function open, the one the tests close.
+
+    The prompt opens a function and the tests start with its closing brace. An answer that closes the function
+    itself, e.g. the one-line body `` return 0; }``, closes the surrounding class too early and fails to
+    compile, whatever the body does. The stop tokens only catch a closing brace on a line of its own. So when
+    ``code`` closes more braces than it opens, it is cut at the last brace that closes a function. An answer
+    that closes the function and opens a helper method is balanced and stays as it is. Braces in string and
+    character literals and in comments do not count."""
+    depth = 0
+    last_function_end = None
+    position = 0
+    while position < len(code):
+        char = code[position]
+        if code.startswith("//", position):
+            position = _index_or_end(code, "\n", position)
+        elif code.startswith("/*", position):
+            position = _index_or_end(code, "*/", position + 2) + 2
+        elif char in "\"'":
+            position = _end_of_literal(code, position)
+        else:
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                if depth == 0:
+                    last_function_end = position
+                depth -= 1
+            position += 1
+    return code[:last_function_end] if depth < 0 else code
+
+
+def _index_or_end(text: str, needle: str, start: int) -> int:
+    found = text.find(needle, start)
+    return len(text) if found == -1 else found
+
+
+def _end_of_literal(code: str, start: int) -> int:
+    """The position after the string or character literal opening at ``start``."""
+    quote = code[start]
+    position = start + 1
+    while position < len(code) and code[position] != quote:
+        position += 2 if code[position] == "\\" else 1
+    return position + 1
+
+
+def _extractor(lang: str) -> Extractor:
+    trim_at_stops = _trim_at_stops(MULTIPL_E_STOP_TOKENS[lang])
+    if lang == "java":
+        return lambda completion_text: _trim_surplus_closing_braces(trim_at_stops(completion_text))
+    return trim_at_stops
+
+
 def _multipl_e(id: str, *, prefix: str, lang: str, dataset: DatasetPolicy | None = None) -> Benchmark:
     stop_sequences = MULTIPL_E_STOP_TOKENS[lang]
     kind = Generative(
@@ -68,7 +121,7 @@ def _multipl_e(id: str, *, prefix: str, lang: str, dataset: DatasetPolicy | None
     return ComposedBenchmark.compose(
         id=id,
         kind=kind,
-        answer=ExtractFromCompletion(_trim_at_stops(stop_sequences), stop_sequences, max_tokens=_MAX_TOKENS),
+        answer=ExtractFromCompletion(_extractor(lang), stop_sequences, max_tokens=_MAX_TOKENS),
         sample_split="test",
         fewshot=NoFewShot(),  # 0-shot only; MultiPL-E has no gold examples to draw from
         dataset_policy=dataset_policy,

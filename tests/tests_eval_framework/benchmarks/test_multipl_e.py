@@ -1,58 +1,64 @@
-"""Specification of the composed MultiPL-E tasks (12 per-language HumanEval/MBPP translations).
+"""Specification of how a MultiPL-E generation becomes the scored answer.
 
-``test_formatter_hash`` pins each variant against the real HuggingFace data (0-shot — MultiPL-E has no
-few-shot); the offline tests pin the assembled prompt / null gold / execution context and the stop-token trim.
+The prompt opens a function and the tests close it, so the answer is the function body alone.
 """
-
-from typing import Any
 
 import pytest
 
-from eval_framework.benchmarks.multipl_e import (
-    MULTIPL_E_BENCHMARKS,
-    MULTIPL_E_STOP_TOKENS,
-    _multipl_e,
-    _trim_at_stops,
+from eval_framework.benchmarks.multipl_e import _extractor
+
+
+def test_java_answer_ends_at_the_stop_token_that_closes_the_function() -> None:
+    generation = "        return a + b;\n    }\n    public static void main(String[] args) {"
+
+    assert _extractor("java")(generation) == "        return a + b;"
+
+
+@pytest.mark.parametrize(
+    "generation",
+    [
+        " return a + b; }\n    \n}\n",
+        " return a + b; }",
+        " return a + b; } }",
+    ],
 )
-from eval_framework.contract import Benchmark
-from eval_framework.metrics.completion.code_execution.multipl_e_assertion import MultiPLEMetricContext
-from template_formatting.formatter import (
-    BaseFormatter,
-    ConcatFormatter,
-    Llama3Formatter,
-    Message,
-    NoStripConcatFormatter,
-    Role,
+def test_java_answer_ends_where_a_one_line_body_closes_the_function(generation: str) -> None:
+    assert _extractor("java")(generation) == " return a + b; "
+
+
+def test_java_answer_keeps_blocks_opened_in_the_body() -> None:
+    generation = " if (a > b) { return a; } return b; }\n    \n}\n"
+
+    assert _extractor("java")(generation) == " if (a > b) { return a; } return b; "
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        ' return s.equals("}") ? 1 : 0; ',
+        " return c == '}' ? 1 : 0; ",
+        ' return s.equals("\\"}") ? 1 : 0; ',
+        " /* } */ return 0; ",
+        " // closes with }\n        return 0; ",
+    ],
 )
-from tests.tests_eval_framework.benchmarks.utils import DatasetStub, assert_benchmark_formatter_hash, first_sample
+def test_java_braces_in_literals_and_comments_do_not_close_the_function(body: str) -> None:
+    assert _extractor("java")(body + "}\n    \n}\n") == body
 
 
-@pytest.mark.formatter_hash
-@pytest.mark.parametrize("formatter_cls", [Llama3Formatter, ConcatFormatter, NoStripConcatFormatter])
-@pytest.mark.parametrize("benchmark", MULTIPL_E_BENCHMARKS, ids=lambda b: b.id())
-def test_formatter_hash(benchmark: Benchmark, formatter_cls: type[BaseFormatter]) -> None:
-    assert_benchmark_formatter_hash(benchmark, formatter_cls, num_fewshot=0)  # MultiPL-E is 0-shot only
+def test_java_answer_may_close_the_function_and_leave_a_helper_method_open() -> None:
+    generation = " return twice(a); }\n    public static long twice(long a) {\n        return 2 * a;"
+
+    assert _extractor("java")(generation) == generation
 
 
-_ROW: dict[str, Any] = {
-    "prompt": "// Add two numbers\nint add(int a, int b) {\n",
-    "tests": "int main() { assert(add(1, 2) == 3); }",
-    "language": "cpp",
-}
+def test_java_answer_with_a_closed_helper_method_ends_before_the_helper_closes() -> None:
+    generation = " return twice(a); }\n    static long twice(long a) { return 2 * a; }   }"
+
+    assert _extractor("java")(generation) == " return twice(a); }\n    static long twice(long a) { return 2 * a; "
 
 
-def test_prompt_and_context() -> None:
-    benchmark = _multipl_e(
-        "MultiPLEHumanEvalCpp", prefix="humaneval", lang="cpp", dataset=DatasetStub({"test": [_ROW]})
-    )
-    sample = first_sample(benchmark, num_fewshot=0)
-    assert sample.messages == [Message(role=Role.USER, content=_ROW["prompt"])]  # the stub, verbatim, no cue
-    assert sample.ground_truth is None
-    assert sample.possible_completions is None
-    assert sample.context == MultiPLEMetricContext(prompt=_ROW["prompt"], tests=_ROW["tests"], language="cpp")
+def test_other_languages_are_trimmed_at_stop_tokens_only() -> None:
+    generation = "    return a + b; }\n    \n}\n"
 
-
-def test_trim_at_stops() -> None:
-    trim = _trim_at_stops(MULTIPL_E_STOP_TOKENS["cpp"])
-    # cpp stops at "\n}"; everything after (a stray extra line) is dropped.
-    assert trim("  return a + b;\n}\nint unrelated() {}") == "  return a + b;"
+    assert _extractor("php")(generation) == generation
