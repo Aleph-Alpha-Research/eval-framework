@@ -63,7 +63,9 @@ dev = [
   "types-requests>=2.33.0.20261030,<3",
   "plotly>=7.2.0,<8",
   "ruff>=0.17.8",
-  "pip-licenses>=6.0.2",
+  # 6.0.2 crashes with KeyError: 'license_text' on packages without a license file
+  # (https://github.com/poetry-in-the-code/pip-licenses/issues/485); fixed upstream, not yet released.
+  "pip-licenses>=6.0.1,!=6.0.2",
 ]
 docs = [
   "sphinx>=8.2.3,<9",
