@@ -14,6 +14,13 @@
 
 ### Bug Fixes
 
+## [0.37.1](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.37.0...v0.37.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update dependency openai to &gt;=3.74.1,&lt;4 ([8caf4fe](https://github.com/Aleph-Alpha-Research/eval-framework/commit/8caf4fe3a6a0edcecf56dfc6a706ecda8a0b1f92))
+
 ## [0.37.0](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.36.0...v0.37.0) (2026-12-20)
 
 
