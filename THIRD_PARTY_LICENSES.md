@@ -49,7 +49,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 ## Apache Software License; Apache-2.0
 
 - **cwevals** 0.0.1b3 - https://github.com/wandb/core
-- **huggingface_hub** 2.7.0 - https://github.com/huggingface/huggingface_hub
+- **huggingface_hub** 2.8.0 - https://github.com/huggingface/huggingface_hub
 - **requests** 2.34.2 - https://github.com/psf/requests
 
 ## Apache Software License; MIT
@@ -64,14 +64,14 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 - **google-crc32c** 1.9.1 - https://github.com/googleapis/google-cloud-python/tree/main/packages/google-crc32c
 - **hf-xet** 1.8.2 - https://github.com/huggingface/xet-core
-- **kernels** 0.19.1 - https://github.com/huggingface/kernels
+- **kernels** 0.19.3 - https://github.com/huggingface/kernels
 - **lingua-language-detector** 2.2.0 - https://github.com/pemistahl/lingua-py
-- **openai** 3.67.0 - https://github.com/openai/openai-python
-- **opentelemetry-api** 1.46.1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
-- **opentelemetry-exporter-otlp-proto-common** 1.46.1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
-- **opentelemetry-proto** 1.46.1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
-- **opentelemetry-sdk** 1.46.1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-sdk
-- **opentelemetry-semantic-conventions** 0.67b1 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions
+- **openai** 3.74.1 - https://github.com/openai/openai-python
+- **opentelemetry-api** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
+- **opentelemetry-exporter-otlp-proto-common** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
+- **opentelemetry-proto** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
+- **opentelemetry-sdk** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-sdk
+- **opentelemetry-semantic-conventions** 0.67b2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions
 - **pyarrow** 26.0.1 - https://arrow.apache.org/
 - **safetensors** 0.8.0 - https://github.com/huggingface/safetensors
 - **tokenizers** 0.23.3 - https://github.com/huggingface/tokenizers
@@ -79,7 +79,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache-2.0 AND CNRI-Python
 
-- **regex** 2026.12.10 - https://github.com/mrabarnett/mrab-regex
+- **regex** 2026.12.19 - https://github.com/mrabarnett/mrab-regex
 
 ## Apache-2.0 OR BSD-2-Clause
 
@@ -113,7 +113,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **joblib** 1.6.0 - https://joblib.readthedocs.io
 - **lxml** 6.2.1 - https://lxml.de/
 - **pandas** 3.1.2 - https://pandas.pydata.org
-- **protobuf** 7.37.0 - https://developers.google.com/protocol-buffers/
+- **protobuf** 7.37.1 - https://developers.google.com/protocol-buffers/
 - **python-dateutil** 4.0.0 - https://github.com/dateutil/dateutil
 - **python-dotenv** 1.2.4 - https://github.com/theskumar/python-dotenv
 
@@ -142,35 +142,35 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **anyio** 4.16.0 - https://anyio.readthedocs.io/en/stable/versionhistory.html
 - **attrs** 26.1.0 - https://www.attrs.org/en/stable/changelog.html
 - **charset-normalizer** 3.5.3 - https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md
-- **filelock** 4.5.1 - https://github.com/tox-dev/filelock
-- **jiter** 0.19.0 - https://github.com/pydantic/jiter/
-- **markdown-it-py** 4.3.0 - https://github.com/executablebooks/markdown-it-py
+- **filelock** 4.7.0 - https://github.com/tox-dev/filelock
+- **jiter** 0.21.0 - https://pydantic.dev/docs/jiter/
+- **markdown-it-py** 4.4.0 - https://github.com/executablebooks/markdown-it-py
 - **mdurl** 0.1.2 - https://github.com/executablebooks/mdurl
-- **platformdirs** 4.14.10 - https://github.com/tox-dev/platformdirs
+- **platformdirs** 4.16.0 - https://github.com/tox-dev/platformdirs
 - **pydantic** 2.14.4 - https://github.com/pydantic/pydantic
 - **pydantic_core** 2.50.5 - https://github.com/pydantic
 - **tiktoken** 0.14.0 - https://github.com/openai/tiktoken
 - **tomlkit** 0.15.3 - https://github.com/python-poetry/tomlkit
 - **truststore** 0.10.5 - https://github.com/sethmlarson/truststore
-- **typer** 0.29.3 - https://github.com/fastapi/typer
+- **typer** 0.29.5 - https://github.com/fastapi/typer
 - **typing-inspection** 0.4.5 - https://github.com/pydantic/typing-inspection
-- **urllib3** 2.8.0 - https://github.com/urllib3/urllib3/blob/main/CHANGES.rst
+- **urllib3** 2.8.1 - https://github.com/urllib3/urllib3/blob/main/CHANGES.rst
 - **xmltodict** 1.1.1 - https://github.com/martinblech/xmltodict
 
 ## MIT License; MIT License
 
-- **wandb** 0.31.3 - https://github.com/wandb/wandb
+- **wandb** 0.32.0 - https://github.com/wandb/wandb
 
 ## MIT; MIT License
 
 - **h11** 0.16.0 - https://github.com/python-hyper/h11
-- **PyYAML** 6.0.4 - https://pyyaml.org/
+- **PyYAML** 6.0.5 - https://pyyaml.org/
 - **rich** 15.0.0 - https://github.com/Textualize/rich
 - **six** 1.17.0 - https://github.com/benjaminp/six
 
 ## MPL-2.0 AND MIT
 
-- **tqdm** 4.70.1 - https://tqdm.github.io
+- **tqdm** 4.70.2 - https://tqdm.github.io
 
 ## MPL-2.0; Mozilla Public License 2.0 (MPL 2.0)
 
