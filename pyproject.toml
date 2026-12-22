@@ -59,7 +59,7 @@ dev = [
   "pytest-xdist>=3.9.0,<4",
   "pytest-sugar>1.1,<2",
   "types-pyyaml>=6.0.12.20261217,<7",
-  "types-python-dateutil>=2.9.0.20261217,<3",
+  "types-python-dateutil>=2.9.0.20261218,<3",
   "types-requests>=2.33.0.20261030,<3",
   "plotly>=7.2.0,<8",
   "ruff>=0.17.8",
