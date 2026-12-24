@@ -14,6 +14,13 @@
 
 ### Bug Fixes
 
+## [0.37.2](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.37.1...v0.37.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update dependency wandb to &gt;=0.32.0,&lt;1 ([66e99df](https://github.com/Aleph-Alpha-Research/eval-framework/commit/66e99df916dddd5816f7863c2092df0ff22a3a9f))
+
 ## [0.37.1](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.37.0...v0.37.1) (2026-12-22)
 
 
