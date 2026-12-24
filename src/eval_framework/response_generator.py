@@ -8,7 +8,7 @@ from typing import Any
 from tqdm import tqdm
 
 from eval_framework import __version__ as eval_framework_version
-from eval_framework.contract import Benchmark, ResponseType, ResultCandidate
+from eval_framework.contract import ResponseType, ResultCandidate
 from eval_framework.llm.base import BaseLLM
 from eval_framework.result_processors.result_processor import ResultsFileProcessor
 from eval_framework.shared.types import (
@@ -23,17 +23,6 @@ from eval_framework.utils.constants import RED, RESET
 from eval_framework.utils.tqdm_handler import get_disable_bar_flag
 
 logger = logging.getLogger(__name__)
-
-
-def _require_judge_when_task_uses_one(benchmark: Benchmark, config: EvalConfig) -> None:
-    """A task scored by an LLM-judge metric needs a judge model; fail early if the config lacks one."""
-    if config.llm_judge_class is not None:
-        return
-    if any(metric.is_judge_metric() for metric in benchmark.metrics()):
-        raise ValueError(
-            f"Task '{config.task_name}' is scored with an LLM-judge metric, so the eval config must set "
-            "llm_judge_class."
-        )
 
 
 class ResponseGenerator:
@@ -53,7 +42,6 @@ class ResponseGenerator:
         self.save_intermediate_results = config.save_intermediate_results
 
         benchmark = (benchmark_registry if benchmark_registry is not None else registry())[config.task_name]
-        _require_judge_when_task_uses_one(benchmark, config)
         self.task = benchmark.create(
             config.num_fewshot,
             config.task_subjects,
@@ -133,7 +121,8 @@ class ResponseGenerator:
         responses = self._curate_responses(responses, subject_response_id_mapping, run_fn)
         self.end_time, monotonic_end = time.time(), time.monotonic()
         self.total_time = monotonic_end - monotonic_start
-        self.result_processor.save_metadata(self._get_metadata())  # overwrite with updated timing
+        # Overwrite with updated timing. Scoring on its own treats a generation without end_time as unfinished.
+        self.result_processor.save_metadata(self._get_metadata())
 
         return responses
 

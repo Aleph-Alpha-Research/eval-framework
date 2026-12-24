@@ -1,13 +1,15 @@
 import argparse
 import datetime
+import json
 import logging
 from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 from typing import Any
 
 from eval_framework.llm.openai import OpenAIModel
-from eval_framework.main import main
+from eval_framework.main import Stage, main
 from eval_framework.metrics.completion.code_execution.sandbox import close_pools
+from eval_framework.result_processors.result_processor import generate_output_dir
 from eval_framework.tasks.eval_config import EvalConfig
 from eval_framework.tasks.task_loader import load_extra_tasks
 from eval_framework.utils.llama_server import LLAMA_SERVER_BASE_URL, llama_server
@@ -183,6 +185,29 @@ def parse_args() -> argparse.Namespace:
         help=("Add this flag to free up GPU resources between response generation and evaluation"),
     )
     parser.add_argument(
+        "--stage",
+        type=Stage,
+        choices=list(Stage),
+        default=Stage.ALL,
+        required=False,
+        help=(
+            "The part of the evaluation to run. `generate` saves the model's responses and needs no judge; "
+            "`score` scores the responses an earlier `generate` with the same arguments saved and does not "
+            "call the model, so its server can be shut down in between. Defaults to `all`, which runs both."
+        ),
+    )
+    parser.add_argument(
+        "--generation-dir",
+        type=Path,
+        default=None,
+        required=False,
+        help=(
+            "With `--stage score`: the folder of the generation to score, as `--stage generate` printed it. The "
+            "generation's own arguments (task, model, samples, ...) come from the folder, so the judge, W&B and "
+            "HuggingFace arguments are the only ones to give. The scores are saved in the folder."
+        ),
+    )
+    parser.add_argument(
         "--delete-output-dir-after-upload",
         action="store_true",
         required=False,
@@ -227,6 +252,11 @@ def parse_args() -> argparse.Namespace:
 
     if args.task_suite and args.task_name:
         parser.error("--task-suite and --task-name are mutually exclusive.")
+    if getattr(args, "generation_dir", None) is not None:
+        if Stage(getattr(args, "stage", Stage.ALL)) is not Stage.SCORE:
+            parser.error("--generation-dir names the responses to score, so it needs --stage score.")
+        if args.task_suite:
+            parser.error("--generation-dir names one task's generation, so it cannot be combined with --task-suite.")
 
     return args
 
@@ -265,6 +295,64 @@ def _build_config(kwargs: dict) -> EvalConfig:
     )
 
 
+# What a generation ran with, which scoring its folder (--generation-dir) takes from the folder's metadata.
+_GENERATION_ARGS = (
+    "task_name",
+    "task_subjects",
+    "num_fewshot",
+    "num_samples",
+    "max_tokens",
+    "hf_revision",
+    "llm_args",
+    "batch_size",
+    "repeats",
+)
+
+
+def _build_config_from_generation(kwargs: dict, generation_dir: Path) -> EvalConfig:
+    """The config to score the generation saved in `generation_dir`.
+
+    The generation's own arguments come from its metadata, whatever `kwargs` gives for them; the judge, W&B and
+    HuggingFace ones come from `kwargs`.
+    """
+    metadata_file = generation_dir / "metadata.json"
+    if not metadata_file.is_file():
+        raise ValueError(f"No generation in '{generation_dir}': it has no metadata.json.")
+    metadata = json.loads(metadata_file.read_text())
+
+    saved_llm_args = metadata.get("llm_args") or {}
+    # The command line always generates with OpenAIModel and a model_name; other generations come from Python.
+    if metadata.get("llm_class") != OpenAIModel.__name__ or "model_name" not in saved_llm_args:
+        raise ValueError(
+            f"The generation in '{generation_dir}' was not made by the command line. Score it from Python with "
+            "eval_framework.main.score()."
+        )
+    for flag, given, saved in (
+        ("--task-name", kwargs.get("task_name"), metadata.get("task_name")),
+        ("--llm-args model_name", (kwargs.get("llm_args") or {}).get("model_name"), saved_llm_args["model_name"]),
+    ):
+        if given is not None and given != saved:
+            raise ValueError(f"{flag} is '{given}', but the generation in '{generation_dir}' has '{saved}'.")
+
+    generation_kwargs = {arg: metadata[arg] for arg in _GENERATION_ARGS}
+    return _build_config({**kwargs, **generation_kwargs, "output_dir": _output_root(generation_dir, metadata)})
+
+
+def _output_root(generation_dir: Path, metadata: dict[str, Any]) -> Path:
+    """The --output-dir a generation was saved under, which uploads name the folder relative to.
+
+    `generate_output_dir` saves it in <root>/<llm name>/<version>_<task>/<config>, and an llm name may hold slashes.
+    """
+    llm_name = Path(metadata["llm_name"])
+    model_dir = generation_dir.parent.parent
+    if len(model_dir.parts) < len(llm_name.parts) or Path(*model_dir.parts[-len(llm_name.parts) :]) != llm_name:
+        raise ValueError(
+            f"'{generation_dir}' is not laid out as <output-dir>/{llm_name}/<version>_<task>/<config>, as "
+            "--stage generate saves it."
+        )
+    return generation_dir.parents[len(llm_name.parts) + 1]
+
+
 def _run_single_task(kwargs: dict) -> None:
     # Setup logging for the output directory
     output_dir = kwargs.get("output_dir", "results")
@@ -279,10 +367,20 @@ def _run_single_task(kwargs: dict) -> None:
     if kwargs.get("extra_tasks_dir"):
         load_extra_tasks(kwargs["extra_tasks_dir"])
 
-    config = _build_config(kwargs)
-    main(llm=config.llm_class(**config.llm_args), config=config, verbosity=log_level)
+    stage = Stage(kwargs.get("stage", Stage.ALL))
+    # Absolute, so that uploads can name it relative to the --output-dir it is under.
+    generation_dir = Path(kwargs["generation_dir"]).resolve() if kwargs.get("generation_dir") else None
+    if generation_dir is not None:
+        config = _build_config_from_generation(kwargs, generation_dir)
+    else:
+        config = _build_config(kwargs)
+    llm = config.llm_class(**config.llm_args)
+    main(llm=llm, config=config, verbosity=log_level, stage=stage, generation_dir=generation_dir)
 
     logger.info(f"time since start: {datetime.datetime.now() - now}")
+    if stage is Stage.GENERATE:
+        # The last line on stdout, for a script to pass on as --generation-dir.
+        print(generate_output_dir(llm.name, config).resolve())
 
 
 def run_with_kwargs(kwargs: dict) -> None:
@@ -298,7 +396,10 @@ def run_with_kwargs(kwargs: dict) -> None:
             raise ValueError("--self-host cannot be combined with --task-suite.")
         # llama-server needs no key, but the OpenAI SDK rejects an empty one.
         kwargs["llm_args"] = {"api_key": "no-key", **llm_args, "base_url": LLAMA_SERVER_BASE_URL}
-        server = llama_server(llm_args["model_name"], Path(kwargs.get("output_dir", "outputs")))
+        # Scoring never calls the model, so it serves none. Its llm_args stay those generating had: they
+        # name the folder the responses were saved in.
+        if Stage(kwargs.get("stage", Stage.ALL)) is not Stage.SCORE:
+            server = llama_server(llm_args["model_name"], Path(kwargs.get("output_dir", "outputs")))
     task_suite_path = kwargs.pop("task_suite", None)
 
     try:

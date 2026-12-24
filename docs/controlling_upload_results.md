@@ -50,7 +50,8 @@ https://huggingface.co/datasets/username/evaluation-results/
                 ├── aggregated_results.json
                 ├── metadata.json
                 ├── output.jsonl
-                └── results.jsonl
+                ├── results.jsonl
+                └── scoring.json  (only when scored on its own, with --stage score)
 ```
 
 This structure allows different users to maintain their own storage space within the shared repository.

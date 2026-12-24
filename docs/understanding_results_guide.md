@@ -15,7 +15,8 @@ eval_framework_results/
             ├── aggregated_results.json
             ├── metadata.json
             ├── output.jsonl
-            └── results.jsonl
+            ├── results.jsonl
+            └── scoring.json  (only when scored on its own, with --stage score)
 ```
 
 ### Directory Components
@@ -121,3 +122,10 @@ Contains complete information about how the evaluation was conducted.
 - **`primary_metrics`**: Main metrics for this task
 - **`start_time`/`end_time`**: Evaluation timing
 - **`eval_framework_version`**: Framework version used
+
+### `scoring.json` - Judge of the Scores
+
+Names the judge that scored the responses: `llm_judge_class` and `judge_model_args`, without `api_key` and
+`base_url`. Only scoring on its own (`--stage score`) writes it; a run in one go doesn't, since its `metadata.json`
+already names the judge that scored, and generating never does. `metadata.json` describes the generation, so for
+responses scored on their own it may name another judge or none.
