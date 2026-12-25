@@ -19,7 +19,7 @@ and first-party/internal packages are excluded.
 | `lxml` | `>=6.2.1,<7` |
 | `nltk` | `>=3.10.4,<4` |
 | `numpy` | `>=2.5.5` |
-| `openai` | `>=3.69.1,<4` |
+| `openai` | `>=3.74.1,<4` |
 | `pycountry` | `>=26.2.16,<27` |
 | `pydantic` | `>=2.14.4,<3` |
 | `python-dotenv` | `>=1.2.4,<2` |
@@ -28,7 +28,7 @@ and first-party/internal packages are excluded.
 | `sympy` | `>=1.14.0,<2` |
 | `tiktoken` | `>=0.14.0,<1` |
 | `transformers` | `>=5.27.1,<6` |
-| `wandb` | `>=0.31.3,<1` |
+| `wandb` | `>=0.32.0,<1` |
 | `xmltodict` | `>=1.1.1,<1.2` |
 
 ## Transitive
@@ -53,9 +53,9 @@ and first-party/internal packages are excluded.
 | `h11` | `0.16.0` |
 | `hf-xet` | `1.8.2` |
 | `httpcore` | `1.0.9` |
-| `httpcore2` | `2.18.1` |
+| `httpcore2` | `2.18.2` |
 | `httpx` | `0.29.0` |
-| `httpx2` | `2.18.1` |
+| `httpx2` | `2.18.2` |
 | `httpx2-jsfetch` | `1.0` |
 | `huggingface-hub` | `2.8.0` |
 | `idna` | `3.22` |
@@ -75,11 +75,11 @@ and first-party/internal packages are excluded.
 | `pandas` | `3.1.2` |
 | `platformdirs` | `4.16.0` |
 | `protobuf` | `7.37.1` |
-| `pyarrow` | `26.0.1` |
+| `pyarrow` | `27.0.0` |
 | `pydantic-core` | `2.50.5` |
-| `pygments` | `2.21.0` |
+| `pygments` | `2.21.1` |
 | `python-dateutil` | `4.0.0` |
-| `regex` | `2026.12.19` |
+| `regex` | `2026.12.23` |
 | `requests` | `2.34.2` |
 | `rich` | `15.0.0` |
 | `safetensors` | `0.8.0` |

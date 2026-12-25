@@ -66,20 +66,20 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **hf-xet** 1.8.2 - https://github.com/huggingface/xet-core
 - **kernels** 0.19.3 - https://github.com/huggingface/kernels
 - **lingua-language-detector** 2.2.0 - https://github.com/pemistahl/lingua-py
-- **openai** 3.74.1 - https://github.com/openai/openai-python
+- **openai** 3.76.1 - https://github.com/openai/openai-python
 - **opentelemetry-api** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
 - **opentelemetry-exporter-otlp-proto-common** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
 - **opentelemetry-proto** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
 - **opentelemetry-sdk** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-sdk
 - **opentelemetry-semantic-conventions** 0.67b2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-semantic-conventions
-- **pyarrow** 26.0.1 - https://arrow.apache.org/
+- **pyarrow** 27.0.0 - https://arrow.apache.org/
 - **safetensors** 0.8.0 - https://github.com/huggingface/safetensors
 - **tokenizers** 0.23.3 - https://github.com/huggingface/tokenizers
 - **tzdata** 2026.6 - https://github.com/python/tzdata
 
 ## Apache-2.0 AND CNRI-Python
 
-- **regex** 2026.12.19 - https://github.com/mrabarnett/mrab-regex
+- **regex** 2026.12.23 - https://github.com/mrabarnett/mrab-regex
 
 ## Apache-2.0 OR BSD-2-Clause
 
@@ -96,7 +96,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## BSD-2-Clause
 
-- **Pygments** 2.21.0 - https://pygments.org
+- **Pygments** 2.21.1 - https://pygments.org
 - **xxhash** 4.1.0 - https://github.com/ifduyue/python-xxhash
 
 ## BSD-3-Clause
@@ -106,9 +106,9 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **cloudpickle** 3.1.3 - https://github.com/cloudpipe/cloudpickle
 - **fsspec** 2026.9.0 - https://github.com/fsspec/filesystem_spec
 - **httpcore** 1.0.9 - https://www.encode.io/httpcore/
-- **httpcore2** 2.18.1 - https://github.com/pydantic/httpx2
+- **httpcore2** 2.18.2 - https://github.com/pydantic/httpx2
 - **httpx** 0.29.0 - https://github.com/encode/httpx
-- **httpx2** 2.18.1 - https://github.com/pydantic/httpx2
+- **httpx2** 2.18.2 - https://github.com/pydantic/httpx2
 - **idna** 3.22 - https://github.com/kjd/idna
 - **joblib** 1.6.0 - https://joblib.readthedocs.io
 - **lxml** 6.2.1 - https://lxml.de/
