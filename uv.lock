@@ -417,7 +417,7 @@ wheels = [
 
 [[package]]
 name = "eval-framework"
-version = "0.37.3"
+version = "0.37.4"
 source = { editable = "." }
 dependencies = [
     { name = "antlr4-python3-runtime" },
