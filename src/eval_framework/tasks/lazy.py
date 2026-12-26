@@ -51,5 +51,8 @@ class Lazy(Benchmark):
     def display_name(self) -> str:
         return self._loaded_factory().display_name()
 
+    def headline_score(self) -> str | None:
+        return self._loaded_factory().headline_score()
+
     def markdown_doc(self, formatters: Sequence[BaseFormatter]) -> str:
         return self._loaded_factory().markdown_doc(formatters)

@@ -155,6 +155,7 @@ def _make_benchmark(
     fewshot: FewShotPolicy | None = None,
     subjects: SubjectsSelector = _DUMMY_SELECTOR,
     dataset_policy: DatasetPolicy | None = None,
+    headline_score: str | None = None,
 ) -> ComposedBenchmark:
     """Build a ``ComposedBenchmark`` for tests, defaulting to dummies for every argument the test does not provide."""
     resolved_styler = styler or _DummyStyler()
@@ -167,6 +168,7 @@ def _make_benchmark(
         fewshot=fewshot or FewShot(SampleSplit(), ChoiceRenderer(reader, resolved_styler)),
         subjects=subjects,
         dataset_policy=dataset_policy or _DummyDatasetPolicy(),
+        headline_score=headline_score,
     )
 
 
@@ -297,6 +299,11 @@ def test_markdown_doc_renders_policy_dataset_section_and_example() -> None:
 def test_display_name_defaults_to_id() -> None:
     benchmark = _make_benchmark(id="the-id")
     assert benchmark.display_name() == "the-id"
+
+
+def test_a_benchmark_names_the_headline_score_it_was_composed_with() -> None:
+    benchmark = _make_benchmark(headline_score="Average Accuracy Loglikelihood")
+    assert benchmark.headline_score() == "Average Accuracy Loglikelihood"
 
 
 def test_id_stays_on_benchmark_display_name_reaches_eval() -> None:

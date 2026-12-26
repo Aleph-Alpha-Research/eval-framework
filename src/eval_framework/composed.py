@@ -198,6 +198,7 @@ class ComposedBenchmark(Benchmark):
         sample_split: str,
         fewshot: FewShotPolicy,
         dataset_policy: DatasetPolicy,
+        headline_score: str | None = None,
     ) -> None:
         self._id = id
         self._display_name = display_name
@@ -207,6 +208,7 @@ class ComposedBenchmark(Benchmark):
         self.sample_split = sample_split
         self._fewshot = fewshot
         self.dataset_policy = dataset_policy
+        self._headline_score = headline_score
 
     @classmethod
     def compose(
@@ -221,6 +223,7 @@ class ComposedBenchmark(Benchmark):
         dataset_policy: DatasetPolicy,
         language: LanguageSpec = None,
         display_name: str | None = None,
+        headline_score: str | None = None,
     ) -> Self:
         """Build a ``ComposedBenchmark`` from its inputs; ``subjects`` defaults to ``NoSubject``
         (a single unnamed slice) and ``display_name`` to ``id``. ``language`` is deprecated and ignored."""
@@ -233,6 +236,7 @@ class ComposedBenchmark(Benchmark):
             sample_split=sample_split,
             fewshot=fewshot,
             dataset_policy=dataset_policy,
+            headline_score=headline_score,
         )
 
     @classmethod
@@ -249,6 +253,7 @@ class ComposedBenchmark(Benchmark):
         language: LanguageSpec = None,
         display_name: str | None = None,
         context: ItemContext | None = None,
+        headline_score: str | None = None,
     ) -> Self:
         """Build a choice-based benchmark. The same ``reader`` + ``styler`` drive both the scored ``Choice``
         and its matching few-shot demonstrations, so they are given once. A choice is always scored by
@@ -266,6 +271,7 @@ class ComposedBenchmark(Benchmark):
             fewshot=FewShot(source, ChoiceRenderer(reader, styler)),
             subjects=subjects,
             dataset_policy=dataset_policy,
+            headline_score=headline_score,
         )
 
     @override
@@ -317,6 +323,10 @@ class ComposedBenchmark(Benchmark):
     def display_name(self) -> str:
         """The benchmark's human-readable display name."""
         return self._display_name
+
+    @override
+    def headline_score(self) -> str | None:
+        return self._headline_score
 
     @override
     def markdown_doc(self, formatters: Sequence[BaseFormatter]) -> str:

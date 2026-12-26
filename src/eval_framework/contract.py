@@ -105,6 +105,10 @@ class Benchmark(ABC):
     def display_name(self) -> str:
         """Human-readable display name. Is allowed to have special characters and whitespaces."""
 
+    def headline_score(self) -> str | None:
+        """The aggregated-result key that sums the benchmark up, if it names one."""
+        return None
+
     @abstractmethod
     def create(
         self,
