@@ -32,7 +32,12 @@ from template_formatting.formatter import (
     NoStripConcatFormatter,
     Role,
 )
-from tests.tests_eval_framework.benchmarks.utils import DatasetStub, assert_benchmark_formatter_hash, first_sample
+from tests.tests_eval_framework.benchmarks.utils import (
+    DatasetStub,
+    assert_benchmark_formatter_hash,
+    first_sample,
+    reported_scores,
+)
 
 
 @pytest.mark.formatter_hash
@@ -164,6 +169,14 @@ def test_every_language_has_a_final_answer_line() -> None:
         ("1000", "1000"),
         ("1,000", "1000"),  # thousands separators dropped
         ("1.000", "1000"),
+        ("-1.234.567.", "-1234567"),
+        ("1,234,567", "1234567"),
+        ("1.234,567", "[invalid]"),
+        ("-1,25", "[invalid]"),
+        (".8", "[invalid]"),
+        ("18.00", "18"),
+        ("18,0 €", "18"),
+        ("Zuerst 1,8, zuletzt 18.", "18"),
         ("Die Antwort ist 1,200.", "1200"),
         ("Zuerst dachte ich die Antwort ist 0, aber dann habe ich gemerkt, dass die Antwort -8 ist.", "-8"),
         ("Leider weiß ich die Antwort nicht.", "[invalid]"),
@@ -172,3 +185,11 @@ def test_every_language_has_a_final_answer_line() -> None:
 )
 def test_extracts_final_integer(completion: str, expected: str) -> None:
     assert _extract_final_integer(completion) == expected
+
+
+@pytest.mark.parametrize("answer", ["1.8", "1,8"])
+def test_decimal_does_not_score_as_integer(answer: str) -> None:
+    row = {"question": "Was ist 3 mal 6?", "solution": "3 mal 6 ist 18.", "final_answer": "18"}
+    benchmark = gsm8k_ellamind_platinum("DE", dataset=DatasetStub({"test": [row]}))
+    scores = reported_scores(benchmark, f"3 mal 6 ist 18. Daher ist die Antwort {answer}.", custom_subjects=["deu"])
+    assert scores["Accuracy Completion"] == 0.0

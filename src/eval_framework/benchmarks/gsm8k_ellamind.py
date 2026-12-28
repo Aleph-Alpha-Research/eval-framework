@@ -73,8 +73,18 @@ class _SolutionReader(ChoiceReader):
 
 def _extract_final_integer(completion_text: str) -> str:
     """The last integer in the generation (EllaMind answers are integers), or ``"[invalid]"``."""
-    numbers = re.findall(r"[-+]?\d+", _normalize_number(completion_text))
-    return numbers[-1] if numbers else "[invalid]"
+    # Keep each number intact so a final decimal cannot turn into an integer or expose an earlier answer.
+    numbers = re.findall(r"[-+]?(?:\d+(?:[.,]\d+)*|[.,]\d+)", completion_text)
+    if not numbers:
+        return "[invalid]"
+    last = numbers[-1]
+    # Some worked solutions write integer amounts with zero cents.
+    if match := re.fullmatch(r"([-+]?\d+)(?:[.,]0{1,2})?", last):
+        return match[1]
+    # Accept either separator for thousands, with consistent groups of three digits.
+    if re.fullmatch(r"[-+]?[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*", last):
+        return _normalize_number(last)
+    return "[invalid]"
 
 
 def _ellamind_dataset(dataset: DatasetPolicy | None) -> DatasetPolicy:
