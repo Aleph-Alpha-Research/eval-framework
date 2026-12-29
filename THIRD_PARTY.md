@@ -19,7 +19,7 @@ and first-party/internal packages are excluded.
 | `lxml` | `>=6.2.1,<7` |
 | `nltk` | `>=3.10.4,<4` |
 | `numpy` | `>=2.5.5` |
-| `openai` | `>=3.74.1,<4` |
+| `openai` | `>=3.76.1,<4` |
 | `pycountry` | `>=26.2.16,<27` |
 | `pydantic` | `>=2.14.4,<3` |
 | `python-dotenv` | `>=1.2.4,<2` |
@@ -36,7 +36,7 @@ and first-party/internal packages are excluded.
 | Package | Version |
 |---|---|
 | `annotated-doc` | `0.0.7` |
-| `annotated-types` | `0.8.0` |
+| `annotated-types` | `0.9.0` |
 | `anyio` | `4.16.0` |
 | `attrs` | `26.1.0` |
 | `certifi` | `2026.11.20` |
@@ -53,9 +53,9 @@ and first-party/internal packages are excluded.
 | `h11` | `0.16.0` |
 | `hf-xet` | `1.8.2` |
 | `httpcore` | `1.0.9` |
-| `httpcore2` | `2.18.2` |
+| `httpcore2` | `2.18.4` |
 | `httpx` | `0.29.0` |
-| `httpx2` | `2.18.2` |
+| `httpx2` | `2.18.4` |
 | `httpx2-jsfetch` | `1.0` |
 | `huggingface-hub` | `2.8.0` |
 | `idna` | `3.22` |
@@ -79,7 +79,7 @@ and first-party/internal packages are excluded.
 | `pydantic-core` | `2.50.5` |
 | `pygments` | `2.21.1` |
 | `python-dateutil` | `4.0.0` |
-| `regex` | `2026.12.23` |
+| `regex` | `2026.12.31` |
 | `requests` | `2.34.2` |
 | `rich` | `15.0.0` |
 | `safetensors` | `0.8.0` |
@@ -90,7 +90,7 @@ and first-party/internal packages are excluded.
 | `tomlkit` | `0.15.3` |
 | `tqdm` | `4.70.2` |
 | `truststore` | `0.10.5` |
-| `typer` | `0.29.5` |
+| `typer` | `0.30.3` |
 | `typing-extensions` | `4.16.0` |
 | `typing-inspection` | `0.4.5` |
 | `tzdata` | `2026.6` |

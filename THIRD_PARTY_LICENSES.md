@@ -8,8 +8,8 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 | License (SPDX) | Count |
 |---|---|
 | `MIT` | 19 |
-| `BSD-3-Clause` | 15 |
 | `Apache-2.0` | 14 |
+| `BSD-3-Clause` | 14 |
 | `MIT; MIT License` | 4 |
 | `Apache Software License; Apache-2.0` | 3 |
 | `BSD; BSD License` | 3 |
@@ -23,7 +23,8 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 | `Apache-2.0 AND CNRI-Python` | 1 |
 | `Apache-2.0 OR BSD-2-Clause` | 1 |
 | `BSD License; Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.` | 1 |
-| `BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0` | 1 |
+| `BSD-3-Clause AND 0BSD AND MIT AND CC0-1.0` | 1 |
+| `BSD-3-Clause AND MIT` | 1 |
 | `ISC License; ISC License (ISCL)` | 1 |
 | `LGPL-2.1-only` | 1 |
 | `MIT License; MIT License` | 1 |
@@ -79,7 +80,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache-2.0 AND CNRI-Python
 
-- **regex** 2026.12.23 - https://github.com/mrabarnett/mrab-regex
+- **regex** 2026.12.31 - https://github.com/mrabarnett/mrab-regex
 
 ## Apache-2.0 OR BSD-2-Clause
 
@@ -106,20 +107,23 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **cloudpickle** 3.1.3 - https://github.com/cloudpipe/cloudpickle
 - **fsspec** 2026.9.0 - https://github.com/fsspec/filesystem_spec
 - **httpcore** 1.0.9 - https://www.encode.io/httpcore/
-- **httpcore2** 2.18.2 - https://github.com/pydantic/httpx2
+- **httpcore2** 2.18.4 - https://github.com/pydantic/httpx2
 - **httpx** 0.29.0 - https://github.com/encode/httpx
-- **httpx2** 2.18.2 - https://github.com/pydantic/httpx2
 - **idna** 3.22 - https://github.com/kjd/idna
 - **joblib** 1.6.0 - https://joblib.readthedocs.io
 - **lxml** 6.2.1 - https://lxml.de/
 - **pandas** 3.1.2 - https://pandas.pydata.org
 - **protobuf** 7.37.1 - https://developers.google.com/protocol-buffers/
 - **python-dateutil** 4.0.0 - https://github.com/dateutil/dateutil
-- **python-dotenv** 1.2.4 - https://github.com/theskumar/python-dotenv
+- **python-dotenv** 1.2.5 - https://github.com/theskumar/python-dotenv
 
-## BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+## BSD-3-Clause AND 0BSD AND MIT AND CC0-1.0
 
-- **numpy** 2.5.5 - https://numpy.org
+- **numpy** 2.6.0 - https://numpy.org
+
+## BSD-3-Clause AND MIT
+
+- **httpx2** 2.18.4 - https://github.com/pydantic/httpx2
 
 ## BSD; BSD License
 
@@ -138,7 +142,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 ## MIT
 
 - **annotated-doc** 0.0.7 - https://github.com/fastapi/annotated-doc
-- **annotated-types** 0.8.0 - https://github.com/annotated-types/annotated-types
+- **annotated-types** 0.9.0 - https://github.com/annotated-types/annotated-types
 - **anyio** 4.16.0 - https://anyio.readthedocs.io/en/stable/versionhistory.html
 - **attrs** 26.1.0 - https://www.attrs.org/en/stable/changelog.html
 - **charset-normalizer** 3.5.3 - https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md
@@ -152,7 +156,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **tiktoken** 0.14.0 - https://github.com/openai/tiktoken
 - **tomlkit** 0.15.3 - https://github.com/python-poetry/tomlkit
 - **truststore** 0.10.5 - https://github.com/sethmlarson/truststore
-- **typer** 0.29.5 - https://github.com/fastapi/typer
+- **typer** 0.30.3 - https://github.com/fastapi/typer
 - **typing-inspection** 0.4.5 - https://github.com/pydantic/typing-inspection
 - **urllib3** 2.8.1 - https://github.com/urllib3/urllib3/blob/main/CHANGES.rst
 - **xmltodict** 1.1.1 - https://github.com/martinblech/xmltodict
