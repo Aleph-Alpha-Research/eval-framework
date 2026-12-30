@@ -14,6 +14,13 @@
 
 ### Bug Fixes
 
+## [0.37.5](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.37.4...v0.37.5) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** update dependency python-dotenv to &gt;=1.2.5,&lt;2 ([ce66841](https://github.com/Aleph-Alpha-Research/eval-framework/commit/ce668418f804266c8a1200070727fd25a5f4d5c9))
+
 ## [0.37.4](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.37.3...v0.37.4) (2026-12-28)
 
 
