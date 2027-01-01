@@ -474,7 +474,7 @@ requires-dist = [
     { name = "jsonlines", specifier = ">=4,<5" },
     { name = "langdetect", specifier = ">=1.0.9,<2" },
     { name = "lingua-language-detector", specifier = ">=2.2.0,<3" },
-    { name = "llm-sandbox", extras = ["docker"], specifier = "==0.3.46" },
+    { name = "llm-sandbox", extras = ["docker"], specifier = "==0.3.47" },
     { name = "lxml", specifier = ">=6.2.1,<7" },
     { name = "nltk", specifier = ">=3.10.4,<4" },
     { name = "numpy", specifier = ">=2.5.5" },
@@ -1011,14 +1011,14 @@ wheels = [
 
 [[package]]
 name = "llm-sandbox"
-version = "0.3.46"
+version = "0.3.47"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/08/34/05f30c1a3a5875b3154f478eb7e0f1c545fb2102d6fa54e16c58cd25e830/llm_sandbox-0.3.46.tar.gz", hash = "sha256:4a5346fdf42b8367cc6a6d0d05bd0a8b231de7126c480d0926a5409f2a14eaf3", size = 887845, upload-time = "2026-10-16T03:26:09.461Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5c/7e/df70772dfd3c4456b3a6f1e21acbc84a939ff47e8176f8514545c7bb000e/llm_sandbox-0.3.47.tar.gz", hash = "sha256:c2011b96c919ba703bdb080a69b7c4f48933b3d271aab60e901205c04bc6df44", size = 1955738, upload-time = "2026-12-28T04:19:55.595Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ba/42/a3e51053f10925c3a6ec99b5368a48936722c58bf776048843819e5e14df/llm_sandbox-0.3.46-py3-none-any.whl", hash = "sha256:3d3eb597a5a6e0861a1f3a539b2782c88c708d095e17f38492ab3c68a5c89444", size = 178384, upload-time = "2026-10-16T03:26:08Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/2a/5c8ea5d5ba6187fe911cf87e12c9f2934b7a0b37f74c55a3c5e3dbd6038c/llm_sandbox-0.3.47-py3-none-any.whl", hash = "sha256:574dd88682951f391b365eb2f66d58fba0e8c70b72538873d99fd3ae860e51c9", size = 178744, upload-time = "2026-12-28T04:19:54.318Z" },
 ]
 
 [package.optional-dependencies]
