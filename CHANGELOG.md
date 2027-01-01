@@ -14,6 +14,14 @@
 
 ### Bug Fixes
 
+## [0.37.6](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.37.5...v0.37.6) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update dependency llm-sandbox to v0.3.47 ([42d6bcd](https://github.com/Aleph-Alpha-Research/eval-framework/commit/42d6bcd27bccbe03ccb35bae5c4997d6755b6099))
+* **deps:** update dependency numpy to &gt;=2.6.0 ([6a49b28](https://github.com/Aleph-Alpha-Research/eval-framework/commit/6a49b2834395d850f6ddcdcde2eafde9d859a8e4))
+
 ## [0.37.5](https://github.com/Aleph-Alpha-Research/eval-framework/compare/v0.37.4...v0.37.5) (2026-12-30)
 
 
