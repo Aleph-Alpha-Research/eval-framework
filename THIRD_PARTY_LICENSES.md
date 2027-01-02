@@ -50,7 +50,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 ## Apache Software License; Apache-2.0
 
 - **cwevals** 0.0.1b3 - https://github.com/wandb/core
-- **huggingface_hub** 2.8.0 - https://github.com/huggingface/huggingface_hub
+- **huggingface_hub** 2.9.0 - https://github.com/huggingface/huggingface_hub
 - **requests** 2.34.2 - https://github.com/psf/requests
 
 ## Apache Software License; MIT
@@ -67,7 +67,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **hf-xet** 1.8.2 - https://github.com/huggingface/xet-core
 - **kernels** 0.19.3 - https://github.com/huggingface/kernels
 - **lingua-language-detector** 2.2.0 - https://github.com/pemistahl/lingua-py
-- **openai** 3.76.1 - https://github.com/openai/openai-python
+- **openai** 3.77.0 - https://github.com/openai/openai-python
 - **opentelemetry-api** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api
 - **opentelemetry-exporter-otlp-proto-common** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/exporter/opentelemetry-exporter-otlp-proto-common
 - **opentelemetry-proto** 1.46.2 - https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-proto
@@ -80,7 +80,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## Apache-2.0 AND CNRI-Python
 
-- **regex** 2026.12.31 - https://github.com/mrabarnett/mrab-regex
+- **regex** 2027.1.1 - https://github.com/mrabarnett/mrab-regex
 
 ## Apache-2.0 OR BSD-2-Clause
 
@@ -143,8 +143,8 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 - **annotated-doc** 0.0.7 - https://github.com/fastapi/annotated-doc
 - **annotated-types** 0.9.0 - https://github.com/annotated-types/annotated-types
-- **anyio** 4.16.0 - https://anyio.readthedocs.io/en/stable/versionhistory.html
-- **attrs** 26.1.0 - https://www.attrs.org/en/stable/changelog.html
+- **anyio** 4.17.0 - https://anyio.readthedocs.io/en/stable/versionhistory.html
+- **attrs** 26.2.0 - https://www.attrs.org/en/stable/changelog.html
 - **charset-normalizer** 3.5.3 - https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md
 - **filelock** 4.7.0 - https://github.com/tox-dev/filelock
 - **jiter** 0.21.0 - https://pydantic.dev/docs/jiter/
@@ -156,7 +156,7 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 - **tiktoken** 0.14.0 - https://github.com/openai/tiktoken
 - **tomlkit** 0.15.3 - https://github.com/python-poetry/tomlkit
 - **truststore** 0.10.5 - https://github.com/sethmlarson/truststore
-- **typer** 0.30.3 - https://github.com/fastapi/typer
+- **typer** 0.35.0 - https://github.com/fastapi/typer
 - **typing-inspection** 0.4.5 - https://github.com/pydantic/typing-inspection
 - **urllib3** 2.8.1 - https://github.com/urllib3/urllib3/blob/main/CHANGES.rst
 - **xmltodict** 1.1.1 - https://github.com/martinblech/xmltodict
@@ -190,6 +190,6 @@ runtime Python dependencies; dev-only and internal packages are excluded.
 
 ## UNKNOWN
 
-- **llm-sandbox** 0.3.46 - https://vndee.github.io/llm-sandbox/
+- **llm-sandbox** 0.3.47 - https://vndee.github.io/llm-sandbox/
 
 ## Full license texts
