@@ -15,14 +15,14 @@ and first-party/internal packages are excluded.
 | `jsonlines` | `>=4,<5` |
 | `langdetect` | `>=1.0.9,<2` |
 | `lingua-language-detector` | `>=2.2.0,<3` |
-| `llm-sandbox` | `==0.3.46` |
+| `llm-sandbox` | `==0.3.47` |
 | `lxml` | `>=6.2.1,<7` |
 | `nltk` | `>=3.10.4,<4` |
-| `numpy` | `>=2.5.5` |
+| `numpy` | `>=2.6.0` |
 | `openai` | `>=3.76.1,<4` |
 | `pycountry` | `>=26.2.16,<27` |
 | `pydantic` | `>=2.14.4,<3` |
-| `python-dotenv` | `>=1.2.4,<2` |
+| `python-dotenv` | `>=1.2.5,<2` |
 | `pyyaml` | `>=6.0.5,<7` |
 | `scipy` | `>=1.18.1,<2` |
 | `sympy` | `>=1.14.0,<2` |
@@ -37,8 +37,8 @@ and first-party/internal packages are excluded.
 |---|---|
 | `annotated-doc` | `0.0.7` |
 | `annotated-types` | `0.9.0` |
-| `anyio` | `4.16.0` |
-| `attrs` | `26.1.0` |
+| `anyio` | `4.17.0` |
+| `attrs` | `26.2.0` |
 | `certifi` | `2026.11.20` |
 | `charset-normalizer` | `3.5.3` |
 | `click` | `8.5.1` |
@@ -57,7 +57,7 @@ and first-party/internal packages are excluded.
 | `httpx` | `0.29.0` |
 | `httpx2` | `2.18.4` |
 | `httpx2-jsfetch` | `1.0` |
-| `huggingface-hub` | `2.8.0` |
+| `huggingface-hub` | `2.9.0` |
 | `idna` | `3.22` |
 | `jiter` | `0.21.0` |
 | `joblib` | `1.6.0` |
@@ -79,7 +79,7 @@ and first-party/internal packages are excluded.
 | `pydantic-core` | `2.50.5` |
 | `pygments` | `2.21.1` |
 | `python-dateutil` | `4.0.0` |
-| `regex` | `2026.12.31` |
+| `regex` | `2027.1.1` |
 | `requests` | `2.34.2` |
 | `rich` | `15.0.0` |
 | `safetensors` | `0.8.0` |
@@ -90,7 +90,7 @@ and first-party/internal packages are excluded.
 | `tomlkit` | `0.15.3` |
 | `tqdm` | `4.70.2` |
 | `truststore` | `0.10.5` |
-| `typer` | `0.30.3` |
+| `typer` | `0.35.0` |
 | `typing-extensions` | `4.16.0` |
 | `typing-inspection` | `0.4.5` |
 | `tzdata` | `2026.6` |
